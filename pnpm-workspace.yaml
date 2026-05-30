@@ -1,0 +1,12 @@
+packages:
+  - shared
+  - api
+  - ui
+
+allowBuilds:
+  better-sqlite3: true
+  esbuild: true
+
+minimumReleaseAge: 4320
+
+saveExact: true

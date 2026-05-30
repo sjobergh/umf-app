@@ -1,0 +1,12 @@
+{
+  "name": "umf",
+  "private": true,
+  "packageManager": "pnpm@11.3.0",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "dev": "pnpm --filter shared run build && pnpm -r --parallel run dev"
+  },
+  "devDependencies": {
+    "@tsconfig/node24": "^24.0.4"
+  }
+}
