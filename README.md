@@ -33,17 +33,18 @@ pnpm install
 
 ```bash
 cd api/
-
 ```
 
 ```bash
 pnpm run db:migrate
-
 ```
 
 ```bash
 pnpm run db:bootstrap
-
+```
+Create .env file
+```bash
+touch .env
 ```
 
 ## 3. Run in development
