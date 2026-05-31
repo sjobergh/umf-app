@@ -1,7 +1,6 @@
 import type { Request, Response } from "express";
-import jwt from "jsonwebtoken"
-import crypto from "node:crypto"
-import { config } from "../config"
+//import jwt from "jsonwebtoken"
+//import crypto from "node:crypto"
 import { verifyPassword } from "../utils/password.js";
 
 import {

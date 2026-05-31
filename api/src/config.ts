@@ -10,5 +10,5 @@ export const config = {
   jwtRefreshSecret: process.env.JWT_REFRESH_SECRET || 'default_jwt_refresh_secret_key',
   jwtExpirary: process.env.JWT_EXPIRARY || '15m',
   jwtRefreshExpirary: process.env.JWT_REFRESH_EXPIRARY || '7d',
-  databaseUrl: process.env.DATABASE_URL || 'data/sqlite.db',
+  databasePath: process.env.DATABASE_PATH || 'data/sqlite.db',
 };

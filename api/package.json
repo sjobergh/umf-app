@@ -14,7 +14,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "lint": "eslint src/**/*.ts",
     "lint:fix": "eslint src/**/*.ts --fix",
-    "db:migrate": "tsx scripts/migrate.ts",
+    "db:migrate": "tsx scripts/checkDbPath.ts && tsx scripts/migrate.ts",
     "db:bootstrap": "tsx scripts/bootstrap.ts"
   },
   "dependencies": {
