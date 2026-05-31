@@ -21,7 +21,7 @@ nvm use
 ```
 
 ```bash
-corepack use
+corepack enable
 ```
 
 ```bash
