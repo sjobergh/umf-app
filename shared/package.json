@@ -5,8 +5,6 @@
   "description": "Shared schemas and types for umf project",
   "type": "module",
   "main": "src/index.ts",
-
-
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -21,7 +19,6 @@
       "default": "./dist/auth/index.js"
     }
   },
-
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
@@ -29,21 +26,17 @@
     "lint": "eslint src/**/*.ts",
     "lint:fix": "eslint src/**/*.ts --fix"
   },
-
   "dependencies": {
-    "@types/node": "^25.8.0",
     "zod": "^4.4.3"
   },
-
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "^6.0.0",
-    "@typescript-eslint/parser": "^6.0.0",
-    "eslint": "^8.0.0",
-    "typescript": "^6.0.3"
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^25.8.0",
+    "eslint": "10.4.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "8.60.0"
   },
-
   "engines": {
     "node": "24.15.0"
   }
-
 }
