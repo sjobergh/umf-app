@@ -9,7 +9,6 @@ export const loginRequestSchema = z.object({
 
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
 
-
 // --- Response schemas ----
 
 export const userDetailsSchema = z.object({
@@ -17,12 +16,18 @@ export const userDetailsSchema = z.object({
   username: z.string(),
   role: z.string(),
   language: z.string().optional(),
-})
+});
 
 export const loginResponseSchema = z.object({
   accessToken: z.string(),
   refreshToken: z.string(),
-  user: userDetailsSchema
+  user: userDetailsSchema,
 });
 
 export type LoginResponse = z.infer<typeof loginResponseSchema>;
+
+export const refreshRequestSchema = z.object({
+  token: z.string(),
+});
+
+export type RefreshRequest = z.infer<typeof refreshRequestSchema>;

@@ -13,11 +13,12 @@ const passwordHash = hashPassword(password, salt);
 const signInToken = magicToken();
 
 var admin: NewUser = {
-  username: "umf-admin",
+  username: username,
   realname: "Real Admin",
   password_hash: passwordHash,
   password_salt: salt,
-  sign_in_token: signInToken
+  sign_in_token: signInToken,
+  role: "ADMIN"
 };
 
 await db.insertInto("users")

@@ -1,40 +1,36 @@
-import { Request, Response } from 'express';
-import { logger } from '../utils/logger.js';
+import { Request, Response } from "express";
+import { logger } from "../utils/logger.js";
 
-import { db } from '../db/db.js';
-
-import {
-    userCreateSchema,
-    userUpdateSchema,
-    UserCreateInput,
-    UserUpdateInput,
-    UserCreateOutput,
-    UserGetOutput,
-    UserGetListOutput
-} from '@umf/shared/users'
-
+import { db } from "../db/db.js";
 
 import {
-  successResponseSchema,
-  errorResponseSchema,
-  ValidationErrorResponse
-} from '@umf/shared';
+  userCreateSchema,
+  userUpdateSchema,
+  UserCreateInput,
+  UserUpdateInput,
+  UserCreateOutput,
+  UserGetOutput,
+  UserGetListOutput,
+} from "@umf/shared/users";
 
 // Get all users with proper typing
 export async function getAllUsers(req: Request, res: Response) {
-  var userRows = await db.selectFrom("users").selectAll().execute();
+  var userRows = await db
+    .selectFrom("users")
+    .select(["id", "realname", "username"])
+    .execute();
 
-  var users: UserGetListOutput = userRows.map(u => ({
+  var users: UserGetListOutput = userRows.map((u) => ({
     id: u.id,
     realname: u.realname,
-    username: u.username
+    username: u.username,
   }));
 
   res.status(200).json({
     success: true,
-    data: users
+    data: users,
   });
-};
+}
 
 // Get user by ID with proper typing
 //export const getUserById = (req: Request, res: Response) => {

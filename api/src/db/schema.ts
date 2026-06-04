@@ -8,5 +8,14 @@ export const userCols = {
     passwordHash: "password_hash",
     passwordSalt: "password_salt",
     signInToken: "sign_in_token",
-    isAdmin: "is_admin"
+    role: "role"
+} as const;
+
+//users
+export const refreshTokenTable = "refresh_tokens";
+export const refreshTokenColumns = {
+    id: "id",
+    userId: "user_id",
+    refreshToken: "refresh_token",
+    expiresAt: "expires_at",
 } as const;

@@ -1,6 +1,7 @@
 import { Kysely, sql } from 'kysely'
 import {
-  userTable, userCols
+  userTable, userCols,
+  refreshTokenTable,refreshTokenColumns
 } from "../src/db/schema.js"
 
 export async function up(db: Kysely<any>): Promise<void> {
@@ -12,11 +13,21 @@ export async function up(db: Kysely<any>): Promise<void> {
     .addColumn(userCols.passwordHash, 'text')
     .addColumn(userCols.passwordSalt, 'text')
     .addColumn(userCols.signInToken, 'text')
-    .addColumn(userCols.isAdmin, "boolean")
+    .addColumn(userCols.role, "text")
     .execute()
 
+  await db.schema
+    .createTable(refreshTokenTable)
+    .addColumn(refreshTokenColumns.id , 'integer', (col) => col.primaryKey())
+    .addColumn(refreshTokenColumns.userId, 'integer', (col) =>
+      col.notNull().references(`${userTable}.${userCols.id}`)
+    )
+    .addColumn(refreshTokenColumns.refreshToken, 'text', (col) => col.notNull())
+    .addColumn(refreshTokenColumns.expiresAt, 'text', (col) => col.notNull())
+    .execute()
 }
 
 export async function down(db: Kysely<any>): Promise<void> {
   await db.schema.dropTable(userTable).execute()
+  await db.schema.dropTable(refreshTokenTable).execute()
 }

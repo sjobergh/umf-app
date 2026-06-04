@@ -7,11 +7,13 @@ import {
 } from 'kysely'
 
 import {
-  userTable, userCols
+  userTable, userCols,
+  refreshTokenTable, refreshTokenColumns
 } from "./schema.js"
 
 export interface Database {
   [userTable]: UserTable,
+  [refreshTokenTable]: RefreshTokenTable,
 }
 
 export interface UserTable {
@@ -21,10 +23,19 @@ export interface UserTable {
   [userCols.passwordHash]: string,
   [userCols.passwordSalt]: string,
   [userCols.signInToken]: string,
-  [userCols.isAdmin]: boolean,
+  [userCols.role]: string,
 }
 
 export type User = Selectable<UserTable>
 export type NewUser = Insertable<UserTable>
 export type UserUpdate = Updateable<UserTable>
 
+export interface RefreshTokenTable {
+  [refreshTokenColumns.id]: Generated<number>,
+  [refreshTokenColumns.userId]: number,
+  [refreshTokenColumns.refreshToken]: string,
+  [refreshTokenColumns.expiresAt]: ColumnType<Date, string, string>,
+}
+
+export type RefreshToken = Selectable<RefreshTokenTable>
+export type NewRefreshToken = Insertable<RefreshTokenTable>
