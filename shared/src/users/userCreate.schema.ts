@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { Role } from './user.types';
 
 // User creation schema
 export const userCreateSchema = z.object({
   username: z.string().min(1).max(100),
   realname: z.string().min(1).max(100),
-  password: z.string().min(8, "Password too short").max(128, "Password too long"),
+  role: z.enum(Role).default(Role.USER)
 });
 
 // User creation input type
