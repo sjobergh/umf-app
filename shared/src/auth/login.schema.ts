@@ -25,6 +25,7 @@ export const loginResponseSchema = z.object({
 });
 
 export type LoginResponse = z.infer<typeof loginResponseSchema>;
+export type UserDetails = z.infer<typeof userDetailsSchema>;
 
 export const refreshRequestSchema = z.object({
   token: z.string(),

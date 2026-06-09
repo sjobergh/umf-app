@@ -1,0 +1,25 @@
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { LoginPage } from "../features/auth/LoginPage";
+
+import { useAuth } from "../features/auth/useAuth";
+import { privateRoutes } from "./privateRoutes";
+
+function LoginRoute() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) return null;
+  if (isAuthenticated) return <Navigate to="/" />;
+
+  return <LoginPage />;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<LoginRoute />} />
+        {privateRoutes}
+      </Routes>
+    </BrowserRouter>
+  );
+}

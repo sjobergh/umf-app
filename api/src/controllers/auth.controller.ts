@@ -5,9 +5,11 @@ import {
   loginRequestSchema,
   LoginResponse,
   RefreshRequest,
+  UserDetails,
 } from "@umf/shared/auth";
 import { Role } from "@umf/shared/users";
 import { db } from "../db/db.js";
+import { AuthRequest } from "../middleware/authenticate.js";
 
 //login with password
 export const login = async (req: Request, res: Response) => {
@@ -114,3 +116,9 @@ export async function refresh(
 
   res.json(response);
 }
+
+export async function getMe (
+  req: AuthRequest,
+  res: Response) {
+    res.json(req.user);
+};

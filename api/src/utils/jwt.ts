@@ -6,7 +6,8 @@ import { db } from "../db/db.js";
 
 export const generateAccessToken = (payload: UserAuth) => {
   return jwt.sign(payload, config.jwtSecret, {
-    expiresIn: config.jwtExpirary as SignOptions["expiresIn"],
+    expiresIn: "1m",
+    //expiresIn: config.jwtExpirary as SignOptions["expiresIn"],
   });
 };
 

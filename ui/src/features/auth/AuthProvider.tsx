@@ -1,4 +1,4 @@
-import type { LoginRequest } from "@umf/shared/auth";
+import type { LoginRequest, UserDetails } from "@umf/shared/auth";
 import { Role, type User } from "@umf/shared/users";
 import {
   createContext,
@@ -7,11 +7,18 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { loginApi } from "./api";
-import { setAccessToken, setRefreshToken } from "../api/client";
+import { getMeApi, loginApi } from "./api";
+import {
+  getAccessToken,
+  setAccessToken,
+  setRefreshToken,
+  removeTokens,
+} from "./storage";
+//import { setAccessToken, setRefreshToken } from "../api/client";
 
 export type AuthContextValue = {
-  user: User | null;
+  user: UserDetails | null;
+  isLoading: boolean;
   isAuthenticated: boolean;
 
   login: (data: LoginRequest) => Promise<void>;
@@ -23,17 +30,33 @@ export type AuthContextValue = {
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthPovider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<UserDetails | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const token = getAccessToken();
+    if (!token) {
+      setIsLoading(false);
+      return;
+    }
+
+    getMeApi()
+      .then(setUser)
+      .catch(() => {
+        removeTokens();
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
+  }, []);
 
   const login = useCallback(async (data: LoginRequest) => {
     const response = await loginApi(data);
     setAccessToken(response.accessToken);
     setRefreshToken(response.refreshToken);
-    setUser({
-      id: response.user.id,
-      username: response.user.username,
-      role: Role.ADMIN,
-    });
+    setUser(response.user);
+    //const me = await getMeApi();
+    //setUser(me);
   }, []);
 
   function logout() {
@@ -41,13 +64,14 @@ export function AuthPovider({ children }: { children: ReactNode }) {
   }
 
   function hasRole(role: Role): boolean {
-    return user.role == role;
+    return user?.role === role;
   }
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        isLoading,
         isAuthenticated: !!user,
         login,
         logout,
