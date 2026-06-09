@@ -2,6 +2,7 @@
 import { hashPassword, makeSalt, magicToken } from "../src/utils/password.js"
 import { db } from "../src/db/db.js";
 import { NewUser } from "../src/db/types.js";
+import {Role} from "@umf/shared/users"
 import { userTable } from "../src/db/schema.js";
 
 const username = process.env.ADMIN_USERNAME ?? "umf-admin";
@@ -18,7 +19,7 @@ var admin: NewUser = {
   password_hash: passwordHash,
   password_salt: salt,
   sign_in_token: signInToken,
-  role: "ADMIN"
+  role: Role.ADMIN
 };
 
 await db.insertInto("users")
