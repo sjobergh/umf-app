@@ -208,6 +208,7 @@ export function UserManagementPage() {
                   <Table.ColumnHeader>Username</Table.ColumnHeader>
                   <Table.ColumnHeader>Real name</Table.ColumnHeader>
                   <Table.ColumnHeader>Role</Table.ColumnHeader>
+                  <Table.ColumnHeader>Login token</Table.ColumnHeader>
                   <Table.ColumnHeader textAlign="end">Actions</Table.ColumnHeader>
                 </Table.Row>
               </Table.Header>
@@ -226,6 +227,16 @@ export function UserManagementPage() {
                       >
                         {user.role}
                       </Button>
+                    </Table.Cell>
+                    <Table.Cell>
+                      <Stack direction="row" justify="end" gap={2}>
+                        <Text>
+                          {user.signInToken ?? "-"}
+                        </Text>
+                        <Button size="xs" variant="subtle" >
+                          r
+                        </Button>
+                      </Stack>
                     </Table.Cell>
                     <Table.Cell textAlign="end">
                       <Stack direction="row" justify="end" gap={2}>

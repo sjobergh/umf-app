@@ -14,17 +14,14 @@ import {
   UserGetListOutput,
   UserCreateFullOutput,
 } from "@umf/shared/users";
-import {
-  FirstLoginRequest,
-  FirstLoginResponse,
-} from "@umf/shared/auth";
+import { FirstLoginRequest, FirstLoginResponse } from "@umf/shared/auth";
 import { AuthRequest } from "../middleware/authenticate.js";
 
 // Get all users with proper typing
 export async function getAllUsers(req: Request, res: Response) {
   var userRows = await db
     .selectFrom("users")
-    .select(["id", "realname", "username", "role"])
+    .select(["id", "realname", "username", "role", "sign_in_token"])
     .execute();
 
   var users: UserGetListOutput = userRows.map((u) => ({
@@ -32,6 +29,7 @@ export async function getAllUsers(req: Request, res: Response) {
     realname: u.realname,
     username: u.username,
     role: u.role as Role,
+    signInToken: u.sign_in_token!,
   }));
 
   res.status(200).json({
@@ -235,7 +233,7 @@ export async function deleteUser(req: Request, res: Response): Promise<void> {
 // Invalidates the token and returns JWT access + refresh tokens.
 export async function firstLoginWithToken(
   req: Request,
-  res: Response
+  res: Response,
 ): Promise<void> {
   const { signInToken } = req.body as FirstLoginRequest;
 
@@ -261,7 +259,11 @@ export async function firstLoginWithToken(
     .execute();
 
   const role = user.role == Role.ADMIN ? Role.ADMIN : Role.USER;
-  const accessToken = generateAccessToken({ userId: user.id, username: user.username, role: role });
+  const accessToken = generateAccessToken({
+    userId: user.id,
+    username: user.username,
+    role: role,
+  });
   const refreshToken = await generateRefreshToken({ userId: user.id });
 
   const response: FirstLoginResponse = {

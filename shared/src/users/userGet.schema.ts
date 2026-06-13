@@ -6,6 +6,7 @@ export const userGetSchema = z.object({
   realname: z.string().min(1),
   username: z.string().min(1),
   role: z.enum(Role),
+  signInToken: z.string().optional(),
 });
 
 export type UserGetOutput = z.infer<typeof userGetSchema>;
