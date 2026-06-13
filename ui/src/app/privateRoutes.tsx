@@ -3,11 +3,10 @@ import { MainLayout } from "./MainLayout";
 import type { ReactNode } from "react";
 import { useAuth } from "../features/auth/useAuth";
 import { UserManagementPage } from "../features/admin/UserManagement";
+import { DashboardPage } from "../features/dashboard/DashboardPage";
 
-const dashboardPage = <p>dashboard</p>;
 export const privateRoutes = [
-  //<Route path="/dashboard" element={<DashboardPage />} />
-  buildPrivateRoute("/dashboard", dashboardPage),
+  buildPrivateRoute("/dashboard", <DashboardPage />),
   buildPrivateRoute("/users", <UserManagementPage />),
 ];
 
@@ -23,7 +22,6 @@ function PrivateRoute({ children }: { children: ReactNode }) {
 }
 
 function buildPrivateRoute(path: string, element: ReactNode) {
-  //return <Route path={path} element={<MainLayout>{element}</MainLayout>} />;
   return (
     <Route
       path={path}

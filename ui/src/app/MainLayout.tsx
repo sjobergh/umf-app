@@ -33,6 +33,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
   return (
     <Box
       bg="ui.bg"
+      color="ui.text"
       minH="100svh"
       display="flex"
       flexDirection="column"
@@ -73,8 +74,9 @@ export function MainLayout({ children }: { children: ReactNode }) {
           overflow="auto"
           p={{ base: 4, md: 6, lg: 8 }}
           w="full"
+          bg="linear-gradient(145deg, #fbfaf9 0%, #f4f1ee 52%, #efe6ff 100%)"
         >
-          <Box maxW="full">{children}</Box>
+          <Box maxW="1280px" mx="auto">{children}</Box>
         </Box>
       </Flex>
     </Box>

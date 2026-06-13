@@ -1,5 +1,5 @@
-import type { LoginRequest, UserDetails } from "@umf/shared/auth";
-import { Role, type User, type UserAuth } from "@umf/shared/users";
+import type { LoginRequest } from "@umf/shared/auth";
+import { Role, type UserAuth } from "@umf/shared/users";
 import {
   createContext,
   useCallback,

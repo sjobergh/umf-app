@@ -3,7 +3,9 @@ import {
   Button,
   Card,
   Field,
+  Flex,
   Heading,
+  Image,
   Input,
   Stack,
   Text,
@@ -11,6 +13,8 @@ import {
 import { useState, type SubmitEvent } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../auth/useAuth";
+import filmIcon from "../../assets/film_26.png";
+import roundIcon from "../../assets/round_26.png";
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -37,27 +41,78 @@ export function LoginPage() {
   }
 
   return (
-    <Box
+    <Flex
       minH="100dvh"
-      display="flex"
-      alignItems="center"
-      justifyContent="center"
-      bg="gray.50"
+      align="center"
+      justify="center"
+      bg="linear-gradient(135deg, #100c18 0%, #21113f 48%, #8c52ff 100%)"
       px={4}
+      py={8}
+      position="relative"
+      overflow="hidden"
     >
-      <Card.Root w="full" maxW="420px" borderRadius="2xl" boxShadow="sm">
+      <Image
+        src={roundIcon}
+        alt=""
+        position="absolute"
+        boxSize={{ base: "260px", md: "460px" }}
+        right={{ base: "-130px", md: "-90px" }}
+        top={{ base: "-80px", md: "-140px" }}
+        opacity={0.16}
+        aria-hidden="true"
+      />
+      <Image
+        src={filmIcon}
+        alt=""
+        position="absolute"
+        boxSize={{ base: "220px", md: "360px" }}
+        left={{ base: "-110px", md: "6vw" }}
+        bottom={{ base: "-80px", md: "8vh" }}
+        opacity={0.12}
+        aria-hidden="true"
+      />
+
+      <Card.Root
+        w="full"
+        maxW="440px"
+        borderRadius="2xl"
+        boxShadow="glow"
+        bg="rgba(255, 255, 255, 0.96)"
+        border="1px solid"
+        borderColor="rgba(255, 255, 255, 0.56)"
+        backdropFilter="blur(16px)"
+        position="relative"
+      >
         <Card.Header pb={0}>
-          <Stack gap={2} textAlign="center">
-            <Heading size="lg">Welcome back</Heading>
-            <Text color="gray.500">Sign in to continue</Text>
+          <Stack gap={4} textAlign="center" align="center">
+            <Flex
+              boxSize="76px"
+              borderRadius="2xl"
+              bg="ui.accent.bg"
+              border="1px solid"
+              borderColor="ui.accent.border"
+              align="center"
+              justify="center"
+              boxShadow="soft"
+            >
+              <Image src={filmIcon} alt="UMF" boxSize="58px" objectFit="contain" />
+            </Flex>
+            <Box>
+              <Heading size="xl" color="ui.text.heading" letterSpacing="-0.03em">
+                Welcome back
+              </Heading>
+              <Text color="ui.text.muted" mt={2}>
+                Sign in to Ulvila Movie Festival
+              </Text>
+            </Box>
           </Stack>
         </Card.Header>
 
-        <Card.Body>
+        <Card.Body pt={8}>
           <Box as="form" onSubmit={handleSubmit}>
             <Stack gap={4}>
               <Field.Root required invalid={usernameInvalid}>
-                <Field.Label>
+                <Field.Label color="ui.text.heading" fontWeight={700}>
                   Username
                   <Field.RequiredIndicator />
                 </Field.Label>
@@ -67,13 +122,18 @@ export function LoginPage() {
                   onChange={(event) => setUsername(event.target.value)}
                   placeholder="Enter your username"
                   autoComplete="username"
+                  bg="ui.surface"
+                  borderColor="ui.border"
+                  color="ui.text.heading"
+                  _placeholder={{ color: "ui.text.muted" }}
+                  _focus={{ borderColor: "ui.accent", boxShadow: "0 0 0 1px #8c52ff" }}
                 />
 
                 <Field.ErrorText>Username is required.</Field.ErrorText>
               </Field.Root>
 
               <Field.Root required invalid={passwordInvalid}>
-                <Field.Label>
+                <Field.Label color="ui.text.heading" fontWeight={700}>
                   Password
                   <Field.RequiredIndicator />
                 </Field.Label>
@@ -84,18 +144,31 @@ export function LoginPage() {
                   placeholder="Enter your password"
                   type="password"
                   autoComplete="current-password"
+                  bg="ui.surface"
+                  borderColor="ui.border"
+                  color="ui.text.heading"
+                  _placeholder={{ color: "ui.text.muted" }}
+                  _focus={{ borderColor: "ui.accent", boxShadow: "0 0 0 1px #8c52ff" }}
                 />
 
                 <Field.ErrorText>Password is required.</Field.ErrorText>
               </Field.Root>
 
-              <Button type="submit" colorPalette="blue" size="lg" w="full">
+              <Button
+                type="submit"
+                bg="ui.accent"
+                color="ui.accent.text"
+                size="lg"
+                w="full"
+                mt={2}
+                _hover={{ bg: "ui.accent.hover" }}
+              >
                 Sign in
               </Button>
             </Stack>
           </Box>
         </Card.Body>
       </Card.Root>
-    </Box>
+    </Flex>
   );
 }

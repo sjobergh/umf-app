@@ -1,5 +1,6 @@
-import { Box, Button, Flex, Text, VStack } from "@chakra-ui/react";
+import { Box, Button, Flex, Image, Text, VStack } from "@chakra-ui/react";
 import { useEffect } from "react";
+import filmIcon from "../assets/film_26.png";
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -16,7 +17,6 @@ export function MobileMenu({
   activeItem,
   onItemSelect,
 }: MobileMenuProps) {
-  // Close on escape key
   useEffect(() => {
     if (isOpen) {
       const handleEsc = (e: KeyboardEvent) => {
@@ -29,46 +29,51 @@ export function MobileMenu({
 
   return (
     <>
-      {/* Overlay */}
       {isOpen && (
         <Box
           position="fixed"
           inset={0}
-          bg="ui-overlay"
+          bg="ui.overlay"
           zIndex={40}
           onClick={onClose}
           animation="fadeIn 0.2s ease"
         />
       )}
 
-      {/* Slide-in Menu */}
       <Box
         position="fixed"
         top={0}
         left={0}
         bottom={0}
-        w="260px"
-        maxW="80vw"
-        bg="ui-navbar-bg"
+        w="280px"
+        maxW="84vw"
+        bg="ui.sidebar.bg"
+        color="ui.sidebar.text"
         zIndex={50}
         transform={isOpen ? "translateX(0)" : "translateX(-100%)"}
         transition="transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)"
-        boxShadow={isOpen ? "lg" : "none"}
+        boxShadow={isOpen ? "2xl" : "none"}
         display="flex"
         flexDirection="column"
       >
-        {/* Header */}
-        <Flex justify="space-between" align="center" p={4} borderBottom="1px solid" borderColor="ui.border">
-          <Text fontWeight={700} fontSize="lg" color="ui-text.heading">
-            UMF
-          </Text>
-          <Button size="sm" variant="ghost" onClick={onClose} color="ui-text">
+        <Flex justify="space-between" align="center" p={4} borderBottom="1px solid" borderColor="rgba(255, 255, 255, 0.12)">
+          <Flex align="center" gap={3}>
+            <Image src={filmIcon} alt="UMF film mark" boxSize="38px" objectFit="contain" />
+            <Box>
+              <Text fontWeight={800} fontSize="lg" color="white" lineHeight="1">
+                UMF
+              </Text>
+              <Text fontSize="xs" color="ui.sidebar.muted">
+                Navigation
+              </Text>
+            </Box>
+          </Flex>
+          <Button size="sm" variant="ghost" onClick={onClose} color="ui.sidebar.muted" _hover={{ bg: "ui.sidebar.hover", color: "white" }}>
             ✕
           </Button>
         </Flex>
 
-        {/* Nav Items */}
-        <VStack align="stretch" flex={1} overflow="auto" py={2} gap={0}>
+        <VStack align="stretch" flex={1} overflow="auto" p={2} gap={1}>
           {items.map((item) => {
             const isActive = activeItem === item.id;
             return (
@@ -76,32 +81,25 @@ export function MobileMenu({
                 key={item.id}
                 w="full"
                 justifyContent="space-between"
-                variant={isActive ? "subtle" : "ghost"}
-                colorPalette={isActive ? "umf" : undefined}
-                bg={isActive ? "ui-accent.bg" : undefined}
-                color={isActive ? "ui-accent" : "ui-text"}
-                borderRadius="0"
+                variant="ghost"
+                bg={isActive ? "ui.accent" : "transparent"}
+                color={isActive ? "ui.accent.text" : "ui.sidebar.muted"}
+                borderRadius="xl"
                 px={4}
                 py={3}
                 onClick={() => {
                   onItemSelect(item.id);
                   onClose();
                 }}
+                _hover={{ bg: isActive ? "ui.accent.hover" : "ui.sidebar.hover", color: "white" }}
                 disabled={item.comingSoon}
+                _disabled={{ opacity: 0.56, cursor: "not-allowed" }}
               >
-                <Text fontSize="sm" fontWeight={isActive ? 600 : 400}>
+                <Text fontSize="sm" fontWeight={isActive ? 700 : 500}>
                   {item.label}
                 </Text>
                 {item.comingSoon && (
-                  <Box
-                    px={2}
-                    py={0.5}
-                    borderRadius="full"
-                    bg="ui-accent"
-                    color="white"
-                    fontSize="xs"
-                    fontWeight={600}
-                  >
+                  <Box px={2} py={0.5} borderRadius="full" bg="whiteAlpha.200" color="white" fontSize="xs" fontWeight={700}>
                     {item.badge || "Soon"}
                   </Box>
                 )}

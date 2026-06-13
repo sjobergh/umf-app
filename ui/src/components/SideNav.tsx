@@ -2,12 +2,14 @@ import {
   Box,
   Button,
   Flex,
+  Image,
   Text,
   Stack,
   Tooltip,
   useBreakpointValue,
 } from "@chakra-ui/react";
 import { useAuth } from "../features/auth/useAuth";
+import filmIcon from "../assets/film_26.png";
 
 interface NavItem {
   id: string;
@@ -34,9 +36,9 @@ function Icon({ name, size = 5 }: { name: string; size?: number }) {
   };
 
   return (
-    <Box as="svg" w={size} h={size} viewBox="0 0 24 24" fill="currentColor">
+    <svg width={`${size * 4}px`} height={`${size * 4}px`} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d={paths[name] || ""} />
-    </Box>
+    </svg>
   );
 }
 
@@ -60,18 +62,34 @@ export function SideNav({
     <Flex
       as="aside"
       direction="column"
-      w={isCollapsed ? "60px" : "220px"}
+      w={isCollapsed ? "68px" : "240px"}
       minH="0"
-      bg="ui-sidebar-bg"
+      bg="ui.sidebar.bg"
+      color="ui.sidebar.text"
       borderRight="1px solid"
-      borderColor="ui.border"
+      borderColor="rgba(255, 255, 255, 0.10)"
       overflow="hidden"
       transition="width 0.2s ease"
       position="sticky"
-      top="60px"
-      height="calc(100svh - 60px)"
+      top="64px"
+      height="calc(100svh - 64px)"
       flexShrink={0}
+      boxShadow="8px 0 28px rgba(8, 6, 13, 0.16)"
     >
+      {!isCollapsed && (
+        <Flex align="center" gap={3} px={4} pt={4} pb={2}>
+          <Image src={filmIcon} alt="UMF film mark" boxSize="42px" objectFit="contain" />
+          <Box>
+            <Text color="white" fontWeight={800} lineHeight="1">
+              Festival
+            </Text>
+            <Text color="ui.sidebar.muted" fontSize="xs">
+              Private screenings
+            </Text>
+          </Box>
+        </Flex>
+      )}
+
       {/* Toggle Button */}
       <Box p={2}>
         <Button
@@ -80,10 +98,10 @@ export function SideNav({
           variant="ghost"
           onClick={onToggle}
           justifyContent={isCollapsed ? "center" : "space-between"}
-          color="ui-text"
-          _hover={{ bg: "ui.bg-hover" }}
+          color="ui.sidebar.muted"
+          _hover={{ bg: "ui.sidebar.hover", color: "white" }}
         >
-          <Text fontSize="xs" fontWeight={500}>
+          <Text fontSize="xs" fontWeight={600}>
             {isCollapsed ? "" : "Navigation"}
           </Text>
           <Box
@@ -102,28 +120,28 @@ export function SideNav({
         py={2}
         gap={0}
         px={2}
-        divider={<Box h="1px" bg="ui.border" mx={0} />}
       >
         {navItems.map((item) => {
           const isActive = activeItem === item.id;
           return (
-            <Tooltip.Root key={item.id} open={isCollapsed} placement="right">
+            <Tooltip.Root key={item.id} open={isCollapsed} positioning={{ placement: "right" }}>
               <Tooltip.Trigger asChild>
                 <Box w="full">
                   <Button
                     w="full"
                     size="sm"
-                    variant={isActive ? "subtle" : "ghost"}
-                    colorPalette={isActive ? "umf" : undefined}
+                    variant="ghost"
                     justifyContent={isCollapsed ? "center" : "flex-start"}
-                    bg={isActive ? "ui-accent.bg" : undefined}
-                    color={isActive ? "ui-accent" : "ui-text"}
-                    borderRadius="lg"
+                    bg={isActive ? "ui.accent" : "transparent"}
+                    color={isActive ? "ui.accent.text" : "ui.sidebar.muted"}
+                    borderRadius="xl"
                     px={isCollapsed ? 0 : 3}
                     py={2}
+                    my={0.5}
                     onClick={() => onItemSelect(item.id)}
-                    _hover={{ bg: isActive ? "ui-accent.bg" : "ui.bg-hover" }}
+                    _hover={{ bg: isActive ? "ui.accent.hover" : "ui.sidebar.hover", color: "white" }}
                     disabled={item.comingSoon}
+                    _disabled={{ opacity: 0.56, cursor: "not-allowed" }}
                     position="relative"
                   >
                     <Icon name={item.icon} />
@@ -145,7 +163,7 @@ export function SideNav({
                             px={1.5}
                             py={0.5}
                             borderRadius="full"
-                            bg="ui-accent"
+                            bg="whiteAlpha.200"
                             color="white"
                             fontSize="xs"
                             fontWeight={600}
@@ -161,8 +179,8 @@ export function SideNav({
               </Tooltip.Trigger>
               <Tooltip.Positioner>
                 <Tooltip.Content
-                  bg="ui-text.heading"
-                  color="ui.bg"
+                  bg="ui.text.heading"
+                  color="white"
                   px={2}
                   py={1}
                   borderRadius="md"
@@ -180,34 +198,35 @@ export function SideNav({
 
       {/* Footer with user info */}
       {!isCollapsed && user && (
-        <Box borderTop="1px solid" borderColor="ui.border" p={3}>
+        <Box borderTop="1px solid" borderColor="rgba(255, 255, 255, 0.12)" p={3}>
           <Flex align="center" gap={2}>
             <Box
-              w={6}
-              h={6}
+              w={8}
+              h={8}
               borderRadius="full"
-              bg="ui-accent"
+              bg="ui.accent"
               display="flex"
-              align="center"
-              justify="center"
+              alignItems="center"
+              justifyContent="center"
               color="white"
               fontSize="xs"
-              fontWeight={700}
+              fontWeight={800}
+              flexShrink={0}
             >
-              {user.username}
+              {user.username.charAt(0).toUpperCase()}
             </Box>
             <Box overflow="hidden">
               <Text
-                fontSize="xs"
-                fontWeight={500}
-                color="ui-text.heading"
+                fontSize="sm"
+                fontWeight={700}
+                color="white"
                 overflow="hidden"
                 textOverflow="ellipsis"
                 whiteSpace="nowrap"
               >
                 {user?.username}
               </Text>
-              <Text fontSize="xs" color="ui-text">
+              <Text fontSize="xs" color="ui.sidebar.muted">
                 {user.role}
               </Text>
             </Box>

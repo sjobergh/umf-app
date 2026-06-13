@@ -1,25 +1,28 @@
-import { Box, Button, Flex, Text, Avatar, Menu } from "@chakra-ui/react";
+import { Avatar, Box, Button, Flex, Image, Menu, Text } from "@chakra-ui/react";
 import { useAuth } from "../features/auth/useAuth";
+import flagIcon from "../assets/flag_26.png";
 
 export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
   const { user, logout } = useAuth();
+  const initial = user?.username?.charAt(0).toUpperCase() || "?";
 
   return (
     <Flex
       as="nav"
-      h="60px"
-      px={4}
-      bg="ui-navbar-bg"
+      h="64px"
+      px={{ base: 4, md: 6 }}
+      bg="ui.navbar.bg"
+      backdropFilter="blur(14px)"
       borderBottom="1px solid"
-      borderColor="ui-navbar-border"
+      borderColor="ui.navbar.border"
       align="center"
       justify="space-between"
       w="full"
       zIndex={10}
       position="sticky"
       top={0}
+      color="ui.text"
     >
-      {/* Left: Hamburger (mobile) + Brand */}
       <Flex align="center" gap={3}>
         <Button
           variant="ghost"
@@ -27,84 +30,78 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
           onClick={onMenuToggle}
           display={{ base: "flex", md: "none" }}
           p={2}
-          _hover={{ bg: "ui.bg-hover" }}
+          color="ui.accent"
+          _hover={{ bg: "ui.accent.bg" }}
+          aria-label="Open navigation"
         >
-          <Box
-            w={5}
-            h={4}
-            display="flex"
-            flexDirection="column"
-            justify="space-between"
-          >
-            <Box h={0.5} w="full" bg="ui-accent" borderRadius="sm" />
-            <Box h={0.5} w="full" bg="ui-accent" borderRadius="sm" />
-            <Box h={0.5} w="full" bg="ui-accent" borderRadius="sm" />
+          <Box w={5} h={4} display="flex" flexDirection="column" justifyContent="space-between">
+            <Box h={0.5} w="full" bg="currentColor" borderRadius="sm" />
+            <Box h={0.5} w="full" bg="currentColor" borderRadius="sm" />
+            <Box h={0.5} w="full" bg="currentColor" borderRadius="sm" />
           </Box>
         </Button>
-        <Flex align="center" gap={2}>
-          <Box
-            w={8}
-            h={8}
-            borderRadius="lg"
-            bg="ui-accent"
-            display="flex"
+
+        <Flex align="center" gap={3}>
+          <Flex
+            w={10}
+            h={10}
+            borderRadius="xl"
+            bg="ui.accent.bg"
+            border="1px solid"
+            borderColor="ui.accent.border"
             align="center"
             justify="center"
-            color="white"
-            fontWeight={700}
-            fontSize="sm"
+            overflow="hidden"
           >
-            U
+            <Image src={flagIcon} alt="UMF flag" boxSize="32px" objectFit="contain" />
+          </Flex>
+          <Box display={{ base: "none", sm: "block" }}>
+            <Text fontWeight={800} fontSize="lg" color="ui.text.heading" lineHeight="1">
+              UMF
+            </Text>
+            <Text fontSize="xs" color="ui.text.muted" mt={0.5}>
+              Ulvila Movie Festival
+            </Text>
           </Box>
-          <Text
-            fontWeight={600}
-            fontSize="lg"
-            color="ui-text.heading"
-            display={{ base: "none", sm: "block" }}
-          >
-            UMF
-          </Text>
         </Flex>
       </Flex>
 
-      {/* Right: User Profile */}
       <Menu.Root>
         <Menu.Trigger asChild>
-          <Button variant="ghost" size="sm">
-            <Avatar.Root size="sm" color="white" bg="ui-accent">
-              <Avatar.Fallback>"?"</Avatar.Fallback>
+          <Button variant="ghost" size="sm" _hover={{ bg: "ui.accent.bg" }}>
+            <Avatar.Root size="sm" color="ui.accent.text" bg="ui.accent">
+              <Avatar.Fallback>{initial}</Avatar.Fallback>
             </Avatar.Root>
             <Text
               display={{ base: "none", md: "block" }}
-              color="ui-text"
+              color="ui.text"
               fontSize="sm"
               ml={2}
-              maxW="120px"
+              maxW="140px"
               overflow="hidden"
               textOverflow="ellipsis"
               whiteSpace="nowrap"
+              fontWeight={600}
             >
-            {user.username}
+              {user?.username}
             </Text>
           </Button>
         </Menu.Trigger>
 
         <Menu.Positioner>
-          <Menu.Content p={2} borderRadius="lg">
+          <Menu.Content p={2} borderRadius="xl" bg="ui.surface" borderColor="ui.border" boxShadow="soft">
             {user && (
-              <Box
-                px={3}
-                py={2}
-                borderBottom="1px solid"
-                borderColor="ui.border"
-              >
-                <Text fontWeight={600} fontSize="sm" color="ui-text.heading">
+              <Box px={3} py={2} borderBottom="1px solid" borderColor="ui.border">
+                <Text fontWeight={700} fontSize="sm" color="ui.text.heading">
                   {user.username}
+                </Text>
+                <Text fontSize="xs" color="ui.text.muted">
+                  {user.role}
                 </Text>
               </Box>
             )}
-            <Menu.Item value="logout" onClick={logout}>
-              Sign Out
+            <Menu.Item value="logout" onClick={logout} color="ui.text">
+              Sign out
             </Menu.Item>
           </Menu.Content>
         </Menu.Positioner>
