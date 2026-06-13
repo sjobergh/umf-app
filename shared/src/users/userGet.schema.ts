@@ -1,9 +1,11 @@
 import { z } from 'zod';
+import { Role } from './user.types';
 
 export const userGetSchema = z.object({
   id: z.number(),
   realname: z.string().min(1),
   username: z.string().min(1),
+  role: z.enum(Role),
 });
 
 export type UserGetOutput = z.infer<typeof userGetSchema>;

@@ -7,6 +7,7 @@ export enum Role {
 //Used as jwt payload
 export interface UserAuth {
   userId: number,
+  username: string,
   role: Role
 }
 

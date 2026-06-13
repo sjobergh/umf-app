@@ -4,13 +4,12 @@ import { logger } from "../utils/logger.js";
 import { db } from "../db/db.js";
 import { hashPassword, makeSalt, magicToken } from "../utils/password.js";
 import { generateAccessToken, generateRefreshToken } from "../utils/jwt.js";
-import { Role, User } from "@umf/shared/users";
 import {
+  Role,
   userCreateSchema,
   userUpdateSchema,
   UserCreateInput,
   UserUpdateInput,
-  UserCreateOutput,
   UserGetOutput,
   UserGetListOutput,
   UserCreateFullOutput,
@@ -25,13 +24,14 @@ import { AuthRequest } from "../middleware/authenticate.js";
 export async function getAllUsers(req: Request, res: Response) {
   var userRows = await db
     .selectFrom("users")
-    .select(["id", "realname", "username"])
+    .select(["id", "realname", "username", "role"])
     .execute();
 
   var users: UserGetListOutput = userRows.map((u) => ({
     id: u.id,
     realname: u.realname,
     username: u.username,
+    role: u.role as Role,
   }));
 
   res.status(200).json({
@@ -39,163 +39,6 @@ export async function getAllUsers(req: Request, res: Response) {
     data: users,
   });
 }
-
-// Get user by ID with proper typing
-//export const getUserById = (req: Request, res: Response) => {
-//  const id = Number(req.params.id);
-//  const user = users.find(u => u.id === id);
-//
-//  if (!user) {
-//    return res.status(404).json({
-//      success: false,
-//      error: 'User not found'
-//    });
-//  }
-//
-//  logger.info(`Getting user with id ${id}`);
-//
-//  // Transform user to correct output type
-//  const userOutput: UserGetOutput = {
-//    id: user.id,
-//    name: user.name,
-//    email: user.email,
-//    age: user.age,
-//    createdAt: user.createdAt,
-//    updatedAt: user.updatedAt
-//  };
-//
-//  res.status(200).json({
-//    success: true,
-//    data: userOutput
-//  });
-//};
-//
-//// Create new user with validation using shared schemas
-//export const createUser = (req: Request, res: Response) => {
-//  // Validate request body using Zod schema
-//  const validationResult = userCreateSchema.safeParse(req.body);
-//
-//  if (!validationResult.success) {
-//    const errorResponse: ValidationErrorResponse = {
-//      success: false,
-//      error: 'Validation failed',
-//      details: validationResult.error.issues.map(issue => ({
-//        field: issue.path.join('.'),
-//        message: issue.message
-//      }))
-//    };
-//
-//    return res.status(400).json(errorResponse);
-//  }
-//
-//  const userData: UserCreateInput = validationResult.data;
-//
-//  // Create the new user
-//  const newUser: UserCreateOutput = {
-//    id: users.length + 1,
-//    name: userData.name,
-//    email: userData.email,
-//    age: userData.age,
-//    createdAt: new Date().toISOString(),
-//    updatedAt: new Date().toISOString()
-//  };
-//
-//  users.push(newUser);
-//  logger.info(`Created new user with id ${newUser.id}`);
-//
-//  res.status(201).json({
-//    success: true,
-//    data: newUser
-//  });
-//};
-//
-//// Update user with validation using shared schemas
-//export const updateUser = (req: Request, res: Response) => {
-//  const id = Number(req.params.id);
-//  const userIndex = users.findIndex(u => u.id === id);
-//
-//  if (userIndex === -1) {
-//    return res.status(404).json({
-//      success: false,
-//      error: 'User not found'
-//    });
-//  }
-//
-//  // Validate request body using Zod schema
-//  const validationResult = userUpdateSchema.safeParse(req.body);
-//
-//  if (!validationResult.success) {
-//    const errorResponse: ValidationErrorResponse = {
-//      success: false,
-//      error: 'Validation failed',
-//      details: validationResult.error.issues.map(issue => ({
-//        field: issue.path.join('.'),
-//        message: issue.message
-//      }))
-//    };
-//
-//    return res.status(400).json(errorResponse);
-//  }
-//
-//  const updateData: UserUpdateInput = validationResult.data;
-//
-//  // Update the user
-//  const updatedUser = {
-//    ...users[userIndex],
-//    ...updateData,
-//    updatedAt: new Date().toISOString()
-//  };
-//
-//  users[userIndex] = updatedUser;
-//
-//  logger.info(`Updated user with id ${id}`);
-//
-//  // Transform to output type
-//  const userOutput: UserGetOutput = {
-//    id: updatedUser.id,
-//    name: updatedUser.name,
-//    email: updatedUser.email,
-//    age: updatedUser.age,
-//    createdAt: updatedUser.createdAt,
-//    updatedAt: updatedUser.updatedAt
-//  };
-//
-//  res.status(200).json({
-//    success: true,
-//    data: userOutput
-//  });
-//};
-//
-//// Delete user
-//export const deleteUser = (req: Request, res: Response) => {
-//  const id = Number(req.params.id);
-//  const userIndex = users.findIndex(u => u.id === id);
-//
-//  if (userIndex === -1) {
-//    return res.status(404).json({
-//      success: false,
-//      error: 'User not found'
-//    });
-//  }
-//
-//  const deletedUser = users.splice(userIndex, 1)[0];
-//  logger.info(`Deleted user with id ${id}`);
-//
-//  // Transform to output type
-//  const userOutput: UserGetOutput = {
-//    id: deletedUser.id,
-//    name: deletedUser.name,
-//    email: deletedUser.email,
-//    age: deletedUser.age,
-//    createdAt: deletedUser.createdAt,
-//    updatedAt: deletedUser.updatedAt
-//  };
-//
-//  res.status(200).json({
-//    success: true,
-//    data: userOutput
-//  });
-//};
 
 // --- Active controller functions ---
 
@@ -276,6 +119,118 @@ export async function createUser(req: Request, res: Response): Promise<void> {
   });
 }
 
+// Update user (admin only)
+export async function updateUser(req: Request, res: Response): Promise<void> {
+  const id = Number(req.params.id);
+  const validationResult = userUpdateSchema.safeParse(req.body);
+
+  if (!validationResult.success) {
+    res.status(400).json({
+      success: false,
+      error: "Validation failed",
+      details: validationResult.error.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      })),
+    });
+    return;
+  }
+
+  const updateData: UserUpdateInput = validationResult.data;
+
+  const existing = await db
+    .selectFrom("users")
+    .select("id")
+    .where("id", "=", id)
+    .executeTakeFirst();
+
+  if (!existing) {
+    res.status(404).json({
+      success: false,
+      error: "User not found",
+    });
+    return;
+  }
+
+  // Check for duplicate username (excluding self)
+  if (updateData.username) {
+    const duplicate = await db
+      .selectFrom("users")
+      .select("id")
+      .where("username", "=", updateData.username)
+      .where("id", "!=", id)
+      .executeTakeFirst();
+
+    if (duplicate) {
+      res.status(409).json({
+        success: false,
+        error: "Username already exists",
+      });
+      return;
+    }
+  }
+
+  const updatedUser = await db
+    .updateTable("users")
+    .set({
+      ...(updateData.realname && { realname: updateData.realname }),
+      ...(updateData.username && { username: updateData.username }),
+    })
+    .where("id", "=", id)
+    .returning(["id", "realname", "username", "role"])
+    .executeTakeFirst();
+
+  if (!updatedUser) {
+    res.status(500).json({
+      success: false,
+      error: "Failed to update user",
+    });
+    return;
+  }
+
+  logger.info(`Updated user "${updatedUser.username}" (id=${id})`);
+
+  const userOutput: UserGetOutput = {
+    id: updatedUser.id,
+    realname: updatedUser.realname,
+    username: updatedUser.username,
+    role: updatedUser.role as Role,
+  };
+
+  res.json({
+    success: true,
+    data: userOutput,
+  });
+}
+
+// Delete user (admin only)
+export async function deleteUser(req: Request, res: Response): Promise<void> {
+  const id = Number(req.params.id);
+
+  const existing = await db
+    .selectFrom("users")
+    .select(["id", "username"])
+    .where("id", "=", id)
+    .executeTakeFirst();
+
+  if (!existing) {
+    res.status(404).json({
+      success: false,
+      error: "User not found",
+    });
+    return;
+  }
+
+  await db.deleteFrom("users").where("id", "=", id).execute();
+
+  logger.info(`Deleted user "${existing.username}" (id=${id})`);
+
+  res.json({
+    success: true,
+    data: { id: existing.id, username: existing.username },
+  });
+}
+
 // First login: authenticate using the sign_in_token.
 // Invalidates the token and returns JWT access + refresh tokens.
 export async function firstLoginWithToken(
@@ -306,7 +261,7 @@ export async function firstLoginWithToken(
     .execute();
 
   const role = user.role == Role.ADMIN ? Role.ADMIN : Role.USER;
-  const accessToken = generateAccessToken({ userId: user.id, role: role });
+  const accessToken = generateAccessToken({ userId: user.id, username: user.username, role: role });
   const refreshToken = await generateRefreshToken({ userId: user.id });
 
   const response: FirstLoginResponse = {
@@ -326,5 +281,5 @@ export async function firstLoginWithToken(
 
 // Get current authenticated user
 export async function getMe(req: AuthRequest, res: Response): Promise<void> {
-  res.json(req.user);
+  res.json(req.auth);
 }

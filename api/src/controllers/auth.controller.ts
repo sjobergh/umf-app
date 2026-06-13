@@ -38,7 +38,7 @@ export const login = async (req: Request, res: Response) => {
   }
 
   const role = user.role == Role.ADMIN ? Role.ADMIN : Role.USER;
-  const accessToken = generateAccessToken({ userId: user.id, role: role });
+  const accessToken = generateAccessToken({ userId: user.id, username: user.username, role: role });
   const refreshToken = await generateRefreshToken({ userId: user.id });
 
   const response: LoginResponse = {
@@ -101,7 +101,7 @@ export async function refresh(
   }
 
   const role = user.role == Role.ADMIN ? Role.ADMIN : Role.USER;
-  const accessToken = generateAccessToken({ userId: user.id, role: role });
+  const accessToken = generateAccessToken({ userId: user.id, username: user.username, role: role });
   const refreshToken = await generateRefreshToken({ userId: user.id });
 
   const response: LoginResponse = {

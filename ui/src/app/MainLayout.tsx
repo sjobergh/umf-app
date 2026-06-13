@@ -1,22 +1,34 @@
 import { Box, Flex } from "@chakra-ui/react";
-import { useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { useNavigate, useLocation } from "react-router";
 import { Navbar } from "../components/Navbar";
 import { SideNav } from "../components/SideNav";
 import { MobileMenu } from "../components/MobileMenu";
 
 const navItems = [
-  { id: "dashboard", label: "Dashboard", comingSoon: false },
-  { id: "users", label: "User Management", comingSoon: true, badge: "New" },
-  { id: "analytics", label: "Analytics", comingSoon: true, badge: "Soon" },
-  { id: "settings", label: "Settings", comingSoon: true },
-  { id: "reports", label: "Reports", comingSoon: true, badge: "Soon" },
-  { id: "integrations", label: "Integrations", comingSoon: true, badge: "Soon" },
+  { id: "dashboard", label: "Dashboard", icon: "dashboard", comingSoon: false },
+  { id: "users", label: "User Management", icon: "users", comingSoon: false },
+  { id: "analytics", label: "Analytics", icon: "analytics", comingSoon: true, badge: "Soon" },
+  { id: "settings", label: "Settings", icon: "settings", comingSoon: true },
+  { id: "reports", label: "Reports", icon: "reports", comingSoon: true, badge: "Soon" },
+  { id: "integrations", label: "Integrations", icon: "integrations", comingSoon: true, badge: "Soon" },
 ];
 
-export function MainLayout({ children }: { children: React.ReactNode }) {
+export function MainLayout({ children }: { children: ReactNode }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeItem, setActiveItem] = useState("dashboard");
+  const navigate = useNavigate();
+  const location = useLocation();
+  const activeItem = useMemo(() => {
+    const route = location.pathname.split("/")[1];
+    return route || "dashboard";
+  }, [location.pathname]);
+
+  const handleItemSelect = (id: string) => {
+    const item = navItems.find((navItem) => navItem.id === id);
+    if (!item || item.comingSoon) return;
+    navigate(`/${id}`);
+  };
 
   return (
     <Box
@@ -27,10 +39,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       overflow="hidden"
     >
       {/* Top Navbar */}
-      <Navbar
-        onMenuToggle={() => setMobileMenuOpen(true)}
-        isMobileMenuOpen={mobileMenuOpen}
-      />
+      <Navbar onMenuToggle={() => setMobileMenuOpen(true)} />
 
       {/* Main Content Area */}
       <Flex flex={1} overflow="hidden">
@@ -44,7 +53,8 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             collapsed={sidebarCollapsed}
             onToggle={() => setSidebarCollapsed((c) => !c)}
             activeItem={activeItem}
-            onItemSelect={setActiveItem}
+            onItemSelect={handleItemSelect}
+            navItems={navItems}
           />
         </Box>
 
@@ -54,7 +64,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           onClose={() => setMobileMenuOpen(false)}
           items={navItems}
           activeItem={activeItem}
-          onItemSelect={setActiveItem}
+          onItemSelect={handleItemSelect}
         />
 
         {/* Page Content */}

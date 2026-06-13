@@ -1,0 +1,383 @@
+import {
+  Box,
+  Button,
+  Card,
+  Dialog,
+  Field,
+  Flex,
+  Heading,
+  Input,
+  Stack,
+  Table,
+  Text,
+  NativeSelect,
+} from "@chakra-ui/react";
+import { useCallback, useEffect, useState } from "react";
+import {
+  createUser,
+  deleteUser,
+  fetchUsers,
+  Role,
+  updateUser,
+  type ManagedUser,
+} from "./api";
+
+interface CreateFormData {
+  username: string;
+  realname: string;
+  role: Role;
+}
+
+interface EditFormData {
+  username: string;
+  realname: string;
+}
+
+const emptyCreateForm: CreateFormData = {
+  username: "",
+  realname: "",
+  role: Role.USER,
+};
+
+function roleColor(role: Role): string {
+  return role === Role.ADMIN ? "umf" : "gray";
+}
+
+function getErrorMessage(error: unknown, fallback: string) {
+  return error instanceof Error ? error.message : fallback;
+}
+
+export function UserManagementPage() {
+  const [users, setUsers] = useState<ManagedUser[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [createOpen, setCreateOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<ManagedUser | null>(null);
+  const [deletingUser, setDeletingUser] = useState<ManagedUser | null>(null);
+
+  const [createForm, setCreateForm] = useState<CreateFormData>(emptyCreateForm);
+  const [editForm, setEditForm] = useState<EditFormData>({ username: "", realname: "" });
+
+  const loadUsers = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setUsers(await fetchUsers());
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to load users"));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadUsers();
+  }, [loadUsers]);
+
+  const handleCreate = async () => {
+    setSubmitting(true);
+    setError(null);
+    setNotice(null);
+
+    try {
+      const result = await createUser(createForm);
+      const createdUser: ManagedUser = {
+        id: result.data.id,
+        username: result.data.username,
+        realname: result.data.realname,
+        role: result.data.role,
+      };
+
+      setUsers((current) => [...current, createdUser]);
+      setCreateForm(emptyCreateForm);
+      setCreateOpen(false);
+      setNotice(`Created ${createdUser.username}. Sign-in token: ${result.data.signInToken}`);
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to create user"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleEdit = async () => {
+    if (!editingUser) return;
+
+    setSubmitting(true);
+    setError(null);
+    setNotice(null);
+
+    try {
+      const result = await updateUser(editingUser.id, editForm);
+      setUsers((current) =>
+        current.map((user) => (user.id === editingUser.id ? result.data : user))
+      );
+      setEditingUser(null);
+      setEditOpen(false);
+      setNotice(`Updated ${result.data.username}.`);
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to update user"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deletingUser) return;
+
+    setSubmitting(true);
+    setError(null);
+    setNotice(null);
+
+    try {
+      await deleteUser(deletingUser.id);
+      setUsers((current) => current.filter((user) => user.id !== deletingUser.id));
+      setDeleteOpen(false);
+      setNotice(`Deleted ${deletingUser.username}.`);
+      setDeletingUser(null);
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to delete user"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const openEdit = (user: ManagedUser) => {
+    setEditingUser(user);
+    setEditForm({ username: user.username, realname: user.realname });
+    setEditOpen(true);
+  };
+
+  const openDelete = (user: ManagedUser) => {
+    setDeletingUser(user);
+    setDeleteOpen(true);
+  };
+
+  return (
+    <Stack gap={6}>
+      <Flex justify="space-between" align="flex-start" flexWrap="wrap" gap={4}>
+        <Box>
+          <Heading size="lg">User Management</Heading>
+          <Text color="ui-text" mt={1}>
+            {users.length} user{users.length === 1 ? "" : "s"} registered
+          </Text>
+        </Box>
+        <Button colorPalette="umf" onClick={() => setCreateOpen(true)}>
+          New User
+        </Button>
+      </Flex>
+
+      {notice && (
+        <Card.Root bg="green.50" borderColor="green.200" p={4}>
+          <Text color="green.800">{notice}</Text>
+        </Card.Root>
+      )}
+
+      {error && (
+        <Card.Root bg="red.50" borderColor="red.200" p={4}>
+          <Stack gap={3}>
+            <Text color="red.800">{error}</Text>
+            <Button size="sm" variant="subtle" alignSelf="flex-start" onClick={loadUsers}>
+              Retry
+            </Button>
+          </Stack>
+        </Card.Root>
+      )}
+
+      {loading && <Text>Loading users…</Text>}
+
+      {!loading && users.length === 0 && !error && (
+        <Card.Root p={8} textAlign="center">
+          <Heading size="md" mb={2}>
+            No users yet
+          </Heading>
+          <Text color="ui-text">Create your first user to get started.</Text>
+        </Card.Root>
+      )}
+
+      {!loading && users.length > 0 && (
+        <Card.Root overflow="hidden">
+          <Table.ScrollArea>
+            <Table.Root size={{ base: "sm", md: "md" }}>
+              <Table.Header>
+                <Table.Row>
+                  <Table.ColumnHeader>Username</Table.ColumnHeader>
+                  <Table.ColumnHeader>Real name</Table.ColumnHeader>
+                  <Table.ColumnHeader>Role</Table.ColumnHeader>
+                  <Table.ColumnHeader textAlign="end">Actions</Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {users.map((user) => (
+                  <Table.Row key={user.id}>
+                    <Table.Cell fontWeight={600}>{user.username}</Table.Cell>
+                    <Table.Cell>{user.realname}</Table.Cell>
+                    <Table.Cell>
+                      <Button
+                        as="span"
+                        size="xs"
+                        variant="subtle"
+                        colorPalette={roleColor(user.role)}
+                        borderRadius="full"
+                      >
+                        {user.role}
+                      </Button>
+                    </Table.Cell>
+                    <Table.Cell textAlign="end">
+                      <Stack direction="row" justify="end" gap={2}>
+                        <Button size="xs" variant="subtle" onClick={() => openEdit(user)}>
+                          Edit
+                        </Button>
+                        <Button
+                          size="xs"
+                          variant="subtle"
+                          colorPalette="red"
+                          onClick={() => openDelete(user)}
+                        >
+                          Delete
+                        </Button>
+                      </Stack>
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
+          </Table.ScrollArea>
+        </Card.Root>
+      )}
+
+      <Dialog.Root open={createOpen} onOpenChange={({ open }) => setCreateOpen(open)}>
+        <Dialog.Backdrop />
+        <Dialog.Positioner>
+          <Dialog.Content>
+            <Dialog.Header>
+              <Dialog.Title>Create user</Dialog.Title>
+            </Dialog.Header>
+            <Box>
+              <Dialog.Body>
+                <Stack gap={4}>
+                  <Field.Root required>
+                    <Field.Label>Username</Field.Label>
+                    <Input
+                      value={createForm.username}
+                      onChange={(event) =>
+                        setCreateForm((form) => ({ ...form, username: event.target.value }))
+                      }
+                    />
+                  </Field.Root>
+
+                  <Field.Root required>
+                    <Field.Label>Real name</Field.Label>
+                    <Input
+                      value={createForm.realname}
+                      onChange={(event) =>
+                        setCreateForm((form) => ({ ...form, realname: event.target.value }))
+                      }
+                    />
+                  </Field.Root>
+
+                  <Field.Root>
+                    <Field.Label>Role</Field.Label>
+                    <NativeSelect.Root>
+                      <NativeSelect.Field
+                        value={createForm.role}
+                        onChange={(event) =>
+                          setCreateForm((form) => ({ ...form, role: event.currentTarget.value as Role }))
+                        }
+                      >
+                        <option value={Role.USER}>User</option>
+                        <option value={Role.ADMIN}>Admin</option>
+                      </NativeSelect.Field>
+                      <NativeSelect.Indicator />
+                    </NativeSelect.Root>
+                    <Field.HelperText>Admins can create, edit and delete users.</Field.HelperText>
+                  </Field.Root>
+                </Stack>
+              </Dialog.Body>
+              <Dialog.Footer>
+                <Button variant="ghost" onClick={() => setCreateOpen(false)} disabled={submitting}>
+                  Cancel
+                </Button>
+                <Button colorPalette="umf" onClick={handleCreate} loading={submitting}>
+                  Create
+                </Button>
+              </Dialog.Footer>
+            </Box>
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Dialog.Root>
+
+      <Dialog.Root open={editOpen} onOpenChange={({ open }) => setEditOpen(open)}>
+        <Dialog.Backdrop />
+        <Dialog.Positioner>
+          <Dialog.Content>
+            <Dialog.Header>
+              <Dialog.Title>Edit user</Dialog.Title>
+            </Dialog.Header>
+            <Box>
+              <Dialog.Body>
+                <Stack gap={4}>
+                  <Field.Root required>
+                    <Field.Label>Username</Field.Label>
+                    <Input
+                      value={editForm.username}
+                      onChange={(event) =>
+                        setEditForm((form) => ({ ...form, username: event.target.value }))
+                      }
+                    />
+                  </Field.Root>
+
+                  <Field.Root required>
+                    <Field.Label>Real name</Field.Label>
+                    <Input
+                      value={editForm.realname}
+                      onChange={(event) =>
+                        setEditForm((form) => ({ ...form, realname: event.target.value }))
+                      }
+                    />
+                  </Field.Root>
+                </Stack>
+              </Dialog.Body>
+              <Dialog.Footer>
+                <Button variant="ghost" onClick={() => setEditOpen(false)} disabled={submitting}>
+                  Cancel
+                </Button>
+                <Button colorPalette="umf" onClick={handleEdit} loading={submitting}>
+                  Save
+                </Button>
+              </Dialog.Footer>
+            </Box>
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Dialog.Root>
+
+      <Dialog.Root open={deleteOpen} onOpenChange={({ open }) => setDeleteOpen(open)}>
+        <Dialog.Backdrop />
+        <Dialog.Positioner>
+          <Dialog.Content>
+            <Dialog.Header>
+              <Dialog.Title>Delete user</Dialog.Title>
+            </Dialog.Header>
+            <Dialog.Body>
+              <Text>
+                Delete <Text as="span" fontWeight={700}>{deletingUser?.username}</Text>? This action cannot be undone.
+              </Text>
+            </Dialog.Body>
+            <Dialog.Footer>
+              <Button variant="ghost" onClick={() => setDeleteOpen(false)} disabled={submitting}>
+                Cancel
+              </Button>
+              <Button colorPalette="red" onClick={handleDelete} loading={submitting}>
+                Delete
+              </Button>
+            </Dialog.Footer>
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Dialog.Root>
+    </Stack>
+  );
+}

@@ -7,7 +7,6 @@ import {
   Tooltip,
   useBreakpointValue,
 } from "@chakra-ui/react";
-import { useState } from "react";
 import { useAuth } from "../features/auth/useAuth";
 
 interface NavItem {
@@ -17,39 +16,6 @@ interface NavItem {
   comingSoon?: boolean;
   badge?: string;
 }
-
-const navItems: NavItem[] = [
-  { id: "dashboard", label: "Dashboard", icon: "dashboard", comingSoon: false },
-  {
-    id: "users",
-    label: "User Management",
-    icon: "users",
-    comingSoon: true,
-    badge: "New",
-  },
-  {
-    id: "analytics",
-    label: "Analytics",
-    icon: "analytics",
-    comingSoon: true,
-    badge: "Soon",
-  },
-  { id: "settings", label: "Settings", icon: "settings", comingSoon: true },
-  {
-    id: "reports",
-    label: "Reports",
-    icon: "reports",
-    comingSoon: true,
-    badge: "Soon",
-  },
-  {
-    id: "integrations",
-    label: "Integrations",
-    icon: "integrations",
-    comingSoon: true,
-    badge: "Soon",
-  },
-];
 
 // Icon component using inline SVG paths
 function Icon({ name, size = 5 }: { name: string; size?: number }) {
@@ -79,11 +45,13 @@ export function SideNav({
   onToggle,
   activeItem,
   onItemSelect,
+  navItems,
 }: {
   collapsed: boolean;
   onToggle: () => void;
   activeItem: string;
   onItemSelect: (id: string) => void;
+  navItems: NavItem[];
 }) {
   const { user } = useAuth();
   const isCollapsed = useBreakpointValue({ base: true, md: collapsed });

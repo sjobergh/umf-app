@@ -4,7 +4,7 @@ import { useEffect } from "react";
 interface MobileMenuProps {
   isOpen: boolean;
   onClose: () => void;
-  items: { id: string; label: string; comingSoon: boolean; badge?: string }[];
+  items: { id: string; label: string; icon: string; comingSoon: boolean; badge?: string }[];
   activeItem: string;
   onItemSelect: (id: string) => void;
 }
@@ -88,7 +88,6 @@ export function MobileMenu({
                   onClose();
                 }}
                 disabled={item.comingSoon}
-                justifyContent="space-between"
               >
                 <Text fontSize="sm" fontWeight={isActive ? 600 : 400}>
                   {item.label}

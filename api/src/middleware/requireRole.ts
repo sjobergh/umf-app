@@ -5,7 +5,7 @@ import { Role } from "@umf/shared/users";
 
 export function requireRole(...roles: Role[]) {
   return (req: AuthRequest, res: Response, next: NextFunction): void => {
-    const user = req.user;
+    const user = req.auth;
 
     const hasRole = roles.some(r => user?.role == r);
 
