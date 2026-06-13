@@ -1,0 +1,251 @@
+import {
+  Box,
+  Button,
+  Flex,
+  Text,
+  Stack,
+  Tooltip,
+  useBreakpointValue,
+} from "@chakra-ui/react";
+import { useState } from "react";
+import { useAuth } from "../features/auth/useAuth";
+
+interface NavItem {
+  id: string;
+  label: string;
+  icon: string;
+  comingSoon?: boolean;
+  badge?: string;
+}
+
+const navItems: NavItem[] = [
+  { id: "dashboard", label: "Dashboard", icon: "dashboard", comingSoon: false },
+  {
+    id: "users",
+    label: "User Management",
+    icon: "users",
+    comingSoon: true,
+    badge: "New",
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    icon: "analytics",
+    comingSoon: true,
+    badge: "Soon",
+  },
+  { id: "settings", label: "Settings", icon: "settings", comingSoon: true },
+  {
+    id: "reports",
+    label: "Reports",
+    icon: "reports",
+    comingSoon: true,
+    badge: "Soon",
+  },
+  {
+    id: "integrations",
+    label: "Integrations",
+    icon: "integrations",
+    comingSoon: true,
+    badge: "Soon",
+  },
+];
+
+// Icon component using inline SVG paths
+function Icon({ name, size = 5 }: { name: string; size?: number }) {
+  const paths: Record<string, string> = {
+    dashboard: "M3 3h8v8H3zM14 3h8v4h-8zM3 13h8v8H3zM14 13h8v8h-8z",
+    users:
+      "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
+    analytics:
+      "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z",
+    settings:
+      "M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z",
+    reports:
+      "M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 9h-2v2H9v-2H7v-2h2V7h2v2h2v2zm-2-6V3.5L16.5 9H11z",
+    integrations:
+      "M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z",
+  };
+
+  return (
+    <Box as="svg" w={size} h={size} viewBox="0 0 24 24" fill="currentColor">
+      <path d={paths[name] || ""} />
+    </Box>
+  );
+}
+
+export function SideNav({
+  collapsed,
+  onToggle,
+  activeItem,
+  onItemSelect,
+}: {
+  collapsed: boolean;
+  onToggle: () => void;
+  activeItem: string;
+  onItemSelect: (id: string) => void;
+}) {
+  const { user } = useAuth();
+  const isCollapsed = useBreakpointValue({ base: true, md: collapsed });
+
+  return (
+    <Flex
+      as="aside"
+      direction="column"
+      w={isCollapsed ? "60px" : "220px"}
+      minH="0"
+      bg="ui-sidebar-bg"
+      borderRight="1px solid"
+      borderColor="ui.border"
+      overflow="hidden"
+      transition="width 0.2s ease"
+      position="sticky"
+      top="60px"
+      height="calc(100svh - 60px)"
+      flexShrink={0}
+    >
+      {/* Toggle Button */}
+      <Box p={2}>
+        <Button
+          w="full"
+          size="xs"
+          variant="ghost"
+          onClick={onToggle}
+          justifyContent={isCollapsed ? "center" : "space-between"}
+          color="ui-text"
+          _hover={{ bg: "ui.bg-hover" }}
+        >
+          <Text fontSize="xs" fontWeight={500}>
+            {isCollapsed ? "" : "Navigation"}
+          </Text>
+          <Box
+            transform={isCollapsed ? "rotate(180deg)" : "rotate(0deg)"}
+            transition="transform 0.2s ease"
+          >
+            {"◀"}
+          </Box>
+        </Button>
+      </Box>
+
+      {/* Nav Items */}
+      <Stack
+        flex={1}
+        overflow="auto"
+        py={2}
+        gap={0}
+        px={2}
+        divider={<Box h="1px" bg="ui.border" mx={0} />}
+      >
+        {navItems.map((item) => {
+          const isActive = activeItem === item.id;
+          return (
+            <Tooltip.Root key={item.id} open={isCollapsed} placement="right">
+              <Tooltip.Trigger asChild>
+                <Box w="full">
+                  <Button
+                    w="full"
+                    size="sm"
+                    variant={isActive ? "subtle" : "ghost"}
+                    colorPalette={isActive ? "umf" : undefined}
+                    justifyContent={isCollapsed ? "center" : "flex-start"}
+                    bg={isActive ? "ui-accent.bg" : undefined}
+                    color={isActive ? "ui-accent" : "ui-text"}
+                    borderRadius="lg"
+                    px={isCollapsed ? 0 : 3}
+                    py={2}
+                    onClick={() => onItemSelect(item.id)}
+                    _hover={{ bg: isActive ? "ui-accent.bg" : "ui.bg-hover" }}
+                    disabled={item.comingSoon}
+                    position="relative"
+                  >
+                    <Icon name={item.icon} />
+                    {!isCollapsed && (
+                      <>
+                        <Text
+                          fontSize="sm"
+                          fontWeight={isActive ? 600 : 400}
+                          flex={1}
+                          textAlign="start"
+                          overflow="hidden"
+                          textOverflow="ellipsis"
+                          whiteSpace="nowrap"
+                        >
+                          {item.label}
+                        </Text>
+                        {item.comingSoon && (
+                          <Box
+                            px={1.5}
+                            py={0.5}
+                            borderRadius="full"
+                            bg="ui-accent"
+                            color="white"
+                            fontSize="xs"
+                            fontWeight={600}
+                            flexShrink={0}
+                          >
+                            {item.badge || "Soon"}
+                          </Box>
+                        )}
+                      </>
+                    )}
+                  </Button>
+                </Box>
+              </Tooltip.Trigger>
+              <Tooltip.Positioner>
+                <Tooltip.Content
+                  bg="ui-text.heading"
+                  color="ui.bg"
+                  px={2}
+                  py={1}
+                  borderRadius="md"
+                  fontSize="xs"
+                  whiteSpace="nowrap"
+                >
+                  {item.comingSoon ? "Coming Soon" : item.label}
+                  <Tooltip.Arrow />
+                </Tooltip.Content>
+              </Tooltip.Positioner>
+            </Tooltip.Root>
+          );
+        })}
+      </Stack>
+
+      {/* Footer with user info */}
+      {!isCollapsed && user && (
+        <Box borderTop="1px solid" borderColor="ui.border" p={3}>
+          <Flex align="center" gap={2}>
+            <Box
+              w={6}
+              h={6}
+              borderRadius="full"
+              bg="ui-accent"
+              display="flex"
+              align="center"
+              justify="center"
+              color="white"
+              fontSize="xs"
+              fontWeight={700}
+            >
+              {user.username}
+            </Box>
+            <Box overflow="hidden">
+              <Text
+                fontSize="xs"
+                fontWeight={500}
+                color="ui-text.heading"
+                overflow="hidden"
+                textOverflow="ellipsis"
+                whiteSpace="nowrap"
+              >
+                {user?.username}
+              </Text>
+              <Text fontSize="xs" color="ui-text">
+                {user.role}
+              </Text>
+            </Box>
+          </Flex>
+        </Box>
+      )}
+    </Flex>
+  );
+}

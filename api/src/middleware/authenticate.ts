@@ -1,9 +1,9 @@
-import { UserAuth } from "@umf/shared/users"
+import { User, UserAuth } from "@umf/shared/users"
 import { Request, Response, NextFunction } from "express";
 import { verifyAccessToken } from "../utils/jwt.js"
 
 export interface AuthRequest extends Request {
-  user?: UserAuth;
+  auth?: UserAuth,
 }
 
 export async function autheticate(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
@@ -28,7 +28,7 @@ export async function autheticate(req: AuthRequest, res: Response, next: NextFun
       });
     }
 
-    req.user = payload;
+    req.auth = payload;
     next();
 
   } catch {

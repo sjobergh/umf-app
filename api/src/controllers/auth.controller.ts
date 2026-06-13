@@ -120,5 +120,5 @@ export async function refresh(
 export async function getMe (
   req: AuthRequest,
   res: Response) {
-    res.json(req.user);
+    res.json(req.auth);
 };

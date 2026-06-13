@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { Role } from "../users";
 
 // --- Request schemas ----
 
@@ -14,7 +15,8 @@ export type LoginRequest = z.infer<typeof loginRequestSchema>;
 export const userDetailsSchema = z.object({
   id: z.number(),
   username: z.string(),
-  role: z.string(),
+  //role: z.string(),
+  role: z.enum(Role),
   language: z.string().optional(),
 });
 

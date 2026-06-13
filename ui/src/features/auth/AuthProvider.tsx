@@ -1,5 +1,5 @@
 import type { LoginRequest, UserDetails } from "@umf/shared/auth";
-import { Role, type User } from "@umf/shared/users";
+import { Role, type User, type UserAuth } from "@umf/shared/users";
 import {
   createContext,
   useCallback,
@@ -17,7 +17,7 @@ import {
 //import { setAccessToken, setRefreshToken } from "../api/client";
 
 export type AuthContextValue = {
-  user: UserDetails | null;
+  user: UserAuth | null;
   isLoading: boolean;
   isAuthenticated: boolean;
 
@@ -30,7 +30,7 @@ export type AuthContextValue = {
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthPovider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<UserDetails | null>(null);
+  const [user, setUser] = useState<UserAuth | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -54,13 +54,18 @@ export function AuthPovider({ children }: { children: ReactNode }) {
     const response = await loginApi(data);
     setAccessToken(response.accessToken);
     setRefreshToken(response.refreshToken);
-    setUser(response.user);
+    setUser({
+      userId: response.user.id,
+      username: response.user.username,
+      role: response.user.role,
+    });
     //const me = await getMeApi();
     //setUser(me);
   }, []);
 
   function logout() {
-    return;
+    removeTokens();
+    setUser(null);
   }
 
   function hasRole(role: Role): boolean {

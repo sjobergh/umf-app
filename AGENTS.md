@@ -96,19 +96,50 @@ React 19 + Vite + Chakra UI v3 + React Router 7.
 | Path | Purpose |
 |------|---------|
 | `src/main.tsx` | App entry point |
-| `src/app/App.tsx` | Router setup: `/login` redirects to `/dashboard` if authenticated |
-| `src/app/MainLayout.tsx` | Chakra layout with header nav and main content area (work-in-progress) |
-| `src/app/privateRoutes.tsx` | Helper: wraps routes with auth guard (`PrivateRoute`) and `MainLayout`. Currently only `/dashboard` placeholder. |
+| `src/app/App.tsx` | Router: `LoginRoute` redirects to `/dashboard` if authenticated; renders `/login` and private routes |
+| `src/app/privateRoutes.tsx` | `PrivateRoute` function component (auth guard) + `buildPrivateRoute()` helper that wraps with `PrivateRoute` → `MainLayout` |
+| `src/app/MainLayout.tsx` | Full responsive layout: sticky `Navbar` (top), collapsible `SideNav` (left, desktop), `MobileMenu` (slide-in, mobile), scrollable content area |
+| `src/app/theme.ts` | Custom Chakra UI v3 theme via `createSystem`/`mergeConfigs` + `defaultConfig` |
+| `src/components/Navbar.tsx` | Top nav: hamburger (mobile), brand "UMF" logo, user profile dropdown menu (avatar + username + sign out) |
+| `src/components/SideNav.tsx` | Collapsible sidebar nav: icon + label items, active state, coming-soon badges, inline SVG icons, user footer |
+| `src/components/MobileMenu.tsx` | Slide-in mobile menu with overlay, nav items, ESC-to-close |
 | `src/features/auth/` | Auth feature: provider, login page, API calls, token storage, `useAuth` hook |
-| `src/api/client.ts` | `ky` instance with JWT auth, automatic token refresh on 401, retry deduplication |
+| `src/api/client.ts` | `ky` instance with JWT auth, `ensureFreshToken()` deduplication, `performRefresh()` for token refresh, `retryRefreshToken()` after-response hook |
 | `src/features/auth/storage.ts` | localStorage helpers for access/refresh tokens |
 
 **Auth flow (frontend)**:
 1. User logs in via `POST /api/auth/login`
 2. Tokens stored in localStorage (`umf_app_access_token`, `umf_app_refresh_token`)
-3. `ky` interceptors auto-attach access token to requests
-4. On 401: `ky` hooks attempt token refresh, retry the original request once
-5. If refresh fails: tokens removed, user redirected to `/login`
+3. `ky` `beforeRequest` hook auto-attaches access token to requests
+4. On 401: `retryRefreshToken()` calls `ensureFreshToken()` (with promise deduplication), retries the original request once
+5. If retry also 401 (or refresh fails): tokens removed, user redirected to `/login`
+
+**Theme**: Custom Chakra UI v3 theme (`src/app/theme.ts`) using `createSystem` + `mergeConfigs(defaultConfig, customConfig)`.
+
+| Token Category | Palette | Key Colors |
+|----------------|---------|------------|
+| `umf` (50–950) | Purple primary | 500: `#8c52ff` (primary) |
+| `warm` (50–950) | Warm neutrals | 50: `#fbfaf9` (bg), 500: `#6b6375` (text), 950: `#08060d` (heading) |
+| `ui.*` | Semantic tokens | `ui-bg`, `ui-accent`, `ui-border`, `ui-sidebar-bg`, `ui-navbar-bg`, `ui-overlay` |
+
+**Layout structure**:
+```
+MainLayout
+├── Navbar (sticky top, h=60px)
+└── Flex (flex=1)
+    ├── SideNav (desktop only, collapsible 60px↔220px, sticky)
+    └── Content (flex=1, overflow:auto)
+```
+
+**Nav items** (SideNav + MobileMenu):
+| Item | Coming Soon | Badge |
+|------|-------------|-------|
+| Dashboard | No | — |
+| User Management | Yes | New |
+| Analytics | Yes | Soon |
+| Settings | Yes | — |
+| Reports | Yes | Soon |
+| Integrations | Yes | Soon |
 
 ## Development
 

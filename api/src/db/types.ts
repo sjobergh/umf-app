@@ -22,7 +22,7 @@ export interface UserTable {
   [userCols.username]: string,
   [userCols.passwordHash]: string,
   [userCols.passwordSalt]: string,
-  [userCols.signInToken]: string,
+  [userCols.signInToken]: string | null,
   [userCols.role]: string,
 }
 
