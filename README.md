@@ -21,7 +21,7 @@ nvm use
 ```
 
 ```bash
-corepack enable
+corepack enable pnpm
 ```
 
 ```bash
