@@ -19,3 +19,29 @@ export const refreshTokenColumns = {
     refreshToken: "refresh_token",
     expiresAt: "expires_at",
 } as const;
+
+export const eventTable = "events";
+export const eventColumns = {
+    id: "id",
+    name: "name",
+    description: "description",
+    startDate: "start_date",
+    endDate: "end_date",
+    active: "active",
+} as const;
+
+export const eventAttendantTable = "event_attendants";
+export const eventAttendantColumns = {
+    id: "id",
+    eventId: "event_id",
+    userId: "user_id",
+    attendance: "attendance",
+} as const;
+
+export const movieSubmissionTable = "movie_submissions";
+export const movieSubmissionColumns = {
+    id: "id",
+    eventId: "event_id",
+    userId: "user_id",
+    attendance: "attendance",
+} as const;
