@@ -41,8 +41,8 @@ export async function up(db: Kysely<any>): Promise<void> {
     .addColumn(eventColumns.description, "text")
     .addColumn(eventColumns.startDate, "text")
     .addColumn(eventColumns.endDate, "text")
-    .addColumn(eventColumns.active, "boolean", (col) =>
-      col.notNull().defaultTo(false),
+    .addColumn(eventColumns.active, "integer", (col) =>
+      col.notNull().defaultTo(0),
     )
     .execute();
 

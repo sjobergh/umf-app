@@ -9,6 +9,7 @@ import { router as userRouter } from './routes/user.routes.js';
 import { router as healthRouter } from './routes/health.routes.js';
 import { router as eventRouter } from './routes/event.routes.js';
 import { router as eventAttendantRouter } from './routes/eventAttendant.routes.js';
+import { router as activeEventParticipationRouter } from './routes/activeEventParticipation.routes.js';
 
 // Import middleware
 import { errorHandler } from './middleware/error.middleware.js';
@@ -33,6 +34,7 @@ app.use('/api/users', userRouter);
 app.use('/api/health', healthRouter);
 app.use('/api/events', eventRouter);
 app.use('/api/event-attendants', eventAttendantRouter);
+app.use('/api/active-event-participation', activeEventParticipationRouter);
 
 // Health check endpoint
 app.get('/health', (req: Request, res: Response) => {

@@ -32,15 +32,25 @@ function getAuthenticatedUserId(req: AuthRequest): number | null {
   return req.auth?.userId ?? null;
 }
 
+function nullableString(value: unknown): string | null {
+  return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+}
+
 function toMovieSubmissionOutput(submission: {
   id: number;
   event_id: number;
   user_id: number;
+  title: string;
+  imdb_id: string | null;
+  format: string | null;
 }): MovieSubmissionOutput {
   return {
     id: submission.id,
     eventId: submission.event_id,
     userId: submission.user_id,
+    title: submission.title,
+    imdbId: submission.imdb_id,
+    format: submission.format,
   };
 }
 
@@ -156,6 +166,12 @@ export async function createMovieSubmission(
     return;
   }
 
+  const title = nullableString(req.body.title);
+  if (!title) {
+    res.status(400).json({ success: false, error: "Movie title is required" });
+    return;
+  }
+
   const requestedUserId =
     isAdmin(req) && req.body.userId ? parseId(String(req.body.userId)) : authenticatedUserId;
 
@@ -177,6 +193,9 @@ export async function createMovieSubmission(
   const submissionData: NewMovieSubmission = {
     event_id: eventId,
     user_id: requestedUserId,
+    title,
+    imdb_id: nullableString(req.body.imdbId),
+    format: nullableString(req.body.format),
   };
 
   try {
@@ -187,9 +206,7 @@ export async function createMovieSubmission(
       .executeTakeFirst();
 
     if (!submission) {
-      res
-        .status(500)
-        .json({ success: false, error: "Failed to create movie submission" });
+      res.status(500).json({ success: false, error: "Failed to create movie submission" });
       return;
     }
 
@@ -263,8 +280,17 @@ export async function updateMovieSubmission(
     return;
   }
 
+  const title = Object.hasOwn(req.body, "title") ? nullableString(req.body.title) : undefined;
+  if (Object.hasOwn(req.body, "title") && !title) {
+    res.status(400).json({ success: false, error: "Movie title is required" });
+    return;
+  }
+
   const submissionData: UpdateMovieSubmission = {
     ...(userId && { user_id: userId }),
+    ...(title && { title }),
+    ...(Object.hasOwn(req.body, "imdbId") && { imdb_id: nullableString(req.body.imdbId) }),
+    ...(Object.hasOwn(req.body, "format") && { format: nullableString(req.body.format) }),
   };
 
   if (Object.keys(submissionData).length === 0) {
@@ -282,9 +308,7 @@ export async function updateMovieSubmission(
       .executeTakeFirst();
 
     if (!submission) {
-      res
-        .status(500)
-        .json({ success: false, error: "Failed to update movie submission" });
+      res.status(500).json({ success: false, error: "Failed to update movie submission" });
       return;
     }
 

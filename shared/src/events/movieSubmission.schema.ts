@@ -1,9 +1,20 @@
 import { z } from 'zod';
 
+export const movieSubmissionInputSchema = z.object({
+  title: z.string().trim().min(1).max(300),
+  imdbId: z.string().trim().max(32).nullable().optional(),
+  format: z.string().trim().max(100).nullable().optional(),
+});
+
+export type MovieSubmissionInput = z.infer<typeof movieSubmissionInputSchema>;
+
 export const movieSubmissionOutputSchema = z.object({
   id: z.number(),
   eventId: z.number(),
   userId: z.number(),
+  title: z.string(),
+  imdbId: z.string().nullable(),
+  format: z.string().nullable(),
 });
 
 export type MovieSubmissionOutput = z.infer<typeof movieSubmissionOutputSchema>;

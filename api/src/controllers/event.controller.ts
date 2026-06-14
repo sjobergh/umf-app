@@ -33,7 +33,7 @@ function toEventOutput(event: {
   description: string | null;
   start_date: Date | string;
   end_date: Date | string;
-  active: boolean;
+  active: 0 | 1;
 }): EventOutput {
   return {
     id: event.id,
@@ -104,7 +104,7 @@ export async function createEvent(req: Request, res: Response): Promise<void> {
     description: typeof description === "string" ? description : null,
     start_date: startDate,
     end_date: endDate,
-    active: typeof active === "boolean" ? active : false,
+    active: typeof active === "boolean" ? 1 : 0,
   };
 
   try {
@@ -165,7 +165,7 @@ export async function updateEvent(req: Request, res: Response): Promise<void> {
       : {}),
     ...(typeof startDate === "string" && { start_date: startDate }),
     ...(typeof endDate === "string" && { end_date: endDate }),
-    ...(typeof active === "boolean" && { active }),
+    ...(typeof active === "boolean" && { active: active ? 1 : 0 }),
   };
 
   if (Object.keys(eventData).length === 0) {

@@ -36,6 +36,7 @@ export const eventAttendantColumns = {
     eventId: "event_id",
     userId: "user_id",
     attendance: "attendance",
+    participatingDays: "participating_days",
     foodParticipation: "food_participation",
 } as const;
 

@@ -57,7 +57,7 @@ export interface EventTable {
   [eventColumns.description]: string | null;
   [eventColumns.startDate]: ColumnType<Date, string, string>;
   [eventColumns.endDate]: ColumnType<Date, string, string>;
-  [eventColumns.active]: boolean;
+  [eventColumns.active]: ColumnType<0 | 1, 0 | 1, 0 | 1>;
 }
 
 export type Event = Selectable<EventTable>;
@@ -69,6 +69,8 @@ export interface EventAttendantTable {
   [eventAttendantColumns.eventId]: number;
   [eventAttendantColumns.userId]: number;
   [eventAttendantColumns.attendance]: string | null;
+  [eventAttendantColumns.participatingDays]: string;
+  [eventAttendantColumns.foodParticipation]: string | null;
 }
 
 export type EventAttendant = Selectable<EventAttendantTable>;
@@ -79,6 +81,9 @@ export interface MovieSubmissionTable {
   [movieSubmissionColumns.id]: Generated<number>;
   [movieSubmissionColumns.eventId]: number;
   [movieSubmissionColumns.userId]: number;
+  [movieSubmissionColumns.title]: string;
+  [movieSubmissionColumns.imdbId]: string | null;
+  [movieSubmissionColumns.format]: string | null;
 }
 
 export type MovieSubmission = Selectable<MovieSubmissionTable>;

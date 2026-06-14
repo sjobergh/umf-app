@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { eventAttendantOutputSchema } from './eventAttendant.schema';
+import { movieSubmissionListOutputSchema } from './movieSubmission.schema';
 
 export const eventOutputSchema = z.object({
   id: z.number(),
@@ -25,6 +27,20 @@ export const eventListResponseSchema = z.object({
   data: eventListOutputSchema,
 });
 export type EventListResponse = z.infer<typeof eventListResponseSchema>;
+
+export const activeEventParticipationStatusSchema = z.object({
+  event: eventOutputSchema,
+  participation: z.lazy(() => eventAttendantOutputSchema).nullable(),
+  movieSubmissions: z.lazy(() => movieSubmissionListOutputSchema),
+});
+
+export const activeEventParticipationStatusResponseSchema = z.object({
+  success: z.literal(true),
+  data: activeEventParticipationStatusSchema.nullable(),
+});
+
+export type ActiveEventParticipationStatus = z.infer<typeof activeEventParticipationStatusSchema>;
+export type ActiveEventParticipationStatusResponse = z.infer<typeof activeEventParticipationStatusResponseSchema>;
 
 export const eventDeleteResponseSchema = z.object({
   success: z.literal(true),
