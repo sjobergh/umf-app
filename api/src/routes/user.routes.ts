@@ -4,6 +4,7 @@ import {
   createUser,
   updateUser,
   deleteUser,
+  regenerateSignInToken,
 } from "../controllers/user.controller.js";
 import { requireRole } from "../middleware/requireRole.js";
 import { Role } from "@umf/shared/users";
@@ -19,6 +20,14 @@ router.post("/", autheticate, requireRole(Role.ADMIN), createUser);
 
 // PATCH /api/users/:id - Update user (admin only)
 router.patch("/:id", autheticate, requireRole(Role.ADMIN), updateUser);
+
+// POST /api/users/:id/sign-in-token - Generate a new sign-in token (admin only)
+router.post(
+  "/:id/sign-in-token",
+  autheticate,
+  requireRole(Role.ADMIN),
+  regenerateSignInToken,
+);
 
 // DELETE /api/users/:id - Delete user (admin only)
 router.delete("/:id", autheticate, requireRole(Role.ADMIN), deleteUser);

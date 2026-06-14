@@ -13,6 +13,7 @@ import {
   UserGetOutput,
   UserGetListOutput,
   UserCreateFullOutput,
+  UserRegenerateSignInTokenOutput,
 } from "@umf/shared/users";
 import { FirstLoginRequest, FirstLoginResponse } from "@umf/shared/auth";
 import { AuthRequest } from "../middleware/authenticate.js";
@@ -87,7 +88,7 @@ export async function createUser(req: Request, res: Response): Promise<void> {
     return;
   }
 
-  // Generate password hash + salt and a one-time sign_in_token
+  // Generate password hash + salt and a reusable sign_in_token
   const salt = makeSalt();
   const initialPassword = makeSalt();
   const passwordHash = hashPassword(initialPassword, salt);
@@ -259,8 +260,46 @@ export async function deleteUser(req: Request, res: Response): Promise<void> {
   });
 }
 
+export async function regenerateSignInToken(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const id = Number(req.params.id);
+  const signInToken = magicToken();
+
+  const updatedUser = await db
+    .updateTable("users")
+    .set({ sign_in_token: signInToken })
+    .where("id", "=", id)
+    .returning(["id", "realname", "username", "role", "sign_in_token"])
+    .executeTakeFirst();
+
+  if (!updatedUser) {
+    res.status(404).json({
+      success: false,
+      error: "User not found",
+    });
+    return;
+  }
+
+  logger.info(`Regenerated sign-in token for user "${updatedUser.username}" (id=${id})`);
+
+  const userOutput: UserRegenerateSignInTokenOutput = {
+    id: updatedUser.id,
+    realname: updatedUser.realname,
+    username: updatedUser.username,
+    role: updatedUser.role as Role,
+    signInToken: updatedUser.sign_in_token!,
+  };
+
+  res.json({
+    success: true,
+    data: userOutput,
+  });
+}
+
 // First login: authenticate using the sign_in_token.
-// Invalidates the token and returns JWT access + refresh tokens.
+// The sign_in_token remains valid until an admin regenerates it.
 export async function firstLoginWithToken(
   req: Request,
   res: Response,
@@ -281,13 +320,6 @@ export async function firstLoginWithToken(
     });
     return;
   }
-
-  // Invalidate the sign_in_token so it can't be reused
-  await db
-    .updateTable("users")
-    .set({ sign_in_token: null })
-    .where("id", "=", user.id)
-    .execute();
 
   const role = user.role == Role.ADMIN ? Role.ADMIN : Role.USER;
   const accessToken = generateAccessToken({

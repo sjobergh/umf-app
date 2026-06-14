@@ -17,6 +17,7 @@ import {
   createUser,
   deleteUser,
   fetchUsers,
+  regenerateSignInToken,
   Role,
   updateUser,
   type ManagedUser,
@@ -150,6 +151,28 @@ export function UserManagementPage() {
     }
   };
 
+  const handleRegenerateSignInToken = async (user: ManagedUser) => {
+    setSubmitting(true);
+    setError(null);
+    setNotice(null);
+
+    try {
+      const result = await regenerateSignInToken(user.id);
+      setUsers((current) =>
+        current.map((currentUser) =>
+          currentUser.id === user.id ? result.data : currentUser
+        )
+      );
+      setNotice(
+        `Generated new first-login link for ${result.data.username}: ${createFirstLoginLink(result.data.signInToken)}`
+      );
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to generate new sign-in token"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const openEdit = (user: ManagedUser) => {
     setEditingUser(user);
     setEditForm({ username: user.username, realname: user.realname });
@@ -248,9 +271,24 @@ export function UserManagementPage() {
                           <Button size="xs" variant="subtle" onClick={() => void copyFirstLoginLink(user)}>
                             Copy
                           </Button>
+                          <Button
+                            size="xs"
+                            variant="subtle"
+                            onClick={() => void handleRegenerateSignInToken(user)}
+                            loading={submitting}
+                          >
+                            Regenerate
+                          </Button>
                         </Stack>
                       ) : (
-                        <Text color="ui.text.muted">Used</Text>
+                        <Button
+                          size="xs"
+                          variant="subtle"
+                          onClick={() => void handleRegenerateSignInToken(user)}
+                          loading={submitting}
+                        >
+                          Generate
+                        </Button>
                       )}
                     </Table.Cell>
                     <Table.Cell textAlign="end">

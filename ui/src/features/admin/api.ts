@@ -2,6 +2,7 @@ import type {
   UserCreateFullOutput,
   UserCreateInput,
   UserGetOutput,
+  UserRegenerateSignInTokenOutput,
   UserUpdateInput,
 } from "@umf/shared/users";
 import { Role } from "@umf/shared/users";
@@ -17,6 +18,7 @@ interface ApiSuccess<T> {
 export type UserListResponse = ApiSuccess<ManagedUser[]>;
 export type UserCreateResponse = ApiSuccess<UserCreateFullOutput>;
 export type UserUpdateResponse = ApiSuccess<ManagedUser>;
+export type UserRegenerateSignInTokenResponse = ApiSuccess<UserRegenerateSignInTokenOutput>;
 export type UserDeleteResponse = ApiSuccess<{ id: number; username: string }>;
 
 export async function fetchUsers(): Promise<ManagedUser[]> {
@@ -33,6 +35,14 @@ export async function updateUser(
   data: UserUpdateInput
 ): Promise<UserUpdateResponse> {
   return apiClient.patch(`users/${id}`, { json: data }).json<UserUpdateResponse>();
+}
+
+export async function regenerateSignInToken(
+  id: number
+): Promise<UserRegenerateSignInTokenResponse> {
+  return apiClient
+    .post(`users/${id}/sign-in-token`)
+    .json<UserRegenerateSignInTokenResponse>();
 }
 
 export async function deleteUser(id: number): Promise<UserDeleteResponse> {
