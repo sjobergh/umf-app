@@ -7,6 +7,9 @@ import type {
   MovieSubmissionListResponse,
   MovieSubmissionOutput,
   MovieSubmissionResponse,
+  PresentedMovieListResponse,
+  PresentedMovieOutput,
+  PresentedMovieResponse,
 } from "@umf/shared/events";
 import type { UserGetOutput } from "@umf/shared/users";
 import { apiClient } from "../../api/client";
@@ -15,6 +18,7 @@ import type { UserListResponse } from "./api";
 export type ActiveEvent = EventOutput;
 export type ManagedAttendee = EventAttendantResponse["data"];
 export type ManagedSubmission = MovieSubmissionOutput;
+export type ManagedPresentedMovie = PresentedMovieOutput;
 export type ManagedUser = UserGetOutput;
 
 export interface AttendeeFormInput {
@@ -96,4 +100,17 @@ export async function deleteMovieSubmission(
   return apiClient
     .delete(`events/${eventId}/movie-submissions/${submissionId}`)
     .json<MovieSubmissionResponse>();
+}
+
+export async function fetchPresentedMovies(eventId: number): Promise<ManagedPresentedMovie[]> {
+  const result = await apiClient
+    .get(`events/${eventId}/presented-movies`)
+    .json<PresentedMovieListResponse>();
+  return result.data;
+}
+
+export async function raffleNextMovie(eventId: number): Promise<PresentedMovieResponse> {
+  return apiClient
+    .post(`events/${eventId}/presented-movies/raffle`)
+    .json<PresentedMovieResponse>();
 }

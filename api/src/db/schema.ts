@@ -49,3 +49,12 @@ export const movieSubmissionColumns = {
     imdbId: "imdb_id",
     format: "format"
 } as const;
+
+export const presentedMovieTable = "presented_movies";
+export const presentedMovieColumns = {
+    id: "id",
+    eventId: "event_id",
+    movieSubmissionId: "movie_submission_id",
+    presentedOrder: "presented_order",
+    presentedAt: "presented_at",
+} as const;

@@ -23,12 +23,15 @@ import {
   fetchActiveEvent,
   fetchEventAttendees,
   fetchMovieSubmissions,
+  fetchPresentedMovies,
   fetchUsers,
+  raffleNextMovie,
   updateEventAttendee,
   updateMovieSubmission,
   type ActiveEvent,
   type AttendeeFormInput,
   type ManagedAttendee,
+  type ManagedPresentedMovie,
   type ManagedSubmission,
   type ManagedUser,
   type SubmissionFormInput,
@@ -140,8 +143,10 @@ export function ActiveEventAdminPage() {
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [attendees, setAttendees] = useState<ManagedAttendee[]>([]);
   const [submissions, setSubmissions] = useState<ManagedSubmission[]>([]);
+  const [presentedMovies, setPresentedMovies] = useState<ManagedPresentedMovie[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [raffling, setRaffling] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -181,15 +186,18 @@ export function ActiveEventAdminPage() {
       if (!event) {
         setAttendees([]);
         setSubmissions([]);
+        setPresentedMovies([]);
         return;
       }
 
-      const [fetchedAttendees, fetchedSubmissions] = await Promise.all([
+      const [fetchedAttendees, fetchedSubmissions, fetchedPresentedMovies] = await Promise.all([
         fetchEventAttendees(event.id),
         fetchMovieSubmissions(event.id),
+        fetchPresentedMovies(event.id),
       ]);
       setAttendees(fetchedAttendees);
       setSubmissions(fetchedSubmissions);
+      setPresentedMovies(fetchedPresentedMovies);
     } catch (err) {
       setError(getErrorMessage(err, "Failed to load active event management data"));
     } finally {
@@ -305,6 +313,31 @@ export function ActiveEventAdminPage() {
     }
   };
 
+  const raffleMovie = async () => {
+    if (!activeEvent) return;
+
+    setRaffling(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await raffleNextMovie(activeEvent.id);
+      setPresentedMovies((current) => [...current, result.data]);
+      setNotice(`Next movie raffled: ${result.data.movie.title}`);
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to raffle next movie"));
+    } finally {
+      setRaffling(false);
+    }
+  };
+
+  const presentedSubmissionIds = useMemo(
+    () => new Set(presentedMovies.map((movie) => movie.movieSubmissionId)),
+    [presentedMovies],
+  );
+  const unpresentedSubmissionCount = submissions.filter(
+    (submission) => !presentedSubmissionIds.has(submission.id),
+  ).length;
+  const currentMovie = presentedMovies.at(-1) ?? null;
   const attendeeFormValid = Boolean(normalizeAttendeeForm(activeEvent?.id ?? 0, attendeeForm));
   const submissionFormValid = Boolean(normalizeSubmissionForm(submissionForm));
 
@@ -351,8 +384,77 @@ export function ActiveEventAdminPage() {
       )}
 
       {activeEvent && (
-        <SimpleGrid columns={{ base: 1, xl: 2 }} gap={6} alignItems="start">
-          <ManagementCard
+        <Stack gap={6}>
+          <Card.Root overflow="hidden" borderColor="ui.border" boxShadow="soft">
+            <Card.Header>
+              <Flex justify="space-between" align="flex-start" gap={4} flexWrap="wrap">
+                <Box>
+                  <Text color="ui.accent" fontWeight={800} textTransform="uppercase" letterSpacing="0.12em" fontSize="xs">
+                    Viewing raffle
+                  </Text>
+                  <Heading size="md" mt={2}>Next movie for viewing</Heading>
+                  <Text color="ui.text" mt={1}>
+                    {unpresentedSubmissionCount} unpresented movie{submissions.length === 1 ? "" : "s"} available.
+                  </Text>
+                </Box>
+                <Button
+                  colorPalette="umf"
+                  onClick={() => void raffleMovie()}
+                  loading={raffling}
+                  disabled={raffling || unpresentedSubmissionCount === 0}
+                >
+                  Raffle next movie
+                </Button>
+              </Flex>
+            </Card.Header>
+            <Card.Body pt={0}>
+              {currentMovie ? (
+                <Card.Root bg="ui.accent.bg" borderColor="ui.border" p={5}>
+                  <Text fontSize="sm" color="ui.text" fontWeight={700}>
+                    Current movie · #{currentMovie.presentedOrder}
+                  </Text>
+                  <Heading size="lg" color="ui.text.heading" mt={2}>{currentMovie.movie.title}</Heading>
+                  <Text color="ui.text" mt={2}>
+                    Submitted by {userLabel(usersById.get(currentMovie.movie.userId))}
+                    {currentMovie.movie.format ? ` · ${currentMovie.movie.format}` : ""}
+                  </Text>
+                </Card.Root>
+              ) : (
+                <Text color="ui.text">No movie has been raffled yet.</Text>
+              )}
+
+              {presentedMovies.length > 0 && (
+                <Box mt={6}>
+                  <Heading size="sm" mb={3}>Presented movies</Heading>
+                  <Table.ScrollArea>
+                    <Table.Root size="sm">
+                      <Table.Header>
+                        <Table.Row>
+                          <Table.ColumnHeader>#</Table.ColumnHeader>
+                          <Table.ColumnHeader>Title</Table.ColumnHeader>
+                          <Table.ColumnHeader>Submitted by</Table.ColumnHeader>
+                          <Table.ColumnHeader>Presented at</Table.ColumnHeader>
+                        </Table.Row>
+                      </Table.Header>
+                      <Table.Body>
+                        {presentedMovies.map((presentedMovie) => (
+                          <Table.Row key={presentedMovie.id}>
+                            <Table.Cell>{presentedMovie.presentedOrder}</Table.Cell>
+                            <Table.Cell fontWeight={600}>{presentedMovie.movie.title}</Table.Cell>
+                            <Table.Cell>{userLabel(usersById.get(presentedMovie.movie.userId))}</Table.Cell>
+                            <Table.Cell>{formatDate(presentedMovie.presentedAt)}</Table.Cell>
+                          </Table.Row>
+                        ))}
+                      </Table.Body>
+                    </Table.Root>
+                  </Table.ScrollArea>
+                </Box>
+              )}
+            </Card.Body>
+          </Card.Root>
+
+          <SimpleGrid columns={{ base: 1, xl: 2 }} gap={6} alignItems="start">
+            <ManagementCard
             title="Attendees"
             description={`${attendees.length} active event attendee${attendees.length === 1 ? "" : "s"}`}
             actionLabel="Add attendee"
@@ -430,8 +532,9 @@ export function ActiveEventAdminPage() {
                 </Table.Root>
               </Table.ScrollArea>
             )}
-          </ManagementCard>
-        </SimpleGrid>
+            </ManagementCard>
+          </SimpleGrid>
+        </Stack>
       )}
 
       <AttendeeDialog

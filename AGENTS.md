@@ -139,5 +139,4 @@ pnpm run db:bootstrap
 ## Not Yet Implemented
 
 - Movie ratings/scoring.
-- Screening schedule / rooms / showtimes.
-- Analytics and reporting.
+- Raffle for choosing next movie for viewing
