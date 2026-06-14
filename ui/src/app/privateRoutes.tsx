@@ -4,11 +4,13 @@ import type { ReactNode } from "react";
 import { useAuth } from "../features/auth/useAuth";
 import { UserManagementPage } from "../features/admin/UserManagement";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
+import { ActiveEventAdminPage } from "../features/events/ActiveEventAdminPage";
 import { EventManagementPage } from "../features/events/EventManagementPage";
 
 export const privateRoutes = [
   buildPrivateRoute("/dashboard", <DashboardPage />),
   buildPrivateRoute("/events", <EventManagementPage />),
+  buildPrivateRoute("/active-event", <ActiveEventAdminPage />),
   buildPrivateRoute("/users", <UserManagementPage />),
 ];
 

@@ -1,0 +1,99 @@
+import type {
+  EventAttendantListResponse,
+  EventAttendantResponse,
+  EventListResponse,
+  EventOutput,
+  MovieSubmissionInput,
+  MovieSubmissionListResponse,
+  MovieSubmissionOutput,
+  MovieSubmissionResponse,
+} from "@umf/shared/events";
+import type { UserGetOutput } from "@umf/shared/users";
+import { apiClient } from "../../api/client";
+import type { UserListResponse } from "../admin/api";
+
+export type ActiveEvent = EventOutput;
+export type ManagedAttendee = EventAttendantResponse["data"];
+export type ManagedSubmission = MovieSubmissionOutput;
+export type ManagedUser = UserGetOutput;
+
+export interface AttendeeFormInput {
+  eventId: number;
+  userId: number;
+  attendance: string | null;
+  participatingDays: string[];
+  foodParticipation: string | null;
+}
+
+export interface SubmissionFormInput extends MovieSubmissionInput {
+  userId: number;
+}
+
+export async function fetchActiveEvent(): Promise<ActiveEvent | null> {
+  const result = await apiClient.get("events").json<EventListResponse>();
+  return result.data.find((event) => event.active) ?? null;
+}
+
+export async function fetchUsers(): Promise<ManagedUser[]> {
+  const result = await apiClient.get("users").json<UserListResponse>();
+  return result.data;
+}
+
+export async function fetchEventAttendees(eventId: number): Promise<ManagedAttendee[]> {
+  const result = await apiClient
+    .get("event-attendants", { searchParams: { eventId: String(eventId) } })
+    .json<EventAttendantListResponse>();
+  return result.data;
+}
+
+export async function createEventAttendee(data: AttendeeFormInput): Promise<EventAttendantResponse> {
+  return apiClient.post("event-attendants", { json: data }).json<EventAttendantResponse>();
+}
+
+export async function updateEventAttendee(
+  attendeeId: number,
+  data: AttendeeFormInput,
+): Promise<EventAttendantResponse> {
+  return apiClient
+    .patch(`event-attendants/${attendeeId}`, { json: data })
+    .json<EventAttendantResponse>();
+}
+
+export async function deleteEventAttendee(attendeeId: number): Promise<EventAttendantResponse> {
+  return apiClient.delete(`event-attendants/${attendeeId}`).json<EventAttendantResponse>();
+}
+
+export async function fetchMovieSubmissions(eventId: number): Promise<ManagedSubmission[]> {
+  const result = await apiClient
+    .get(`events/${eventId}/movie-submissions`)
+    .json<MovieSubmissionListResponse>();
+  return result.data;
+}
+
+export async function createMovieSubmission(
+  eventId: number,
+  data: SubmissionFormInput,
+): Promise<MovieSubmissionResponse> {
+  return apiClient
+    .post(`events/${eventId}/movie-submissions`, { json: data })
+    .json<MovieSubmissionResponse>();
+}
+
+export async function updateMovieSubmission(
+  eventId: number,
+  submissionId: number,
+  data: SubmissionFormInput,
+): Promise<MovieSubmissionResponse> {
+  return apiClient
+    .patch(`events/${eventId}/movie-submissions/${submissionId}`, { json: data })
+    .json<MovieSubmissionResponse>();
+}
+
+export async function deleteMovieSubmission(
+  eventId: number,
+  submissionId: number,
+): Promise<MovieSubmissionResponse> {
+  return apiClient
+    .delete(`events/${eventId}/movie-submissions/${submissionId}`)
+    .json<MovieSubmissionResponse>();
+}
