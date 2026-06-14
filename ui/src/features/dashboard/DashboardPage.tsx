@@ -134,6 +134,8 @@ export function DashboardPage() {
 
   const hasParticipation = Boolean(status?.participation);
   const canSubmitMovies = Boolean(status && hasParticipation);
+  const existingMovieSubmission = status?.movieSubmissions[0] ?? null;
+  const hasMovieSubmission = Boolean(existingMovieSubmission);
   const movieFormValid = movieForm.title.trim().length > 0;
   const participationFormValid = participationForm.participatingDays.length > 0;
 
@@ -181,8 +183,9 @@ export function DashboardPage() {
         imdbId: movieForm.imdbId.trim() || null,
         format: movieForm.format.trim() || null,
       };
-      const result = movieForm.id
-        ? await updateMovieSubmission(status.event.id, movieForm.id, payload)
+      const submissionId = movieForm.id ?? existingMovieSubmission?.id;
+      const result = submissionId
+        ? await updateMovieSubmission(status.event.id, submissionId, payload)
         : await createMovieSubmission(status.event.id, payload);
 
       setStatus((current) => {
@@ -196,7 +199,7 @@ export function DashboardPage() {
         };
       });
       setMovieForm(emptyMovieForm);
-      setNotice(movieForm.id ? "Movie submission updated." : "Movie submitted.");
+      setNotice(submissionId ? "Movie submission updated." : "Movie submitted.");
     } catch (err) {
       setError(getErrorMessage(err, "Failed to save movie submission"));
     } finally {
@@ -331,13 +334,19 @@ export function DashboardPage() {
                     <img src={filmIcon} alt="" width="34" height="34" aria-hidden="true" />
                   </Flex>
                   <Box>
-                    <Heading size="lg">Movie submissions</Heading>
+                    <Heading size="lg">Movie submission</Heading>
                     <Text color="ui.text.muted" mt={1}>
-                      Submit a movie after saving participation. Title is required, IMDb ID is optional.
+                      Submit one movie per event after saving participation. You can update your submission any time.
                     </Text>
                   </Box>
                 </Flex>
               </Box>
+
+              {canSubmitMovies && hasMovieSubmission && !movieForm.id && (
+                <Card.Root p={4} bg="blue.50" borderColor="blue.200">
+                  <Text color="blue.900">You already submitted a movie for this event. Saving the form will update it.</Text>
+                </Card.Root>
+              )}
 
               {!canSubmitMovies && (
                 <Card.Root p={4} bg="orange.50" borderColor="orange.200">
@@ -376,7 +385,7 @@ export function DashboardPage() {
 
                 <Flex gap={3} flexWrap="wrap">
                   <Button colorPalette="umf" onClick={handleSaveMovie} loading={savingMovie} disabled={!canSubmitMovies || !movieFormValid}>
-                    {movieForm.id ? "Update movie" : "Submit movie"}
+                    {movieForm.id || hasMovieSubmission ? "Update movie" : "Submit movie"}
                   </Button>
                   {movieForm.id && (
                     <Button variant="subtle" onClick={() => setMovieForm(emptyMovieForm)}>

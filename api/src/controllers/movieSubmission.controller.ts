@@ -24,6 +24,10 @@ function isSqliteForeignKeyConstraintError(error: unknown): boolean {
   return error instanceof Error && error.message.includes("FOREIGN KEY constraint failed");
 }
 
+function isSqliteUniqueConstraintError(error: unknown): boolean {
+  return error instanceof Error && error.message.includes("UNIQUE constraint failed");
+}
+
 function isAdmin(req: AuthRequest): boolean {
   return req.auth?.role === Role.ADMIN;
 }
@@ -224,6 +228,23 @@ export async function createMovieSubmission(
       return;
     }
 
+    if (isSqliteUniqueConstraintError(error)) {
+      const existing = await db
+        .selectFrom(movieSubmissionTable)
+        .select(movieSubmissionColumns.id)
+        .where(movieSubmissionColumns.eventId, "=", eventId)
+        .where(movieSubmissionColumns.userId, "=", requestedUserId)
+        .executeTakeFirst();
+
+      res.status(409).json({
+        success: false,
+        error: existing
+          ? `User already has a movie submission for this event. Update submission ${existing.id} instead.`
+          : "User already has a movie submission for this event.",
+      });
+      return;
+    }
+
     throw error;
   }
 }
@@ -321,6 +342,14 @@ export async function updateMovieSubmission(
   } catch (error) {
     if (isSqliteForeignKeyConstraintError(error)) {
       res.status(400).json({ success: false, error: "Invalid eventId or userId" });
+      return;
+    }
+
+    if (isSqliteUniqueConstraintError(error)) {
+      res.status(409).json({
+        success: false,
+        error: "Target user already has a movie submission for this event.",
+      });
       return;
     }
 
