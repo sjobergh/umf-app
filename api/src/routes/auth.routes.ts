@@ -1,14 +1,21 @@
 import { Router } from "express";
-import { loginRequestSchema, userDetailsSchema } from "@umf/shared/auth";
+import {
+  firstLoginRequestSchema,
+  loginRequestSchema,
+  refreshRequestSchema,
+} from "@umf/shared/auth";
 import * as authController from "../controllers/auth.controller.js";
 import * as userController from "../controllers/user.controller.js";
 import validate from "express-zod-safe";
-import { refreshRequestSchema } from "@umf/shared/auth";
 import { autheticate } from "../middleware/authenticate.js";
 
 export const router = Router();
 
-router.post("/login", authController.login);
+router.post(
+  "/login",
+  validate({ body: loginRequestSchema }),
+  authController.login,
+);
 router.post(
   "/refresh",
   validate({ body: refreshRequestSchema }),
@@ -16,6 +23,7 @@ router.post(
 );
 router.post(
   "/first-login",
+  validate({ body: firstLoginRequestSchema }),
   userController.firstLoginWithToken,
 );
 router.get(

@@ -265,7 +265,8 @@ export async function firstLoginWithToken(
   req: Request,
   res: Response,
 ): Promise<void> {
-  const { signInToken } = req.body as FirstLoginRequest;
+  const body = req.body as FirstLoginRequest & { sign_in_token?: string };
+  const signInToken = body.signInToken ?? body.sign_in_token;
 
   // Look up the user by sign_in_token
   const user = await db

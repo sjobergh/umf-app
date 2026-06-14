@@ -1,4 +1,5 @@
 import type {
+  FirstLoginRequest,
   LoginRequest,
   LoginResponse,
 } from "@umf/shared/auth";
@@ -7,6 +8,13 @@ import type { UserAuth } from "@umf/shared/users";
 
 export async function loginApi(request: LoginRequest): Promise<LoginResponse> {
   const res = await apiClient.post<LoginResponse>("auth/login", {
+    json: request,
+  });
+  return res.json<LoginResponse>();
+}
+
+export async function firstLoginApi(request: FirstLoginRequest): Promise<LoginResponse> {
+  const res = await apiClient.post<LoginResponse>("auth/first-login", {
     json: request,
   });
   return res.json<LoginResponse>();

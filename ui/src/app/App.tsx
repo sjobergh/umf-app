@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { FirstLoginPage } from "../features/auth/FirstLoginPage";
 import { LoginPage } from "../features/auth/LoginPage";
 import { useAuth } from "../features/auth/useAuth";
 import { privateRoutes } from "./privateRoutes";
@@ -17,6 +18,8 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginRoute />} />
+        <Route path="/first-login" element={<FirstLoginPage />} />
+        <Route path="/first-login/:token" element={<FirstLoginPage />} />
         {privateRoutes}
       </Routes>
     </BrowserRouter>

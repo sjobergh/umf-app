@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { getMeApi, loginApi } from "./api";
+import { firstLoginApi, getMeApi, loginApi } from "./api";
 import {
   getAccessToken,
   setAccessToken,
@@ -22,6 +22,7 @@ export type AuthContextValue = {
   isAuthenticated: boolean;
 
   login: (data: LoginRequest) => Promise<void>;
+  firstLogin: (signInToken: string) => Promise<void>;
   logout: () => void;
 
   hasRole: (role: Role) => boolean;
@@ -63,6 +64,17 @@ export function AuthPovider({ children }: { children: ReactNode }) {
     //setUser(me);
   }, []);
 
+  const firstLogin = useCallback(async (signInToken: string) => {
+    const response = await firstLoginApi({ signInToken });
+    setAccessToken(response.accessToken);
+    setRefreshToken(response.refreshToken);
+    setUser({
+      userId: response.user.id,
+      username: response.user.username,
+      role: response.user.role,
+    });
+  }, []);
+
   function logout() {
     removeTokens();
     setUser(null);
@@ -79,6 +91,7 @@ export function AuthPovider({ children }: { children: ReactNode }) {
         isLoading,
         isAuthenticated: !!user,
         login,
+        firstLogin,
         logout,
         hasRole,
       }}

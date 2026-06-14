@@ -47,6 +47,10 @@ function getErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
 }
 
+function createFirstLoginLink(signInToken: string): string {
+  return `${window.location.origin}/first-login/${encodeURIComponent(signInToken)}`;
+}
+
 export function UserManagementPage() {
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -93,10 +97,10 @@ export function UserManagementPage() {
         role: result.data.role,
       };
 
-      setUsers((current) => [...current, createdUser]);
+      setUsers((current) => [...current, { ...createdUser, signInToken: result.data.signInToken }]);
       setCreateForm(emptyCreateForm);
       setCreateOpen(false);
-      setNotice(`Created ${createdUser.username}. Sign-in token: ${result.data.signInToken}`);
+      setNotice(`Created ${createdUser.username}. First-login link: ${createFirstLoginLink(result.data.signInToken)}`);
     } catch (err) {
       setError(getErrorMessage(err, "Failed to create user"));
     } finally {
@@ -157,6 +161,13 @@ export function UserManagementPage() {
     setDeleteOpen(true);
   };
 
+  const copyFirstLoginLink = async (user: ManagedUser) => {
+    if (!user.signInToken) return;
+    const link = createFirstLoginLink(user.signInToken);
+    await navigator.clipboard.writeText(link);
+    setNotice(`Copied first-login link for ${user.username}.`);
+  };
+
   return (
     <Stack gap={6}>
       <Flex justify="space-between" align="flex-start" flexWrap="wrap" gap={4}>
@@ -208,7 +219,7 @@ export function UserManagementPage() {
                   <Table.ColumnHeader>Username</Table.ColumnHeader>
                   <Table.ColumnHeader>Real name</Table.ColumnHeader>
                   <Table.ColumnHeader>Role</Table.ColumnHeader>
-                  <Table.ColumnHeader>Login token</Table.ColumnHeader>
+                  <Table.ColumnHeader>First-login link</Table.ColumnHeader>
                   <Table.ColumnHeader textAlign="end">Actions</Table.ColumnHeader>
                 </Table.Row>
               </Table.Header>
@@ -229,14 +240,18 @@ export function UserManagementPage() {
                       </Button>
                     </Table.Cell>
                     <Table.Cell>
-                      <Stack direction="row" justify="end" gap={2}>
-                        <Text>
-                          {user.signInToken ?? "-"}
-                        </Text>
-                        <Button size="xs" variant="subtle" >
-                          r
-                        </Button>
-                      </Stack>
+                      {user.signInToken ? (
+                        <Stack direction="row" align="center" gap={2} maxW="360px">
+                          <Text truncate title={createFirstLoginLink(user.signInToken)}>
+                            {createFirstLoginLink(user.signInToken)}
+                          </Text>
+                          <Button size="xs" variant="subtle" onClick={() => void copyFirstLoginLink(user)}>
+                            Copy
+                          </Button>
+                        </Stack>
+                      ) : (
+                        <Text color="ui.text.muted">Used</Text>
+                      )}
                     </Table.Cell>
                     <Table.Cell textAlign="end">
                       <Stack direction="row" justify="end" gap={2}>

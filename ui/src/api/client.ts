@@ -19,12 +19,22 @@ export const apiClient = ky.create({
 //--- Client hooks
 let refreshPromise: Promise<LoginResponse> | null = null;
 
+function isAuthTokenEndpoint(url: string): boolean {
+  return (
+    url.includes("auth/login") ||
+    url.includes("auth/first-login") ||
+    url.includes("auth/refresh")
+  );
+}
+
 function addAuth(state: BeforeRequestState) {
-  if (state.request.url.includes("auth/refresh")) {
+  if (isAuthTokenEndpoint(state.request.url)) {
     return;
   }
   const token = getAccessToken();
-  state.request.headers.set("Authorization", `Bearer ${token}`);
+  if (token) {
+    state.request.headers.set("Authorization", `Bearer ${token}`);
+  }
 }
 
 async function ensureFreshToken(): Promise<LoginResponse> {
@@ -64,7 +74,7 @@ async function retryRefreshToken(state: AfterResponseState) {
   const request = state.request;
   const response = state.response;
 
-  if (request.url.includes("auth/refresh")) {
+  if (isAuthTokenEndpoint(request.url)) {
     return response;
   }
 
