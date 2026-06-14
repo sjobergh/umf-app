@@ -5,6 +5,7 @@ import {
   Card,
   Checkbox,
   Field,
+  Fieldset,
   Flex,
   Heading,
   Input,
@@ -139,12 +140,14 @@ export function DashboardPage() {
   const movieFormValid = movieForm.title.trim().length > 0;
   const participationFormValid = participationForm.participatingDays.length > 0;
 
-  const toggleDay = (day: string) => {
+  const setDayChecked = (day: string, checked: boolean) => {
     setParticipationForm((current) => ({
       ...current,
-      participatingDays: current.participatingDays.includes(day)
-        ? current.participatingDays.filter((selected) => selected !== day)
-        : [...current.participatingDays, day],
+      participatingDays: checked
+        ? current.participatingDays.includes(day)
+          ? current.participatingDays
+          : [...current.participatingDays, day]
+        : current.participatingDays.filter((selected) => selected !== day),
     }));
   };
 
@@ -282,14 +285,17 @@ export function DashboardPage() {
                 </Text>
               </Box>
 
-              <Field.Root required invalid={!participationFormValid}>
-                <Field.Label>Participating days</Field.Label>
+              <Fieldset.Root invalid={!participationFormValid}>
+                <Fieldset.Legend>Participating days</Fieldset.Legend>
                 <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
                   {eventDays.map((day) => (
                     <Checkbox.Root
                       key={day}
+                      id={`participation-day-${day}`}
+                      name="participatingDays"
+                      value={day}
                       checked={participationForm.participatingDays.includes(day)}
-                      onCheckedChange={() => toggleDay(day)}
+                      onCheckedChange={(details) => setDayChecked(day, details.checked === true)}
                     >
                       <Checkbox.HiddenInput />
                       <Checkbox.Control />
@@ -297,8 +303,8 @@ export function DashboardPage() {
                     </Checkbox.Root>
                   ))}
                 </SimpleGrid>
-                <Field.ErrorText>Select at least one day.</Field.ErrorText>
-              </Field.Root>
+                <Fieldset.ErrorText>Select at least one day.</Fieldset.ErrorText>
+              </Fieldset.Root>
 
               <Field.Root>
                 <Field.Label>Participation details</Field.Label>
