@@ -7,6 +7,7 @@ import { MobileMenu } from "../components/MobileMenu";
 
 const navItems = [
   { id: "dashboard", label: "Dashboard", icon: "dashboard", comingSoon: false },
+  { id: "events", label: "Events", icon: "events", comingSoon: false },
   { id: "users", label: "User Management", icon: "users", comingSoon: false },
   { id: "analytics", label: "Analytics", icon: "analytics", comingSoon: true, badge: "Soon" },
   { id: "settings", label: "Settings", icon: "settings", comingSoon: true },
