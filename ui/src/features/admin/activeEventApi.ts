@@ -10,7 +10,7 @@ import type {
 } from "@umf/shared/events";
 import type { UserGetOutput } from "@umf/shared/users";
 import { apiClient } from "../../api/client";
-import type { UserListResponse } from "../admin/api";
+import type { UserListResponse } from "./api";
 
 export type ActiveEvent = EventOutput;
 export type ManagedAttendee = EventAttendantResponse["data"];

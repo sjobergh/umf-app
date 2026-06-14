@@ -2,16 +2,20 @@ import { Navigate, Route } from "react-router";
 import { MainLayout } from "./MainLayout";
 import type { ReactNode } from "react";
 import { useAuth } from "../features/auth/useAuth";
+import { ActiveEventAdminPage } from "../features/admin/ActiveEventAdminPage";
 import { UserManagementPage } from "../features/admin/UserManagement";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
-import { ActiveEventAdminPage } from "../features/events/ActiveEventAdminPage";
 import { EventManagementPage } from "../features/events/EventManagementPage";
 
 export const privateRoutes = [
+  buildPrivateRoute("/", <Navigate to="/dashboard" replace />),
   buildPrivateRoute("/dashboard", <DashboardPage />),
-  buildPrivateRoute("/events", <EventManagementPage />),
-  buildPrivateRoute("/active-event", <ActiveEventAdminPage />),
-  buildPrivateRoute("/users", <UserManagementPage />),
+  buildPrivateRoute("/admin/events", <EventManagementPage />),
+  buildPrivateRoute("/admin/active-event", <ActiveEventAdminPage />),
+  buildPrivateRoute("/admin/users", <UserManagementPage />),
+  buildPrivateRoute("/events", <Navigate to="/admin/events" replace />),
+  buildPrivateRoute("/active-event", <Navigate to="/admin/active-event" replace />),
+  buildPrivateRoute("/users", <Navigate to="/admin/users" replace />),
 ];
 
 function PrivateRoute({ children }: { children: ReactNode }) {

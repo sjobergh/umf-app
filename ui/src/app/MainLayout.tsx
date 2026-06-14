@@ -2,34 +2,57 @@ import { Box, Flex } from "@chakra-ui/react";
 import { useMemo, useState, type ReactNode } from "react";
 import { useNavigate, useLocation } from "react-router";
 import { Navbar } from "../components/Navbar";
-import { SideNav } from "../components/SideNav";
+import { SideNav, type NavGroup, type NavItem } from "../components/SideNav";
 import { MobileMenu } from "../components/MobileMenu";
 
-const navItems = [
-  { id: "dashboard", label: "Dashboard", icon: "dashboard", comingSoon: false },
-  { id: "events", label: "Events", icon: "events", comingSoon: false },
-  { id: "active-event", label: "Active Event", icon: "activeEvent", comingSoon: false },
-  { id: "users", label: "User Management", icon: "users", comingSoon: false },
-  { id: "analytics", label: "Analytics", icon: "analytics", comingSoon: true, badge: "Soon" },
-  { id: "settings", label: "Settings", icon: "settings", comingSoon: true },
-  { id: "reports", label: "Reports", icon: "reports", comingSoon: true, badge: "Soon" },
-  { id: "integrations", label: "Integrations", icon: "integrations", comingSoon: true, badge: "Soon" },
+const navGroups: NavGroup[] = [
+  {
+    label: "Festival",
+    items: [
+      { id: "dashboard", label: "Dashboard", icon: "dashboard", path: "/dashboard", comingSoon: false },
+    ],
+  },
+  {
+    label: "Admin",
+    items: [
+      { id: "events", label: "Events", icon: "events", path: "/admin/events", comingSoon: false },
+      { id: "active-event", label: "Active Event", icon: "activeEvent", path: "/admin/active-event", comingSoon: false },
+      { id: "users", label: "User Management", icon: "users", path: "/admin/users", comingSoon: false },
+    ],
+  },
+  {
+    label: "Coming soon",
+    items: [
+      { id: "analytics", label: "Analytics", icon: "analytics", path: "/analytics", comingSoon: true, badge: "Soon" },
+      { id: "settings", label: "Settings", icon: "settings", path: "/settings", comingSoon: true },
+      { id: "reports", label: "Reports", icon: "reports", path: "/reports", comingSoon: true, badge: "Soon" },
+      { id: "integrations", label: "Integrations", icon: "integrations", path: "/integrations", comingSoon: true, badge: "Soon" },
+    ],
+  },
 ];
+
+const navItems = navGroups.flatMap((group) => group.items);
+
+function getActiveItem(pathname: string): string {
+  const normalizedPath = pathname === "/" ? "/dashboard" : pathname;
+  const activeItem = navItems
+    .filter((item) => !item.comingSoon)
+    .find((item) => normalizedPath === item.path || normalizedPath.startsWith(`${item.path}/`));
+
+  return activeItem?.id ?? "dashboard";
+}
 
 export function MainLayout({ children }: { children: ReactNode }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const activeItem = useMemo(() => {
-    const route = location.pathname.split("/")[1];
-    return route || "dashboard";
-  }, [location.pathname]);
+  const activeItem = useMemo(() => getActiveItem(location.pathname), [location.pathname]);
 
   const handleItemSelect = (id: string) => {
-    const item = navItems.find((navItem) => navItem.id === id);
+    const item: NavItem | undefined = navItems.find((navItem) => navItem.id === id);
     if (!item || item.comingSoon) return;
-    navigate(`/${id}`);
+    navigate(item.path);
   };
 
   return (
@@ -57,7 +80,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
             onToggle={() => setSidebarCollapsed((c) => !c)}
             activeItem={activeItem}
             onItemSelect={handleItemSelect}
-            navItems={navItems}
+            navGroups={navGroups}
           />
         </Box>
 
@@ -65,7 +88,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
         <MobileMenu
           isOpen={mobileMenuOpen}
           onClose={() => setMobileMenuOpen(false)}
-          items={navItems}
+          groups={navGroups}
           activeItem={activeItem}
           onItemSelect={handleItemSelect}
         />

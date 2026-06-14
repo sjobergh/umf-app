@@ -32,7 +32,7 @@ import {
   type ManagedSubmission,
   type ManagedUser,
   type SubmissionFormInput,
-} from "./adminApi";
+} from "./activeEventApi";
 
 interface AttendeeFormState {
   userId: string;

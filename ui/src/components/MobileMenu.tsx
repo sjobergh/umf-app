@@ -1,11 +1,12 @@
 import { Box, Button, Flex, Image, Text, VStack } from "@chakra-ui/react";
 import { useEffect } from "react";
 import filmIcon from "../assets/film_26.png";
+import type { NavGroup } from "./SideNav";
 
 interface MobileMenuProps {
   isOpen: boolean;
   onClose: () => void;
-  items: { id: string; label: string; icon: string; comingSoon: boolean; badge?: string }[];
+  groups: NavGroup[];
   activeItem: string;
   onItemSelect: (id: string) => void;
 }
@@ -13,7 +14,7 @@ interface MobileMenuProps {
 export function MobileMenu({
   isOpen,
   onClose,
-  items,
+  groups,
   activeItem,
   onItemSelect,
 }: MobileMenuProps) {
@@ -73,39 +74,54 @@ export function MobileMenu({
           </Button>
         </Flex>
 
-        <VStack align="stretch" flex={1} overflow="auto" p={2} gap={1}>
-          {items.map((item) => {
-            const isActive = activeItem === item.id;
-            return (
-              <Button
-                key={item.id}
-                w="full"
-                justifyContent="space-between"
-                variant="ghost"
-                bg={isActive ? "ui.accent" : "transparent"}
-                color={isActive ? "ui.accent.text" : "ui.sidebar.muted"}
-                borderRadius="xl"
+        <VStack align="stretch" flex={1} overflow="auto" p={2} gap={4}>
+          {groups.map((group) => (
+            <VStack key={group.label} align="stretch" gap={1}>
+              <Text
                 px={4}
-                py={3}
-                onClick={() => {
-                  onItemSelect(item.id);
-                  onClose();
-                }}
-                _hover={{ bg: isActive ? "ui.accent.hover" : "ui.sidebar.hover", color: "white" }}
-                disabled={item.comingSoon}
-                _disabled={{ opacity: 0.56, cursor: "not-allowed" }}
+                py={1}
+                color="ui.sidebar.muted"
+                fontSize="2xs"
+                fontWeight={800}
+                letterSpacing="0.12em"
+                textTransform="uppercase"
               >
-                <Text fontSize="sm" fontWeight={isActive ? 700 : 500}>
-                  {item.label}
-                </Text>
-                {item.comingSoon && (
-                  <Box px={2} py={0.5} borderRadius="full" bg="whiteAlpha.200" color="white" fontSize="xs" fontWeight={700}>
-                    {item.badge || "Soon"}
-                  </Box>
-                )}
-              </Button>
-            );
-          })}
+                {group.label}
+              </Text>
+              {group.items.map((item) => {
+                const isActive = activeItem === item.id;
+                return (
+                  <Button
+                    key={item.id}
+                    w="full"
+                    justifyContent="space-between"
+                    variant="ghost"
+                    bg={isActive ? "ui.accent" : "transparent"}
+                    color={isActive ? "ui.accent.text" : "ui.sidebar.muted"}
+                    borderRadius="xl"
+                    px={4}
+                    py={3}
+                    onClick={() => {
+                      onItemSelect(item.id);
+                      onClose();
+                    }}
+                    _hover={{ bg: isActive ? "ui.accent.hover" : "ui.sidebar.hover", color: "white" }}
+                    disabled={item.comingSoon}
+                    _disabled={{ opacity: 0.56, cursor: "not-allowed" }}
+                  >
+                    <Text fontSize="sm" fontWeight={isActive ? 700 : 500}>
+                      {item.label}
+                    </Text>
+                    {item.comingSoon && (
+                      <Box px={2} py={0.5} borderRadius="full" bg="whiteAlpha.200" color="white" fontSize="xs" fontWeight={700}>
+                        {item.badge || "Soon"}
+                      </Box>
+                    )}
+                  </Button>
+                );
+              })}
+            </VStack>
+          ))}
         </VStack>
       </Box>
     </>

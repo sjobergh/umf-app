@@ -11,12 +11,18 @@ import {
 import { useAuth } from "../features/auth/useAuth";
 import filmIcon from "../assets/film_26.png";
 
-interface NavItem {
+export interface NavItem {
   id: string;
   label: string;
   icon: string;
+  path: string;
   comingSoon?: boolean;
   badge?: string;
+}
+
+export interface NavGroup {
+  label: string;
+  items: NavItem[];
 }
 
 // Icon component using inline SVG paths
@@ -51,13 +57,13 @@ export function SideNav({
   onToggle,
   activeItem,
   onItemSelect,
-  navItems,
+  navGroups,
 }: {
   collapsed: boolean;
   onToggle: () => void;
   activeItem: string;
   onItemSelect: (id: string) => void;
-  navItems: NavItem[];
+  navGroups: NavGroup[];
 }) {
   const { user } = useAuth();
   const isCollapsed = useBreakpointValue({ base: true, md: collapsed });
@@ -122,82 +128,99 @@ export function SideNav({
         flex={1}
         overflow="auto"
         py={2}
-        gap={0}
+        gap={3}
         px={2}
       >
-        {navItems.map((item) => {
-          const isActive = activeItem === item.id;
-          return (
-            <Tooltip.Root key={item.id} open={isCollapsed} positioning={{ placement: "right" }}>
-              <Tooltip.Trigger asChild>
-                <Box w="full">
-                  <Button
-                    w="full"
-                    size="sm"
-                    variant="ghost"
-                    justifyContent={isCollapsed ? "center" : "flex-start"}
-                    bg={isActive ? "ui.accent" : "transparent"}
-                    color={isActive ? "ui.accent.text" : "ui.sidebar.muted"}
-                    borderRadius="xl"
-                    px={isCollapsed ? 0 : 3}
-                    py={2}
-                    my={0.5}
-                    onClick={() => onItemSelect(item.id)}
-                    _hover={{ bg: isActive ? "ui.accent.hover" : "ui.sidebar.hover", color: "white" }}
-                    disabled={item.comingSoon}
-                    _disabled={{ opacity: 0.56, cursor: "not-allowed" }}
-                    position="relative"
-                  >
-                    <Icon name={item.icon} />
-                    {!isCollapsed && (
-                      <>
-                        <Text
-                          fontSize="sm"
-                          fontWeight={isActive ? 600 : 400}
-                          flex={1}
-                          textAlign="start"
-                          overflow="hidden"
-                          textOverflow="ellipsis"
-                          whiteSpace="nowrap"
-                        >
-                          {item.label}
-                        </Text>
-                        {item.comingSoon && (
-                          <Box
-                            px={1.5}
-                            py={0.5}
-                            borderRadius="full"
-                            bg="whiteAlpha.200"
-                            color="white"
-                            fontSize="xs"
-                            fontWeight={600}
-                            flexShrink={0}
-                          >
-                            {item.badge || "Soon"}
-                          </Box>
+        {navGroups.map((group) => (
+          <Stack key={group.label} gap={0}>
+            {!isCollapsed && (
+              <Text
+                px={3}
+                py={1.5}
+                color="ui.sidebar.muted"
+                fontSize="2xs"
+                fontWeight={800}
+                letterSpacing="0.12em"
+                textTransform="uppercase"
+              >
+                {group.label}
+              </Text>
+            )}
+            {group.items.map((item) => {
+              const isActive = activeItem === item.id;
+              return (
+                <Tooltip.Root key={item.id} open={isCollapsed} positioning={{ placement: "right" }}>
+                  <Tooltip.Trigger asChild>
+                    <Box w="full">
+                      <Button
+                        w="full"
+                        size="sm"
+                        variant="ghost"
+                        justifyContent={isCollapsed ? "center" : "flex-start"}
+                        bg={isActive ? "ui.accent" : "transparent"}
+                        color={isActive ? "ui.accent.text" : "ui.sidebar.muted"}
+                        borderRadius="xl"
+                        px={isCollapsed ? 0 : 3}
+                        py={2}
+                        my={0.5}
+                        onClick={() => onItemSelect(item.id)}
+                        _hover={{ bg: isActive ? "ui.accent.hover" : "ui.sidebar.hover", color: "white" }}
+                        disabled={item.comingSoon}
+                        _disabled={{ opacity: 0.56, cursor: "not-allowed" }}
+                        position="relative"
+                      >
+                        <Icon name={item.icon} />
+                        {!isCollapsed && (
+                          <>
+                            <Text
+                              fontSize="sm"
+                              fontWeight={isActive ? 600 : 400}
+                              flex={1}
+                              textAlign="start"
+                              overflow="hidden"
+                              textOverflow="ellipsis"
+                              whiteSpace="nowrap"
+                            >
+                              {item.label}
+                            </Text>
+                            {item.comingSoon && (
+                              <Box
+                                px={1.5}
+                                py={0.5}
+                                borderRadius="full"
+                                bg="whiteAlpha.200"
+                                color="white"
+                                fontSize="xs"
+                                fontWeight={600}
+                                flexShrink={0}
+                              >
+                                {item.badge || "Soon"}
+                              </Box>
+                            )}
+                          </>
                         )}
-                      </>
-                    )}
-                  </Button>
-                </Box>
-              </Tooltip.Trigger>
-              <Tooltip.Positioner>
-                <Tooltip.Content
-                  bg="ui.text.heading"
-                  color="white"
-                  px={2}
-                  py={1}
-                  borderRadius="md"
-                  fontSize="xs"
-                  whiteSpace="nowrap"
-                >
-                  {item.comingSoon ? "Coming Soon" : item.label}
-                  <Tooltip.Arrow />
-                </Tooltip.Content>
-              </Tooltip.Positioner>
-            </Tooltip.Root>
-          );
-        })}
+                      </Button>
+                    </Box>
+                  </Tooltip.Trigger>
+                  <Tooltip.Positioner>
+                    <Tooltip.Content
+                      bg="ui.text.heading"
+                      color="white"
+                      px={2}
+                      py={1}
+                      borderRadius="md"
+                      fontSize="xs"
+                      whiteSpace="nowrap"
+                    >
+                      {item.comingSoon ? "Coming Soon" : `${group.label}: ${item.label}`}
+                      <Tooltip.Arrow />
+                    </Tooltip.Content>
+                  </Tooltip.Positioner>
+                </Tooltip.Root>
+              );
+            })}
+          </Stack>
+        ))}
       </Stack>
 
       {/* Footer with user info */}
