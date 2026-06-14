@@ -4,38 +4,83 @@ import {
   Insertable,
   Selectable,
   Updateable,
-} from 'kysely'
+} from "kysely";
 
 import {
-  userTable, userCols,
-  refreshTokenTable, refreshTokenColumns
-} from "./schema.js"
+  userTable,
+  userCols,
+  refreshTokenTable,
+  refreshTokenColumns,
+  eventTable,
+  eventColumns,
+  eventAttendantTable,
+  eventAttendantColumns,
+  movieSubmissionTable,
+  movieSubmissionColumns,
+} from "./schema.js";
 
 export interface Database {
-  [userTable]: UserTable,
-  [refreshTokenTable]: RefreshTokenTable,
+  [userTable]: UserTable;
+  [refreshTokenTable]: RefreshTokenTable;
+  [eventTable]: EventTable;
+  [eventAttendantTable]: EventAttendantTable;
+  [movieSubmissionTable]: MovieSubmissionTable;
 }
 
 export interface UserTable {
-  [userCols.id]: Generated<number>,
-  [userCols.realname]: string,
-  [userCols.username]: string,
-  [userCols.passwordHash]: string,
-  [userCols.passwordSalt]: string,
-  [userCols.signInToken]: string | null,
-  [userCols.role]: string,
+  [userCols.id]: Generated<number>;
+  [userCols.realname]: string;
+  [userCols.username]: string;
+  [userCols.passwordHash]: string;
+  [userCols.passwordSalt]: string;
+  [userCols.signInToken]: string | null;
+  [userCols.role]: string;
 }
 
-export type User = Selectable<UserTable>
-export type NewUser = Insertable<UserTable>
-export type UserUpdate = Updateable<UserTable>
+export type User = Selectable<UserTable>;
+export type NewUser = Insertable<UserTable>;
+export type UserUpdate = Updateable<UserTable>;
 
 export interface RefreshTokenTable {
-  [refreshTokenColumns.id]: Generated<number>,
-  [refreshTokenColumns.userId]: number,
-  [refreshTokenColumns.refreshToken]: string,
-  [refreshTokenColumns.expiresAt]: ColumnType<Date, string, string>,
+  [refreshTokenColumns.id]: Generated<number>;
+  [refreshTokenColumns.userId]: number;
+  [refreshTokenColumns.refreshToken]: string;
+  [refreshTokenColumns.expiresAt]: ColumnType<Date, string, string>;
 }
 
-export type RefreshToken = Selectable<RefreshTokenTable>
-export type NewRefreshToken = Insertable<RefreshTokenTable>
+export type RefreshToken = Selectable<RefreshTokenTable>;
+export type NewRefreshToken = Insertable<RefreshTokenTable>;
+
+export interface EventTable {
+  [eventColumns.id]: Generated<number>;
+  [eventColumns.name]: string;
+  [eventColumns.description]: string | null;
+  [eventColumns.startDate]: ColumnType<Date, string, string>;
+  [eventColumns.endDate]: ColumnType<Date, string, string>;
+  [eventColumns.active]: boolean;
+}
+
+export type Event = Selectable<EventTable>;
+export type NewEvent = Insertable<EventTable>;
+export type UpdateEvent = Updateable<EventTable>;
+
+export interface EventAttendantTable {
+  [eventAttendantColumns.id]: Generated<number>;
+  [eventAttendantColumns.eventId]: number;
+  [eventAttendantColumns.userId]: number;
+  [eventAttendantColumns.attendance]: string | null;
+}
+
+export type EventAttendant = Selectable<EventAttendantTable>;
+export type NewEventAttendant = Insertable<EventAttendantTable>;
+export type UpdateEventAttendant = Updateable<EventAttendantTable>;
+
+export interface MovieSubmissionTable {
+  [movieSubmissionColumns.id]: Generated<number>;
+  [movieSubmissionColumns.eventId]: number;
+  [movieSubmissionColumns.userId]: number;
+}
+
+export type MovieSubmission = Selectable<MovieSubmissionTable>;
+export type NewMovieSubmission = Insertable<MovieSubmissionTable>;
+export type UpdateMovieSubmission = Updateable<MovieSubmissionTable>;

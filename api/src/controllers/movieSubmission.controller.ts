@@ -1,0 +1,359 @@
+import type { MovieSubmissionOutput } from "@umf/shared/events";
+import { Role } from "@umf/shared/users";
+import type { Response } from "express";
+
+import { db } from "../db/db.js";
+import {
+  eventColumns,
+  eventTable,
+  movieSubmissionColumns,
+  movieSubmissionTable,
+  userCols,
+  userTable,
+} from "../db/schema.js";
+import type { NewMovieSubmission, UpdateMovieSubmission } from "../db/types.js";
+import type { AuthRequest } from "../middleware/authenticate.js";
+import { logger } from "../utils/logger.js";
+
+function parseId(value: unknown): number | null {
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+function isSqliteForeignKeyConstraintError(error: unknown): boolean {
+  return error instanceof Error && error.message.includes("FOREIGN KEY constraint failed");
+}
+
+function isAdmin(req: AuthRequest): boolean {
+  return req.auth?.role === Role.ADMIN;
+}
+
+function getAuthenticatedUserId(req: AuthRequest): number | null {
+  return req.auth?.userId ?? null;
+}
+
+function toMovieSubmissionOutput(submission: {
+  id: number;
+  event_id: number;
+  user_id: number;
+}): MovieSubmissionOutput {
+  return {
+    id: submission.id,
+    eventId: submission.event_id,
+    userId: submission.user_id,
+  };
+}
+
+async function eventExists(eventId: number): Promise<boolean> {
+  const event = await db
+    .selectFrom(eventTable)
+    .select(eventColumns.id)
+    .where(eventColumns.id, "=", eventId)
+    .executeTakeFirst();
+
+  return Boolean(event);
+}
+
+async function userExists(userId: number): Promise<boolean> {
+  const user = await db
+    .selectFrom(userTable)
+    .select(userCols.id)
+    .where(userCols.id, "=", userId)
+    .executeTakeFirst();
+
+  return Boolean(user);
+}
+
+export async function getAllMovieSubmissions(
+  req: AuthRequest,
+  res: Response,
+): Promise<void> {
+  const eventId = parseId(req.params.eventId);
+
+  if (!eventId) {
+    res.status(400).json({ success: false, error: "Invalid event id" });
+    return;
+  }
+
+  if (!(await eventExists(eventId))) {
+    res.status(404).json({ success: false, error: "Event not found" });
+    return;
+  }
+
+  const userId = req.query.userId ? parseId(String(req.query.userId)) : null;
+
+  if (req.query.userId && !userId) {
+    res.status(400).json({ success: false, error: "Invalid user id" });
+    return;
+  }
+
+  let query = db
+    .selectFrom(movieSubmissionTable)
+    .selectAll()
+    .where(movieSubmissionColumns.eventId, "=", eventId);
+
+  if (userId) {
+    query = query.where(movieSubmissionColumns.userId, "=", userId);
+  }
+
+  const submissions = await query.orderBy(movieSubmissionColumns.id, "desc").execute();
+
+  res.status(200).json({
+    success: true,
+    data: submissions.map(toMovieSubmissionOutput),
+  });
+}
+
+export async function getMovieSubmissionById(
+  req: AuthRequest,
+  res: Response,
+): Promise<void> {
+  const eventId = parseId(req.params.eventId);
+  const id = parseId(req.params.id);
+
+  if (!eventId) {
+    res.status(400).json({ success: false, error: "Invalid event id" });
+    return;
+  }
+
+  if (!id) {
+    res.status(400).json({ success: false, error: "Invalid movie submission id" });
+    return;
+  }
+
+  const submission = await db
+    .selectFrom(movieSubmissionTable)
+    .selectAll()
+    .where(movieSubmissionColumns.eventId, "=", eventId)
+    .where(movieSubmissionColumns.id, "=", id)
+    .executeTakeFirst();
+
+  if (!submission) {
+    res.status(404).json({ success: false, error: "Movie submission not found" });
+    return;
+  }
+
+  res.status(200).json({
+    success: true,
+    data: toMovieSubmissionOutput(submission),
+  });
+}
+
+export async function createMovieSubmission(
+  req: AuthRequest,
+  res: Response,
+): Promise<void> {
+  const eventId = parseId(req.params.eventId);
+  const authenticatedUserId = getAuthenticatedUserId(req);
+
+  if (!eventId) {
+    res.status(400).json({ success: false, error: "Valid eventId is required" });
+    return;
+  }
+
+  if (!authenticatedUserId) {
+    res.status(401).json({ success: false, error: "Authentication required" });
+    return;
+  }
+
+  const requestedUserId =
+    isAdmin(req) && req.body.userId ? parseId(String(req.body.userId)) : authenticatedUserId;
+
+  if (!requestedUserId) {
+    res.status(400).json({ success: false, error: "Invalid userId" });
+    return;
+  }
+
+  if (!(await eventExists(eventId))) {
+    res.status(404).json({ success: false, error: "Event not found" });
+    return;
+  }
+
+  if (!(await userExists(requestedUserId))) {
+    res.status(404).json({ success: false, error: "User not found" });
+    return;
+  }
+
+  const submissionData: NewMovieSubmission = {
+    event_id: eventId,
+    user_id: requestedUserId,
+  };
+
+  try {
+    const submission = await db
+      .insertInto(movieSubmissionTable)
+      .values(submissionData)
+      .returningAll()
+      .executeTakeFirst();
+
+    if (!submission) {
+      res
+        .status(500)
+        .json({ success: false, error: "Failed to create movie submission" });
+      return;
+    }
+
+    logger.info(
+      `Created movie submission id=${submission.id} for event=${eventId}, user=${requestedUserId}`,
+    );
+
+    res.status(201).json({
+      success: true,
+      data: toMovieSubmissionOutput(submission),
+    });
+  } catch (error) {
+    if (isSqliteForeignKeyConstraintError(error)) {
+      res.status(400).json({ success: false, error: "Invalid eventId or userId" });
+      return;
+    }
+
+    throw error;
+  }
+}
+
+export async function updateMovieSubmission(
+  req: AuthRequest,
+  res: Response,
+): Promise<void> {
+  const eventId = parseId(req.params.eventId);
+  const id = parseId(req.params.id);
+  const authenticatedUserId = getAuthenticatedUserId(req);
+
+  if (!eventId) {
+    res.status(400).json({ success: false, error: "Invalid event id" });
+    return;
+  }
+
+  if (!id) {
+    res.status(400).json({ success: false, error: "Invalid movie submission id" });
+    return;
+  }
+
+  if (!authenticatedUserId) {
+    res.status(401).json({ success: false, error: "Authentication required" });
+    return;
+  }
+
+  const existing = await db
+    .selectFrom(movieSubmissionTable)
+    .selectAll()
+    .where(movieSubmissionColumns.eventId, "=", eventId)
+    .where(movieSubmissionColumns.id, "=", id)
+    .executeTakeFirst();
+
+  if (!existing) {
+    res.status(404).json({ success: false, error: "Movie submission not found" });
+    return;
+  }
+
+  if (!isAdmin(req) && existing.user_id !== authenticatedUserId) {
+    res.status(403).json({ success: false, error: "Forbidden" });
+    return;
+  }
+
+  const userId = req.body.userId ? parseId(String(req.body.userId)) : null;
+
+  if (req.body.userId && !userId) {
+    res.status(400).json({ success: false, error: "Invalid userId" });
+    return;
+  }
+
+  if (userId && !isAdmin(req)) {
+    res.status(403).json({ success: false, error: "Only admins can reassign submissions" });
+    return;
+  }
+
+  const submissionData: UpdateMovieSubmission = {
+    ...(userId && { user_id: userId }),
+  };
+
+  if (Object.keys(submissionData).length === 0) {
+    res.status(400).json({ success: false, error: "No valid fields to update" });
+    return;
+  }
+
+  try {
+    const submission = await db
+      .updateTable(movieSubmissionTable)
+      .set(submissionData)
+      .where(movieSubmissionColumns.eventId, "=", eventId)
+      .where(movieSubmissionColumns.id, "=", id)
+      .returningAll()
+      .executeTakeFirst();
+
+    if (!submission) {
+      res
+        .status(500)
+        .json({ success: false, error: "Failed to update movie submission" });
+      return;
+    }
+
+    logger.info(`Updated movie submission id=${id} for event=${eventId}`);
+
+    res.status(200).json({
+      success: true,
+      data: toMovieSubmissionOutput(submission),
+    });
+  } catch (error) {
+    if (isSqliteForeignKeyConstraintError(error)) {
+      res.status(400).json({ success: false, error: "Invalid eventId or userId" });
+      return;
+    }
+
+    throw error;
+  }
+}
+
+export async function deleteMovieSubmission(
+  req: AuthRequest,
+  res: Response,
+): Promise<void> {
+  const eventId = parseId(req.params.eventId);
+  const id = parseId(req.params.id);
+  const authenticatedUserId = getAuthenticatedUserId(req);
+
+  if (!eventId) {
+    res.status(400).json({ success: false, error: "Invalid event id" });
+    return;
+  }
+
+  if (!id) {
+    res.status(400).json({ success: false, error: "Invalid movie submission id" });
+    return;
+  }
+
+  if (!authenticatedUserId) {
+    res.status(401).json({ success: false, error: "Authentication required" });
+    return;
+  }
+
+  const existing = await db
+    .selectFrom(movieSubmissionTable)
+    .selectAll()
+    .where(movieSubmissionColumns.eventId, "=", eventId)
+    .where(movieSubmissionColumns.id, "=", id)
+    .executeTakeFirst();
+
+  if (!existing) {
+    res.status(404).json({ success: false, error: "Movie submission not found" });
+    return;
+  }
+
+  if (!isAdmin(req) && existing.user_id !== authenticatedUserId) {
+    res.status(403).json({ success: false, error: "Forbidden" });
+    return;
+  }
+
+  await db
+    .deleteFrom(movieSubmissionTable)
+    .where(movieSubmissionColumns.eventId, "=", eventId)
+    .where(movieSubmissionColumns.id, "=", id)
+    .execute();
+
+  logger.info(`Deleted movie submission id=${id} for event=${eventId}`);
+
+  res.status(200).json({
+    success: true,
+    data: toMovieSubmissionOutput(existing),
+  });
+}

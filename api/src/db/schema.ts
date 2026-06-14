@@ -36,6 +36,7 @@ export const eventAttendantColumns = {
     eventId: "event_id",
     userId: "user_id",
     attendance: "attendance",
+    foodParticipation: "food_participation",
 } as const;
 
 export const movieSubmissionTable = "movie_submissions";
@@ -43,5 +44,7 @@ export const movieSubmissionColumns = {
     id: "id",
     eventId: "event_id",
     userId: "user_id",
-    attendance: "attendance",
+    title: "title",
+    imdbId: "imdb_id",
+    format: "format"
 } as const;

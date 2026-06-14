@@ -59,17 +59,30 @@ export async function createUser(req: Request, res: Response): Promise<void> {
 
   const userData: UserCreateInput = validationResult.data;
 
-  // Check for duplicate username
+  // Check for duplicate username or realname
   const existing = await db
     .selectFrom("users")
-    .select("id")
-    .where("username", "=", userData.username)
+    .select(["username", "realname"])
+    .where((eb) =>
+      eb.or([
+        eb("username", "=", userData.username),
+        eb("realname", "=", userData.realname),
+      ]),
+    )
     .executeTakeFirst();
 
-  if (existing) {
+  if (existing?.username === userData.username) {
     res.status(409).json({
       success: false,
       error: "Username already exists",
+    });
+    return;
+  }
+
+  if (existing?.realname === userData.realname) {
+    res.status(409).json({
+      success: false,
+      error: "Realname already exists",
     });
     return;
   }
@@ -150,19 +163,36 @@ export async function updateUser(req: Request, res: Response): Promise<void> {
     return;
   }
 
-  // Check for duplicate username (excluding self)
-  if (updateData.username) {
+  // Check for duplicate username or realname (excluding self)
+  if (updateData.username || updateData.realname) {
     const duplicate = await db
       .selectFrom("users")
-      .select("id")
-      .where("username", "=", updateData.username)
+      .select(["username", "realname"])
+      .where((eb) =>
+        eb.or([
+          ...(updateData.username
+            ? [eb("username", "=", updateData.username)]
+            : []),
+          ...(updateData.realname
+            ? [eb("realname", "=", updateData.realname)]
+            : []),
+        ]),
+      )
       .where("id", "!=", id)
       .executeTakeFirst();
 
-    if (duplicate) {
+    if (duplicate?.username === updateData.username) {
       res.status(409).json({
         success: false,
         error: "Username already exists",
+      });
+      return;
+    }
+
+    if (duplicate?.realname === updateData.realname) {
+      res.status(409).json({
+        success: false,
+        error: "Realname already exists",
       });
       return;
     }

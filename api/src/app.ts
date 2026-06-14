@@ -7,6 +7,8 @@ import { logger } from './utils/logger.js';
 import { router as authRouter } from './routes/auth.routes.js';
 import { router as userRouter } from './routes/user.routes.js';
 import { router as healthRouter } from './routes/health.routes.js';
+import { router as eventRouter } from './routes/event.routes.js';
+import { router as eventAttendantRouter } from './routes/eventAttendant.routes.js';
 
 // Import middleware
 import { errorHandler } from './middleware/error.middleware.js';
@@ -29,6 +31,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.use('/api/auth', authRouter);
 app.use('/api/users', userRouter);
 app.use('/api/health', healthRouter);
+app.use('/api/events', eventRouter);
+app.use('/api/event-attendants', eventAttendantRouter);
 
 // Health check endpoint
 app.get('/health', (req: Request, res: Response) => {
