@@ -114,3 +114,36 @@ export async function raffleNextMovie(eventId: number): Promise<PresentedMovieRe
     .post(`events/${eventId}/presented-movies/raffle`)
     .json<PresentedMovieResponse>();
 }
+
+export async function reRaffleLatestMovie(eventId: number): Promise<PresentedMovieResponse> {
+  return apiClient
+    .post(`events/${eventId}/presented-movies/re-raffle`)
+    .json<PresentedMovieResponse>();
+}
+
+export async function acceptPresentedMovie(
+  eventId: number,
+  presentedMovieId: number,
+): Promise<PresentedMovieResponse> {
+  return apiClient
+    .post(`events/${eventId}/presented-movies/${presentedMovieId}/accept`)
+    .json<PresentedMovieResponse>();
+}
+
+export async function startPresentedMovieViewing(
+  eventId: number,
+  presentedMovieId: number,
+): Promise<PresentedMovieResponse> {
+  return apiClient
+    .post(`events/${eventId}/presented-movies/${presentedMovieId}/start-viewing`)
+    .json<PresentedMovieResponse>();
+}
+
+export async function endPresentedMovie(
+  eventId: number,
+  presentedMovieId: number,
+): Promise<PresentedMovieResponse> {
+  return apiClient
+    .post(`events/${eventId}/presented-movies/${presentedMovieId}/end`)
+    .json<PresentedMovieResponse>();
+}

@@ -1,12 +1,24 @@
 import { z } from 'zod';
 import { movieSubmissionOutputSchema } from './movieSubmission.schema';
 
+export const PresentedMovieStatus = {
+  RAFFLED: 'RAFFLED',
+  ACCEPTED: 'ACCEPTED',
+  VIEWING: 'VIEWING',
+  ENDED: 'ENDED',
+} as const;
+
+export const presentedMovieStatusSchema = z.enum(PresentedMovieStatus);
+export type PresentedMovieStatus = z.infer<typeof presentedMovieStatusSchema>;
+
 export const presentedMovieOutputSchema = z.object({
   id: z.number(),
   eventId: z.number(),
   movieSubmissionId: z.number(),
   presentedOrder: z.number(),
   presentedAt: z.string(),
+  endedAt: z.string().nullable(),
+  status: presentedMovieStatusSchema,
   movie: movieSubmissionOutputSchema,
 });
 

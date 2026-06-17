@@ -99,6 +99,8 @@ export interface PresentedMovieTable {
   [presentedMovieColumns.movieSubmissionId]: number;
   [presentedMovieColumns.presentedOrder]: number;
   [presentedMovieColumns.presentedAt]: ColumnType<Date, string, string>;
+  [presentedMovieColumns.endedAt]: ColumnType<Date | null, string | null | undefined, string | null>;
+  [presentedMovieColumns.status]: string;
 }
 
 export type PresentedMovie = Selectable<PresentedMovieTable>;

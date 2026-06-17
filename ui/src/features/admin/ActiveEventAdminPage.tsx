@@ -15,17 +15,22 @@ import {
   Textarea,
 } from "@chakra-ui/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { PresentedMovieStatus } from "@umf/shared/events";
 import {
+  acceptPresentedMovie,
   createEventAttendee,
   createMovieSubmission,
   deleteEventAttendee,
   deleteMovieSubmission,
+  endPresentedMovie,
   fetchActiveEvent,
   fetchEventAttendees,
   fetchMovieSubmissions,
   fetchPresentedMovies,
   fetchUsers,
   raffleNextMovie,
+  reRaffleLatestMovie,
+  startPresentedMovieViewing,
   updateEventAttendee,
   updateMovieSubmission,
   type ActiveEvent,
@@ -147,6 +152,7 @@ export function ActiveEventAdminPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [raffling, setRaffling] = useState(false);
+  const [endingViewing, setEndingViewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -330,6 +336,54 @@ export function ActiveEventAdminPage() {
     }
   };
 
+  const reRaffleMovie = async () => {
+    if (!activeEvent) return;
+
+    setRaffling(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await reRaffleLatestMovie(activeEvent.id);
+      setPresentedMovies((current) => [
+        ...current.filter((movie) => movie.status === PresentedMovieStatus.ENDED),
+        result.data,
+      ]);
+      setNotice(`Movie re-raffled: ${result.data.movie.title}`);
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to re-raffle movie"));
+    } finally {
+      setRaffling(false);
+    }
+  };
+
+  const updateCurrentMovieStatus = async (
+    action: "accept" | "start" | "end",
+  ) => {
+    if (!activeEvent || !currentMovie) return;
+
+    setEndingViewing(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const result =
+        action === "accept"
+          ? await acceptPresentedMovie(activeEvent.id, currentMovie.id)
+          : action === "start"
+            ? await startPresentedMovieViewing(activeEvent.id, currentMovie.id)
+            : await endPresentedMovie(activeEvent.id, currentMovie.id);
+
+      setPresentedMovies((current) =>
+        current.map((movie) => (movie.id === result.data.id ? result.data : movie)),
+      );
+      setNotice(`Movie status updated: ${result.data.status}`);
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to update movie status"));
+    } finally {
+      setEndingViewing(false);
+    }
+  };
+
+  const currentMovie = presentedMovies.find((movie) => movie.status !== PresentedMovieStatus.ENDED) ?? null;
   const presentedSubmissionIds = useMemo(
     () => new Set(presentedMovies.map((movie) => movie.movieSubmissionId)),
     [presentedMovies],
@@ -337,7 +391,6 @@ export function ActiveEventAdminPage() {
   const unpresentedSubmissionCount = submissions.filter(
     (submission) => !presentedSubmissionIds.has(submission.id),
   ).length;
-  const currentMovie = presentedMovies.at(-1) ?? null;
   const attendeeFormValid = Boolean(normalizeAttendeeForm(activeEvent?.id ?? 0, attendeeForm));
   const submissionFormValid = Boolean(normalizeSubmissionForm(submissionForm));
 
@@ -401,7 +454,7 @@ export function ActiveEventAdminPage() {
                   colorPalette="umf"
                   onClick={() => void raffleMovie()}
                   loading={raffling}
-                  disabled={raffling || unpresentedSubmissionCount === 0}
+                  disabled={raffling || Boolean(currentMovie) || unpresentedSubmissionCount === 0}
                 >
                   Raffle next movie
                 </Button>
@@ -418,6 +471,54 @@ export function ActiveEventAdminPage() {
                     Submitted by {userLabel(usersById.get(currentMovie.movie.userId))}
                     {currentMovie.movie.format ? ` · ${currentMovie.movie.format}` : ""}
                   </Text>
+                  <Text color="ui.text" mt={2} fontWeight={700}>
+                    Status: {currentMovie.status}
+                  </Text>
+                  <Stack direction={{ base: "column", sm: "row" }} gap={3} mt={4}>
+                    {currentMovie.status === PresentedMovieStatus.RAFFLED && (
+                      <Button
+                        size="sm"
+                        colorPalette="green"
+                        onClick={() => void updateCurrentMovieStatus("accept")}
+                        loading={endingViewing}
+                        disabled={endingViewing || raffling}
+                      >
+                        Accept movie
+                      </Button>
+                    )}
+                    {currentMovie.status === PresentedMovieStatus.ACCEPTED && (
+                      <Button
+                        size="sm"
+                        colorPalette="green"
+                        onClick={() => void updateCurrentMovieStatus("start")}
+                        loading={endingViewing}
+                        disabled={endingViewing || raffling}
+                      >
+                        Start viewing
+                      </Button>
+                    )}
+                    {currentMovie.status === PresentedMovieStatus.VIEWING && (
+                      <Button
+                        size="sm"
+                        colorPalette="green"
+                        onClick={() => void updateCurrentMovieStatus("end")}
+                        loading={endingViewing}
+                        disabled={endingViewing || raffling}
+                      >
+                        Mark viewing ended
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="subtle"
+                      colorPalette="red"
+                      onClick={() => void reRaffleMovie()}
+                      loading={raffling}
+                      disabled={endingViewing || raffling}
+                    >
+                      Re-raffle
+                    </Button>
+                  </Stack>
                 </Card.Root>
               ) : (
                 <Text color="ui.text">No movie has been raffled yet.</Text>
@@ -433,7 +534,9 @@ export function ActiveEventAdminPage() {
                           <Table.ColumnHeader>#</Table.ColumnHeader>
                           <Table.ColumnHeader>Title</Table.ColumnHeader>
                           <Table.ColumnHeader>Submitted by</Table.ColumnHeader>
+                          <Table.ColumnHeader>Status</Table.ColumnHeader>
                           <Table.ColumnHeader>Presented at</Table.ColumnHeader>
+                          <Table.ColumnHeader>Ended at</Table.ColumnHeader>
                         </Table.Row>
                       </Table.Header>
                       <Table.Body>
@@ -442,7 +545,9 @@ export function ActiveEventAdminPage() {
                             <Table.Cell>{presentedMovie.presentedOrder}</Table.Cell>
                             <Table.Cell fontWeight={600}>{presentedMovie.movie.title}</Table.Cell>
                             <Table.Cell>{userLabel(usersById.get(presentedMovie.movie.userId))}</Table.Cell>
+                            <Table.Cell>{presentedMovie.endedAt ? "Ended" : "Current"}</Table.Cell>
                             <Table.Cell>{formatDate(presentedMovie.presentedAt)}</Table.Cell>
+                            <Table.Cell>{presentedMovie.endedAt ? formatDate(presentedMovie.endedAt) : "—"}</Table.Cell>
                           </Table.Row>
                         ))}
                       </Table.Body>

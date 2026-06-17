@@ -57,4 +57,6 @@ export const presentedMovieColumns = {
     movieSubmissionId: "movie_submission_id",
     presentedOrder: "presented_order",
     presentedAt: "presented_at",
+    endedAt: "ended_at",
+    status: "status",
 } as const;
