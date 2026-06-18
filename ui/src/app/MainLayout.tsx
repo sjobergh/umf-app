@@ -10,6 +10,7 @@ const navGroups: NavGroup[] = [
     label: "Festival",
     items: [
       { id: "dashboard", label: "Dashboard", icon: "dashboard", path: "/dashboard", comingSoon: false },
+      { id: "ratings", label: "Ratings", icon: "ratings", path: "/ratings", comingSoon: false },
     ],
   },
   {

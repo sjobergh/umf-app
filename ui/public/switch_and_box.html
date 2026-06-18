@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leffafestari-kytkin & Checkbox</title>
+    <style>
+        /* Testisivun perusasetukset */
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 40px; /* Väliä nappien välille */
+            justify-content: center;
+            align-items: center;
+            background-color: #0f0f11;
+            font-family: sans-serif;
+        }
+
+        /* -------------------------------------- */
+        /* AIEMPI TOGGLE-KYTKIN (Filmikela)       */
+        /* -------------------------------------- */
+        .switch {
+            --switch-width: 86px;
+            --switch-height: 44px;
+            --circle-diameter: 34px;
+            --switch-offset: 5px;
+            --switch-bg: #1f1f24; 
+            --switch-checked-bg: #1c7a36; 
+            --circle-color: #d1d1d1; 
+            --circle-checked-color: #72e892; 
+            --transition-speed: 0.6s;
+            --hole-color: #0f0f11; 
+            display: inline-block;
+        }
+        .switch input { display: none; }
+        .slider {
+            box-sizing: border-box;
+            width: var(--switch-width);
+            height: var(--switch-height);
+            background: var(--switch-bg);
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            transition: background var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+            cursor: pointer;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.8), 0 0 0 2px #2a2a2a;
+        }
+        .slider::before {
+            content: '';
+            position: absolute;
+            top: 3px; bottom: 3px;
+            left: calc(var(--switch-offset) + (var(--circle-diameter) / 2)); 
+            right: 16px; 
+            background-image: 
+                repeating-linear-gradient(90deg, var(--hole-color) 0px, var(--hole-color) 4px, transparent 4px, transparent 10px),
+                repeating-linear-gradient(90deg, var(--hole-color) 0px, var(--hole-color) 4px, transparent 4px, transparent 10px);
+            background-size: 100% 5px;
+            background-position: top left, bottom left;
+            background-repeat: no-repeat;
+            pointer-events: none; 
+            z-index: 0;
+            opacity: 0.8;
+            clip-path: inset(0 100% 0 0);
+            transition: clip-path var(--transition-speed) cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .switch input:checked + .slider {
+            background: var(--switch-checked-bg);
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.5), 0 0 0 2px #104a20;
+        }
+        .switch input:checked + .slider::before {
+            clip-path: inset(0 0 0 0);
+        }
+        .circle {
+            width: var(--circle-diameter);
+            height: var(--circle-diameter);
+            color: var(--circle-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            left: var(--switch-offset);
+            transform: translateX(0) rotate(0deg);
+            transition: transform var(--transition-speed) cubic-bezier(0.34, 1.56, 0.64, 1),
+                        color var(--transition-speed) ease,
+                        filter var(--transition-speed) ease;
+            z-index: 1; 
+            filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.8));
+        }
+        .switch input:checked + .slider .circle {
+            transform: translateX(calc(var(--switch-width) - var(--circle-diameter) - (var(--switch-offset) * 2))) rotate(360deg);
+            color: var(--circle-checked-color);
+            filter: drop-shadow(0px 0px 8px rgba(114, 232, 146, 0.4));
+        }
+        .reel-icon { width: 100%; height: 100%; }
+
+        /* -------------------------------------- */
+        /* UUSI CHECKBOX (Filmiruutu)             */
+        /* -------------------------------------- */
+        .film-checkbox {
+            --box-size: 44px; /* Sama korkeus kuin togglessa */
+            --bg-color: #1f1f24;
+            --checked-bg: #1c7a36;
+            --hole-color: #0f0f11;
+            --border-color: #2a2a2a;
+            --checked-border: #104a20;
+            --check-color: #72e892;
+            --transition-speed: 0.4s;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .film-checkbox input {
+            display: none;
+        }
+
+        .frame {
+            box-sizing: border-box;
+            width: var(--box-size);
+            height: var(--box-size);
+            background: var(--bg-color);
+            border-radius: 4px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden; /* Pitää liikkuvat reiät kehyksen sisällä */
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.8), 0 0 0 2px var(--border-color);
+            transition: background var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+        }
+
+        /* Pystysuuntaiset filmireiät (perforaatio) */
+        .frame::before,
+        .frame::after {
+            content: '';
+            position: absolute;
+            /* Tehdään nauhasta pidempi, jotta sitä voi liikuttaa ilman että se loppuu kesken */
+            top: -20px; 
+            bottom: -20px;
+            width: 4px;
+            background-image: repeating-linear-gradient(180deg, var(--hole-color) 0px, var(--hole-color) 4px, transparent 4px, transparent 10px);
+            background-size: 4px 10px;
+            opacity: 0.8;
+            z-index: 0;
+            /* Kuution (cubic-bezier) joustava animaatio tuo mekaanisen "naksahduksen" tunteen */
+            transition: transform var(--transition-speed) cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .frame::before { left: 4px; }
+        .frame::after { right: 4px; }
+
+        /* Päällä-tilan ruudun väri ja reunus */
+        .film-checkbox input:checked + .frame {
+            background: var(--checked-bg);
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.5), 0 0 0 2px var(--checked-border);
+        }
+
+        /* Animaatio: Filmi liikahtaa alaspäin (Tasan yhden reikäkuvion verran eli 10px) */
+        .film-checkbox input:checked + .frame::before,
+        .film-checkbox input:checked + .frame::after {
+            transform: translateY(20px); 
+        }
+
+        /* Animoidusti piirtyvä oikein-merkki */
+        .checkmark {
+            width: 24px;
+            height: 24px;
+            color: var(--check-color);
+            z-index: 2;
+            filter: drop-shadow(0 0 6px rgba(114, 232, 146, 0)); /* Ei hehkua vielä */
+            transition: filter var(--transition-speed) ease;
+        }
+
+        .checkmark path {
+            /* pathLength="1" kertoo selaimelle, että viivan kokonaispituus on 1 yksikköä */
+            stroke-dasharray: 1;
+            stroke-dashoffset: 1; /* Aluksi piilotettu siirtämällä viiva piiloon */
+            transition: stroke-dashoffset var(--transition-speed) cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Piirtää merkin näkyviin ja sytyttää hehkun */
+        .film-checkbox input:checked + .frame .checkmark path {
+            stroke-dashoffset: 0;
+        }
+        .film-checkbox input:checked + .frame .checkmark {
+            filter: drop-shadow(0 0 6px rgba(114, 232, 146, 0.6));
+        }
+
+    </style>
+</head>
+<body>
+
+    <label class="switch">
+        <input type="checkbox" />
+        <div class="slider">
+            <div class="circle">
+                <svg viewBox="0 0 24 24" class="reel-icon">
+                    <defs>
+                        <mask id="reel-mask">
+                            <rect width="24" height="24" fill="white" />
+                            <circle cx="12" cy="12" r="2" fill="black" /> 
+                            <circle cx="12" cy="5" r="2.6" fill="black" /> 
+                            <circle cx="18.66" cy="9.84" r="2.6" fill="black" /> 
+                            <circle cx="16.11" cy="17.66" r="2.6" fill="black" /> 
+                            <circle cx="7.89" cy="17.66" r="2.6" fill="black" /> 
+                            <circle cx="5.34" cy="9.84" r="2.6" fill="black" /> 
+                        </mask>
+                    </defs>
+                    <circle cx="12" cy="12" r="11" fill="currentColor" mask="url(#reel-mask)" />
+                </svg>
+            </div>
+        </div>
+    </label>
+
+    <label class="film-checkbox">
+        <input type="checkbox" />
+        <div class="frame">
+            <svg class="checkmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12l4.5 4.5L19 7" pathLength="1" />
+            </svg>
+        </div>
+    </label>
+
+</body>
+</html>
