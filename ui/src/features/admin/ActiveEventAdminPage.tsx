@@ -375,6 +375,9 @@ export function ActiveEventAdminPage() {
       setPresentedMovies((current) =>
         current.map((movie) => (movie.id === result.data.id ? result.data : movie)),
       );
+      if (action === "accept") {
+        setUsers(await fetchUsers());
+      }
       setNotice(`Movie status updated: ${result.data.status}`);
     } catch (err) {
       setError(getErrorMessage(err, "Failed to update movie status"));
@@ -388,9 +391,16 @@ export function ActiveEventAdminPage() {
     () => new Set(presentedMovies.map((movie) => movie.movieSubmissionId)),
     [presentedMovies],
   );
-  const unpresentedSubmissionCount = submissions.filter(
+  const unpresentedSubmissions = submissions.filter(
     (submission) => !presentedSubmissionIds.has(submission.id),
+  );
+  const eligibleUnpresentedSubmissionCount = unpresentedSubmissions.filter(
+    (submission) => (usersById.get(submission.userId)?.raffleTickets ?? 0) > 0,
   ).length;
+  const eligibleRaffleTicketCount = unpresentedSubmissions.reduce(
+    (total, submission) => total + Math.max(usersById.get(submission.userId)?.raffleTickets ?? 0, 0),
+    0,
+  );
   const attendeeFormValid = Boolean(normalizeAttendeeForm(activeEvent?.id ?? 0, attendeeForm));
   const submissionFormValid = Boolean(normalizeSubmissionForm(submissionForm));
 
@@ -447,14 +457,14 @@ export function ActiveEventAdminPage() {
                   </Text>
                   <Heading size="md" mt={2}>Next movie for viewing</Heading>
                   <Text color="ui.text" mt={1}>
-                    {unpresentedSubmissionCount} unpresented movie{submissions.length === 1 ? "" : "s"} available.
+                    {eligibleUnpresentedSubmissionCount} eligible unpresented movie{eligibleUnpresentedSubmissionCount === 1 ? "" : "s"} with {eligibleRaffleTicketCount} raffle ticket{eligibleRaffleTicketCount === 1 ? "" : "s"} available.
                   </Text>
                 </Box>
                 <Button
                   colorPalette="umf"
                   onClick={() => void raffleMovie()}
                   loading={raffling}
-                  disabled={raffling || Boolean(currentMovie) || unpresentedSubmissionCount === 0}
+                  disabled={raffling || Boolean(currentMovie) || eligibleUnpresentedSubmissionCount === 0}
                 >
                   Raffle next movie
                 </Button>
@@ -508,16 +518,18 @@ export function ActiveEventAdminPage() {
                         Mark viewing ended
                       </Button>
                     )}
-                    <Button
-                      size="sm"
-                      variant="subtle"
-                      colorPalette="red"
-                      onClick={() => void reRaffleMovie()}
-                      loading={raffling}
-                      disabled={endingViewing || raffling}
-                    >
-                      Re-raffle
-                    </Button>
+                    {currentMovie.status === PresentedMovieStatus.RAFFLED && (
+                      <Button
+                        size="sm"
+                        variant="subtle"
+                        colorPalette="red"
+                        onClick={() => void reRaffleMovie()}
+                        loading={raffling}
+                        disabled={endingViewing || raffling}
+                      >
+                        Re-raffle
+                      </Button>
+                    )}
                   </Stack>
                 </Card.Root>
               ) : (
@@ -616,6 +628,7 @@ export function ActiveEventAdminPage() {
                       <Table.ColumnHeader>User</Table.ColumnHeader>
                       <Table.ColumnHeader>Title</Table.ColumnHeader>
                       <Table.ColumnHeader>Format</Table.ColumnHeader>
+                      <Table.ColumnHeader>Raffle tickets</Table.ColumnHeader>
                       <Table.ColumnHeader textAlign="end">Actions</Table.ColumnHeader>
                     </Table.Row>
                   </Table.Header>
@@ -625,6 +638,7 @@ export function ActiveEventAdminPage() {
                         <Table.Cell fontWeight={600}>{userLabel(usersById.get(submission.userId))}</Table.Cell>
                         <Table.Cell>{submission.title}</Table.Cell>
                         <Table.Cell>{submission.format || "—"}</Table.Cell>
+                        <Table.Cell>{usersById.get(submission.userId)?.raffleTickets ?? 0}</Table.Cell>
                         <Table.Cell textAlign="end">
                           <Stack direction="row" justify="end" gap={2}>
                             <Button size="xs" variant="subtle" onClick={() => openEditSubmission(submission)}>Edit</Button>

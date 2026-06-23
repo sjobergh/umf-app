@@ -1,6 +1,5 @@
 import { PresentedMovieStatus, type PresentedMovieOutput } from "@umf/shared/events";
 import type { Response } from "express";
-import { sql } from "kysely";
 
 import { db } from "../db/db.js";
 import {
@@ -10,6 +9,8 @@ import {
   movieSubmissionTable,
   presentedMovieColumns,
   presentedMovieTable,
+  userCols,
+  userTable,
 } from "../db/schema.js";
 import type { NewPresentedMovie } from "../db/types.js";
 import type { AuthRequest } from "../middleware/authenticate.js";
@@ -43,6 +44,11 @@ type PresentedMovieRow = {
   movie_title: string;
   movie_imdb_id: string | null;
   movie_format: string | null;
+};
+
+type RaffleCandidate = {
+  id: number;
+  totalTickets: number;
 };
 
 function normalizeStatus(value: string): Status {
@@ -143,12 +149,18 @@ async function loadPresentedMovieOutput(
   return row ? toPresentedMovieOutput(row) : null;
 }
 
-async function createRaffledPresentedMovie(
+async function pickRaffledMovieSubmission(
   executor: DbExecutor,
   eventId: number,
-): Promise<PresentedMovieOutput | null> {
-  const candidate = await executor
+  excludedMovieSubmissionId?: number,
+): Promise<RaffleCandidate | null> {
+  const candidates = await executor
     .selectFrom(movieSubmissionTable)
+    .innerJoin(
+      userTable,
+      `${userTable}.${userCols.id}`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.userId}`,
+    )
     .leftJoin(presentedMovieTable, (join) =>
       join
         .onRef(
@@ -158,14 +170,36 @@ async function createRaffledPresentedMovie(
         )
         .on(`${presentedMovieTable}.${presentedMovieColumns.eventId}`, "=", eventId),
     )
-    .select([`${movieSubmissionTable}.${movieSubmissionColumns.id} as id`])
+    .select([
+      `${movieSubmissionTable}.${movieSubmissionColumns.id} as id`,
+      `${userTable}.${userCols.raffleTickets} as raffle_tickets`,
+    ])
     .where(`${movieSubmissionTable}.${movieSubmissionColumns.eventId}`, "=", eventId)
     .where(`${presentedMovieTable}.${presentedMovieColumns.id}`, "is", null)
-    .orderBy(sql`random()`)
-    .executeTakeFirst();
+    .where(`${userTable}.${userCols.raffleTickets}`, ">", 0)
+    .$if(Boolean(excludedMovieSubmissionId), (qb) =>
+      qb.where(`${movieSubmissionTable}.${movieSubmissionColumns.id}`, "!=", excludedMovieSubmissionId ?? 0),
+    )
+    .execute();
 
-  if (!candidate) return null;
+  const totalTickets = candidates.reduce((sum, candidate) => sum + candidate.raffle_tickets, 0);
+  if (totalTickets <= 0) return null;
 
+  const winningTicket = Math.floor(Math.random() * totalTickets) + 1;
+  let cumulativeTickets = 0;
+  const candidate = candidates.find((current) => {
+    cumulativeTickets += current.raffle_tickets;
+    return winningTicket <= cumulativeTickets;
+  });
+
+  return candidate ? { id: candidate.id, totalTickets } : null;
+}
+
+async function insertRaffledPresentedMovie(
+  executor: DbExecutor,
+  eventId: number,
+  candidate: RaffleCandidate,
+): Promise<PresentedMovieOutput> {
   const currentMax = await executor
     .selectFrom(presentedMovieTable)
     .select((eb) => eb.fn.max<number>(presentedMovieColumns.presentedOrder).as("maxOrder"))
@@ -192,9 +226,17 @@ async function createRaffledPresentedMovie(
   const output = await loadPresentedMovieOutput(executor, eventId, presentedMovie.id);
   if (!output) throw new Error("Failed to load raffled movie");
 
-  logger.info(`Raffled movie submission id=${candidate.id} for active event=${eventId}`);
+  logger.info(`Raffled movie submission id=${candidate.id} for active event=${eventId} from ${candidate.totalTickets} ticket(s)`);
 
   return output;
+}
+
+async function createRaffledPresentedMovie(
+  executor: DbExecutor,
+  eventId: number,
+): Promise<PresentedMovieOutput | null> {
+  const candidate = await pickRaffledMovieSubmission(executor, eventId);
+  return candidate ? insertRaffledPresentedMovie(executor, eventId, candidate) : null;
 }
 
 export async function getPresentedMoviesForEvent(
@@ -243,7 +285,7 @@ export async function raffleNextMovieForActiveEvent(
   const presentedMovie = await createRaffledPresentedMovie(db, eventId);
 
   if (!presentedMovie) {
-    res.status(409).json({ success: false, error: "No unpresented movie submissions available" });
+    res.status(409).json({ success: false, error: "No eligible unpresented movie submissions with raffle tickets available" });
     return;
   }
 
@@ -262,8 +304,17 @@ export async function reRaffleLatestMovieForActiveEvent(
 
     const current = await getCurrentPresentedMovie(executor, eventId);
     if (!current) return { status: 409 as const, error: "No current movie to re-raffle" };
-    if (current.status === PresentedMovieStatus.ENDED) {
-      return { status: 409 as const, error: "Ended movie cannot be re-raffled" };
+    if (current.status !== PresentedMovieStatus.RAFFLED) {
+      return { status: 409 as const, error: "Only raffled movies can be re-raffled" };
+    }
+
+    const replacementCandidate = await pickRaffledMovieSubmission(
+      executor,
+      eventId,
+      current.movie_submission_id,
+    );
+    if (!replacementCandidate) {
+      return { status: 409 as const, error: "No other eligible movie submissions with raffle tickets available" };
     }
 
     await executor
@@ -271,8 +322,7 @@ export async function reRaffleLatestMovieForActiveEvent(
       .where(presentedMovieColumns.id, "=", current.id)
       .execute();
 
-    const replacement = await createRaffledPresentedMovie(executor, eventId);
-    if (!replacement) return { status: 409 as const, error: "No movie submissions available" };
+    const replacement = await insertRaffledPresentedMovie(executor, eventId, replacementCandidate);
 
     logger.info(`Re-raffled active event=${eventId}; deleted presented movie id=${current.id}`);
     return { status: 201 as const, data: replacement };
@@ -356,7 +406,83 @@ export async function acceptPresentedMovie(
   req: AuthRequest,
   res: Response,
 ): Promise<void> {
-  await updatePresentedMovieStatus(req, res, PresentedMovieStatus.RAFFLED, PresentedMovieStatus.ACCEPTED);
+  const eventId = parseId(req.params.eventId);
+  const id = parseId(req.params.id);
+
+  if (!eventId) {
+    res.status(400).json({ success: false, error: "Invalid event id" });
+    return;
+  }
+
+  if (!id) {
+    res.status(400).json({ success: false, error: "Invalid presented movie id" });
+    return;
+  }
+
+  const result = await db.transaction().execute(async (trx) => {
+    const executor = trx as unknown as DbExecutor;
+    const activeEventId = await getActiveEventId(executor);
+
+    if (activeEventId !== eventId) {
+      return { status: 409 as const, error: "Presented movie status can only be changed for the active event" };
+    }
+
+    const existing = await executor
+      .selectFrom(presentedMovieTable)
+      .selectAll()
+      .where(presentedMovieColumns.id, "=", id)
+      .where(presentedMovieColumns.eventId, "=", eventId)
+      .executeTakeFirst();
+
+    if (!existing) return { status: 404 as const, error: "Presented movie not found" };
+
+    if (existing.status !== PresentedMovieStatus.RAFFLED) {
+      return {
+        status: 409 as const,
+        error: `Movie status must be ${PresentedMovieStatus.RAFFLED} before it can be set to ${PresentedMovieStatus.ACCEPTED}`,
+      };
+    }
+
+    const submission = await executor
+      .selectFrom(movieSubmissionTable)
+      .select(movieSubmissionColumns.userId)
+      .where(movieSubmissionColumns.id, "=", existing.movie_submission_id)
+      .executeTakeFirst();
+
+    if (!submission) return { status: 404 as const, error: "Movie submission not found" };
+
+    const updatedUser = await executor
+      .updateTable(userTable)
+      .set({ [userCols.raffleTickets]: 0 })
+      .where(userCols.id, "=", submission.user_id)
+      .where(userCols.raffleTickets, ">", 0)
+      .returning(userCols.id)
+      .executeTakeFirst();
+
+    if (!updatedUser) {
+      return { status: 409 as const, error: "Submitter has no raffle tickets left" };
+    }
+
+    await executor
+      .updateTable(presentedMovieTable)
+      .set({ status: PresentedMovieStatus.ACCEPTED })
+      .where(presentedMovieColumns.id, "=", id)
+      .execute();
+
+    const output = await loadPresentedMovieOutput(executor, eventId, id);
+    if (!output) return { status: 500 as const, error: "Failed to load updated movie" };
+
+    logger.info(`Accepted presented movie id=${id} for active event=${eventId}; cleared raffle tickets from user id=${submission.user_id}`);
+
+    return { status: 200 as const, data: output };
+  });
+
+  if ("error" in result) {
+    res.status(result.status).json({ success: false, error: result.error });
+    return;
+  }
+
+  res.status(200).json({ success: true, data: result.data });
 }
 
 export async function startPresentedMovieViewing(
