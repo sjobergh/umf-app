@@ -45,6 +45,8 @@ umf/
   - Submission data includes title, optional IMDb ID, and optional format.
 - Dashboard
   - Dashboard page integrates active event participation and event/movie submission data.
+- Raffle
+  - Raffle for choosing the next movie for viewing based on user's raffle tickets.
 
 ## Shared Package (`shared/`)
 
@@ -139,4 +141,3 @@ pnpm run db:bootstrap
 ## Not Yet Implemented
 
 - Movie ratings/scoring.
-- Raffle for choosing next movie for viewing

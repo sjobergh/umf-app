@@ -1,0 +1,68 @@
+import { z } from 'zod';
+import { presentedMovieOutputSchema } from './presentedMovie.schema.js';
+
+export const MOVIE_RATING_MIN = 0;
+export const MOVIE_RATING_MAX = 5;
+export const MOVIE_RATING_STEP = 0.25;
+
+export const movieRatingValueSchema = z
+  .number()
+  .min(MOVIE_RATING_MIN)
+  .max(MOVIE_RATING_MAX)
+  .refine((value) => Number.isInteger(value / MOVIE_RATING_STEP), {
+    message: 'Rating must use 0.25 increments',
+  });
+
+export const movieRatingInputSchema = z
+  .object({
+    presentedMovieId: z.number().int().positive(),
+    rating: movieRatingValueSchema.nullable(),
+    refrained: z.boolean(),
+  })
+  .refine((value) => (value.refrained ? value.rating === null : value.rating !== null), {
+    message: 'Provide a rating or mark the movie as not watched',
+    path: ['rating'],
+  });
+
+export type MovieRatingInput = z.infer<typeof movieRatingInputSchema>;
+
+export const movieRatingBatchInputSchema = z.object({
+  ratings: z.array(movieRatingInputSchema),
+});
+export type MovieRatingBatchInput = z.infer<typeof movieRatingBatchInputSchema>;
+
+export const movieRatingOutputSchema = z.object({
+  id: z.number(),
+  eventId: z.number(),
+  eventAttendantId: z.number(),
+  userId: z.number(),
+  presentedMovieId: z.number(),
+  movieSubmissionId: z.number(),
+  rating: movieRatingValueSchema.nullable(),
+  refrained: z.boolean(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+export type MovieRatingOutput = z.infer<typeof movieRatingOutputSchema>;
+
+export const rateableMovieRatingOutputSchema = z.object({
+  presentedMovie: presentedMovieOutputSchema,
+  submitterName: z.string().nullable(),
+  rating: movieRatingOutputSchema.nullable(),
+});
+export type RateableMovieRatingOutput = z.infer<typeof rateableMovieRatingOutputSchema>;
+
+export const rateableMovieRatingListOutputSchema = z.array(rateableMovieRatingOutputSchema);
+export type RateableMovieRatingListOutput = z.infer<typeof rateableMovieRatingListOutputSchema>;
+
+export const movieRatingResponseSchema = z.object({
+  success: z.literal(true),
+  data: movieRatingOutputSchema,
+});
+export type MovieRatingResponse = z.infer<typeof movieRatingResponseSchema>;
+
+export const rateableMovieRatingListResponseSchema = z.object({
+  success: z.literal(true),
+  data: rateableMovieRatingListOutputSchema,
+});
+export type RateableMovieRatingListResponse = z.infer<typeof rateableMovieRatingListResponseSchema>;

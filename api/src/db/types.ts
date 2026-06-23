@@ -19,6 +19,8 @@ import {
   movieSubmissionColumns,
   presentedMovieTable,
   presentedMovieColumns,
+  movieRatingTable,
+  movieRatingColumns,
 } from "./schema.js";
 
 export interface Database {
@@ -28,6 +30,7 @@ export interface Database {
   [eventAttendantTable]: EventAttendantTable;
   [movieSubmissionTable]: MovieSubmissionTable;
   [presentedMovieTable]: PresentedMovieTable;
+  [movieRatingTable]: MovieRatingTable;
 }
 
 export interface UserTable {
@@ -107,3 +110,20 @@ export interface PresentedMovieTable {
 export type PresentedMovie = Selectable<PresentedMovieTable>;
 export type NewPresentedMovie = Insertable<PresentedMovieTable>;
 export type UpdatePresentedMovie = Updateable<PresentedMovieTable>;
+
+export interface MovieRatingTable {
+  [movieRatingColumns.id]: Generated<number>;
+  [movieRatingColumns.eventId]: number;
+  [movieRatingColumns.eventAttendantId]: number;
+  [movieRatingColumns.userId]: number;
+  [movieRatingColumns.presentedMovieId]: number;
+  [movieRatingColumns.movieSubmissionId]: number;
+  [movieRatingColumns.rating]: number | null;
+  [movieRatingColumns.refrained]: ColumnType<0 | 1, 0 | 1, 0 | 1>;
+  [movieRatingColumns.createdAt]: ColumnType<Date, string | undefined, string>;
+  [movieRatingColumns.updatedAt]: ColumnType<Date, string | undefined, string>;
+}
+
+export type MovieRating = Selectable<MovieRatingTable>;
+export type NewMovieRating = Insertable<MovieRatingTable>;
+export type UpdateMovieRating = Updateable<MovieRatingTable>;
