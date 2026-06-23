@@ -308,12 +308,13 @@ export function UserManagementPage() {
                             size="xs"
                             value={ticketAmounts[user.id] ?? ""}
                             placeholder="Amount"
-                            onChange={(event) =>
+                            onChange={(event) => {
+                              const value = event.target.value;
                               setTicketAmounts((current) => ({
                                 ...current,
-                                [user.id]: event.target.value,
-                              }))
-                            }
+                                [user.id]: value,
+                              }));
+                            }}
                           />
                           <Button size="xs" variant="subtle" onClick={() => void handleTicketOperation(user, "set")} loading={submitting}>
                             Set
@@ -393,9 +394,10 @@ export function UserManagementPage() {
                     <Field.Label>Username</Field.Label>
                     <Input
                       value={createForm.username}
-                      onChange={(event) =>
-                        setCreateForm((form) => ({ ...form, username: event.target.value }))
-                      }
+                      onChange={(event) => {
+                        const username = event.target.value;
+                        setCreateForm((form) => ({ ...form, username }));
+                      }}
                     />
                   </Field.Root>
 
@@ -403,9 +405,10 @@ export function UserManagementPage() {
                     <Field.Label>Real name</Field.Label>
                     <Input
                       value={createForm.realname}
-                      onChange={(event) =>
-                        setCreateForm((form) => ({ ...form, realname: event.target.value }))
-                      }
+                      onChange={(event) => {
+                        const realname = event.target.value;
+                        setCreateForm((form) => ({ ...form, realname }));
+                      }}
                     />
                   </Field.Root>
 
@@ -414,9 +417,10 @@ export function UserManagementPage() {
                     <NativeSelect.Root>
                       <NativeSelect.Field
                         value={createForm.role}
-                        onChange={(event) =>
-                          setCreateForm((form) => ({ ...form, role: event.currentTarget.value as Role }))
-                        }
+                        onChange={(event) => {
+                          const role = event.target.value === Role.ADMIN ? Role.ADMIN : Role.USER;
+                          setCreateForm((form) => ({ ...form, role }));
+                        }}
                       >
                         <option value={Role.USER}>User</option>
                         <option value={Role.ADMIN}>Admin</option>
@@ -454,9 +458,10 @@ export function UserManagementPage() {
                     <Field.Label>Username</Field.Label>
                     <Input
                       value={editForm.username}
-                      onChange={(event) =>
-                        setEditForm((form) => ({ ...form, username: event.target.value }))
-                      }
+                      onChange={(event) => {
+                        const username = event.target.value;
+                        setEditForm((form) => ({ ...form, username }));
+                      }}
                     />
                   </Field.Root>
 
@@ -464,9 +469,10 @@ export function UserManagementPage() {
                     <Field.Label>Real name</Field.Label>
                     <Input
                       value={editForm.realname}
-                      onChange={(event) =>
-                        setEditForm((form) => ({ ...form, realname: event.target.value }))
-                      }
+                      onChange={(event) => {
+                        const realname = event.target.value;
+                        setEditForm((form) => ({ ...form, realname }));
+                      }}
                     />
                   </Field.Root>
                 </Stack>
