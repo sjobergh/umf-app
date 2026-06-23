@@ -1,5 +1,5 @@
 import { z } from "zod/v4";
-import { Role } from "../users";
+import { Role } from "../users/index.js";
 
 // --- Request schemas ----
 
@@ -17,6 +17,7 @@ export const userDetailsSchema = z.object({
   username: z.string(),
   //role: z.string(),
   role: z.enum(Role),
+  raffleTickets: z.number().int().min(0),
   language: z.string().optional(),
 });
 

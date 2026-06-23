@@ -5,6 +5,7 @@ import {
   updateUser,
   deleteUser,
   regenerateSignInToken,
+  updateRaffleTickets,
 } from "../controllers/user.controller.js";
 import { requireRole } from "../middleware/requireRole.js";
 import { Role } from "@umf/shared/users";
@@ -20,6 +21,14 @@ router.post("/", autheticate, requireRole(Role.ADMIN), createUser);
 
 // PATCH /api/users/:id - Update user (admin only)
 router.patch("/:id", autheticate, requireRole(Role.ADMIN), updateUser);
+
+// PATCH /api/users/:id/raffle-tickets - Adjust raffle ticket count (admin only)
+router.patch(
+  "/:id/raffle-tickets",
+  autheticate,
+  requireRole(Role.ADMIN),
+  updateRaffleTickets,
+);
 
 // POST /api/users/:id/sign-in-token - Generate a new sign-in token (admin only)
 router.post(

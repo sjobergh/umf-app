@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { movieSubmissionOutputSchema } from './movieSubmission.schema';
+import { movieSubmissionOutputSchema } from './movieSubmission.schema.js';
 
 export const PresentedMovieStatus = {
   RAFFLED: 'RAFFLED',

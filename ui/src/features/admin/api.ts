@@ -1,5 +1,6 @@
 import type {
   UserCreateFullOutput,
+  RaffleTicketOperationInput,
   UserCreateInput,
   UserGetOutput,
   UserRegenerateSignInTokenOutput,
@@ -19,6 +20,7 @@ export type UserListResponse = ApiSuccess<ManagedUser[]>;
 export type UserCreateResponse = ApiSuccess<UserCreateFullOutput>;
 export type UserUpdateResponse = ApiSuccess<ManagedUser>;
 export type UserRegenerateSignInTokenResponse = ApiSuccess<UserRegenerateSignInTokenOutput>;
+export type UserRaffleTicketsResponse = ApiSuccess<ManagedUser>;
 export type UserDeleteResponse = ApiSuccess<{ id: number; username: string }>;
 
 export async function fetchUsers(): Promise<ManagedUser[]> {
@@ -37,6 +39,15 @@ export async function updateUser(
   return apiClient.patch(`users/${id}`, { json: data }).json<UserUpdateResponse>();
 }
 
+export async function updateRaffleTickets(
+  id: number,
+  data: RaffleTicketOperationInput,
+): Promise<UserRaffleTicketsResponse> {
+  return apiClient
+    .patch(`users/${id}/raffle-tickets`, { json: data })
+    .json<UserRaffleTicketsResponse>();
+}
+
 export async function regenerateSignInToken(
   id: number
 ): Promise<UserRegenerateSignInTokenResponse> {
@@ -50,4 +61,4 @@ export async function deleteUser(id: number): Promise<UserDeleteResponse> {
 }
 
 export { Role };
-export type { UserCreateInput, UserUpdateInput };
+export type { RaffleTicketOperationInput, UserCreateInput, UserUpdateInput };

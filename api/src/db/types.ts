@@ -38,6 +38,7 @@ export interface UserTable {
   [userCols.passwordSalt]: string;
   [userCols.signInToken]: string | null;
   [userCols.role]: string;
+  [userCols.raffleTickets]: ColumnType<number, number | undefined, number>;
 }
 
 export type User = Selectable<UserTable>;

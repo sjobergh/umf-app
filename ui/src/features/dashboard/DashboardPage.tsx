@@ -24,6 +24,7 @@ import {
   saveParticipation,
   updateMovieSubmission,
 } from "./api";
+import { useAuth } from "../auth/useAuth";
 
 type ParticipationForm = {
   attendance: string;
@@ -93,6 +94,7 @@ function movieToForm(movie: MovieSubmissionOutput): MovieForm {
 }
 
 export function DashboardPage() {
+  const { user } = useAuth();
   const [status, setStatus] = useState<ActiveEventParticipationStatus | null>(null);
   const [participationForm, setParticipationForm] = useState<ParticipationForm>(emptyParticipationForm);
   const [movieForm, setMovieForm] = useState<MovieForm>(emptyMovieForm);
@@ -249,6 +251,9 @@ export function DashboardPage() {
               {status
                 ? `${formatDate(status.event.startDate)} – ${formatDate(status.event.endDate)}`
                 : "An administrator needs to create and activate an event before participation opens."}
+            </Text>
+            <Text color="ui.text.heading" fontWeight={700} mt={3}>
+              Raffle ticket count: {user?.raffleTickets ?? 0}
             </Text>
           </Box>
           <Flex boxSize={{ base: "112px", md: "156px" }} align="center" justify="center" bg="ui.accent.bg" borderRadius="2xl">

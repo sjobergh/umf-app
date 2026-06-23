@@ -1,15 +1,16 @@
 import { z } from 'zod';
-import { Role } from './user.types';
+import { Role } from './user.types.js';
 
 // User creation schema
 export const userCreateSchema = z.object({
   username: z.string().min(1).max(100),
   realname: z.string().min(1).max(100),
-  role: z.enum(Role).default(Role.USER)
+  role: z.enum(Role).default(Role.USER),
+  raffleTickets: z.number().int().min(0).default(0),
 });
 
 // User creation input type
-export type UserCreateInput = z.infer<typeof userCreateSchema>;
+export type UserCreateInput = z.input<typeof userCreateSchema>;
 
 // User creation output type
 export const userCreateOutputSchema = userCreateSchema.extend({

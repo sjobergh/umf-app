@@ -59,6 +59,7 @@ export function AuthPovider({ children }: { children: ReactNode }) {
       userId: response.user.id,
       username: response.user.username,
       role: response.user.role,
+      raffleTickets: response.user.raffleTickets,
     });
     //const me = await getMeApi();
     //setUser(me);
@@ -72,6 +73,7 @@ export function AuthPovider({ children }: { children: ReactNode }) {
       userId: response.user.id,
       username: response.user.username,
       role: response.user.role,
+      raffleTickets: response.user.raffleTickets,
     });
   }, []);
 

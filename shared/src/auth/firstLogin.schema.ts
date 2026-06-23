@@ -1,5 +1,5 @@
 import { z } from "zod/v4";
-import { loginResponseSchema } from "./login.schema";
+import { loginResponseSchema } from "./login.schema.js";
 
 // --- Request schema ---
 

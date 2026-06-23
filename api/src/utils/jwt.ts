@@ -1,10 +1,10 @@
 import jwt, { SignOptions } from "jsonwebtoken";
 import crypto from "node:crypto";
 import { config } from "../config.js";
-import { UserAuth, UserAuthRefresh } from "@umf/shared/users";
+import { UserAccessToken, UserAuthRefresh } from "@umf/shared/users";
 import { db } from "../db/db.js";
 
-export const generateAccessToken = (payload: UserAuth) => {
+export const generateAccessToken = (payload: UserAccessToken) => {
   return jwt.sign(payload, config.jwtSecret, {
     expiresIn: "1m",
     //expiresIn: config.jwtExpirary as SignOptions["expiresIn"],
@@ -27,5 +27,5 @@ export const generateRefreshToken = async (payload: UserAuthRefresh) => {
 };
 
 export const verifyAccessToken = (token: string) => {
-  return jwt.verify(token, config.jwtSecret) as UserAuth;
+  return jwt.verify(token, config.jwtSecret) as UserAccessToken;
 };

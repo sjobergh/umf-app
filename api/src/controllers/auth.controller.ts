@@ -48,6 +48,7 @@ export const login = async (req: Request, res: Response) => {
       id: user.id,
       username: user.username,
       role: role,
+      raffleTickets: user.raffle_tickets,
     },
   };
 
@@ -89,7 +90,7 @@ export async function refresh(
   const user = await db
     .selectFrom("users")
     .where("id", "=", foundToken.user_id)
-    .select(["id", "username", "role"])
+    .select(["id", "username", "role", "raffle_tickets"])
     .executeTakeFirst();
 
   if (!user) {
@@ -111,6 +112,7 @@ export async function refresh(
       id: user.id,
       username: user.username,
       role: role,
+      raffleTickets: user.raffle_tickets,
     },
   };
 
@@ -120,5 +122,30 @@ export async function refresh(
 export async function getMe (
   req: AuthRequest,
   res: Response) {
-    res.json(req.auth);
+    if (!req.auth) {
+      res.status(401).json({
+        errors: [{ path: [], message: "Authentication required" }],
+      });
+      return;
+    }
+
+    const user = await db
+      .selectFrom("users")
+      .select(["id", "username", "role", "raffle_tickets"])
+      .where("id", "=", req.auth.userId)
+      .executeTakeFirst();
+
+    if (!user) {
+      res.status(401).json({
+        errors: [{ path: [], message: "User not found" }],
+      });
+      return;
+    }
+
+    res.json({
+      userId: user.id,
+      username: user.username,
+      role: user.role == Role.ADMIN ? Role.ADMIN : Role.USER,
+      raffleTickets: user.raffle_tickets,
+    });
 };

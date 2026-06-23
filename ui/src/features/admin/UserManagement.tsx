@@ -19,6 +19,7 @@ import {
   fetchUsers,
   regenerateSignInToken,
   Role,
+  updateRaffleTickets,
   updateUser,
   type ManagedUser,
 } from "./api";
@@ -67,6 +68,7 @@ export function UserManagementPage() {
 
   const [createForm, setCreateForm] = useState<CreateFormData>(emptyCreateForm);
   const [editForm, setEditForm] = useState<EditFormData>({ username: "", realname: "" });
+  const [ticketAmounts, setTicketAmounts] = useState<Record<number, string>>({});
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -96,6 +98,7 @@ export function UserManagementPage() {
         username: result.data.username,
         realname: result.data.realname,
         role: result.data.role,
+        raffleTickets: result.data.raffleTickets,
       };
 
       setUsers((current) => [...current, { ...createdUser, signInToken: result.data.signInToken }]);
@@ -173,6 +176,36 @@ export function UserManagementPage() {
     }
   };
 
+  const handleTicketOperation = async (
+    user: ManagedUser,
+    operation: "increase" | "decrease" | "set",
+  ) => {
+    const amount = Number(ticketAmounts[user.id]);
+
+    if (!Number.isInteger(amount) || (operation === "set" ? amount < 0 : amount <= 0)) {
+      setError(operation === "set" ? "Set amount must be zero or greater." : "Increase/decrease amount must be positive.");
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+    setNotice(null);
+
+    try {
+      const result = await updateRaffleTickets(user.id, { operation, amount });
+      setUsers((current) =>
+        current.map((currentUser) =>
+          currentUser.id === user.id ? { ...currentUser, ...result.data } : currentUser
+        )
+      );
+      setNotice(`Updated ${result.data.username}'s raffle ticket count to ${result.data.raffleTickets}.`);
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to update raffle tickets"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const openEdit = (user: ManagedUser) => {
     setEditingUser(user);
     setEditForm({ username: user.username, realname: user.realname });
@@ -242,6 +275,7 @@ export function UserManagementPage() {
                   <Table.ColumnHeader>Username</Table.ColumnHeader>
                   <Table.ColumnHeader>Real name</Table.ColumnHeader>
                   <Table.ColumnHeader>Role</Table.ColumnHeader>
+                  <Table.ColumnHeader>Raffle tickets</Table.ColumnHeader>
                   <Table.ColumnHeader>First-login link</Table.ColumnHeader>
                   <Table.ColumnHeader textAlign="end">Actions</Table.ColumnHeader>
                 </Table.Row>
@@ -261,6 +295,37 @@ export function UserManagementPage() {
                       >
                         {user.role}
                       </Button>
+                    </Table.Cell>
+                    <Table.Cell>
+                      <Stack gap={2} minW="220px">
+                        <Text fontWeight={700}>{user.raffleTickets}</Text>
+                        <Stack direction="row" gap={2} align="center">
+                          <Input
+                            aria-label={`Raffle ticket amount for ${user.username}`}
+                            type="number"
+                            min={0}
+                            step={1}
+                            size="xs"
+                            value={ticketAmounts[user.id] ?? ""}
+                            placeholder="Amount"
+                            onChange={(event) =>
+                              setTicketAmounts((current) => ({
+                                ...current,
+                                [user.id]: event.target.value,
+                              }))
+                            }
+                          />
+                          <Button size="xs" variant="subtle" onClick={() => void handleTicketOperation(user, "set")} loading={submitting}>
+                            Set
+                          </Button>
+                          <Button size="xs" variant="subtle" onClick={() => void handleTicketOperation(user, "increase")} loading={submitting}>
+                            Increase
+                          </Button>
+                          <Button size="xs" variant="subtle" onClick={() => void handleTicketOperation(user, "decrease")} loading={submitting}>
+                            Decrease
+                          </Button>
+                        </Stack>
+                      </Stack>
                     </Table.Cell>
                     <Table.Cell>
                       {user.signInToken ? (

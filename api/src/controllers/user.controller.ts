@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { sql } from "kysely";
 import { logger } from "../utils/logger.js";
 
 import { db } from "../db/db.js";
@@ -8,7 +9,7 @@ import {
   Role,
   userCreateSchema,
   userUpdateSchema,
-  UserCreateInput,
+  raffleTicketOperationSchema,
   UserUpdateInput,
   UserGetOutput,
   UserGetListOutput,
@@ -16,20 +17,20 @@ import {
   UserRegenerateSignInTokenOutput,
 } from "@umf/shared/users";
 import { FirstLoginRequest, FirstLoginResponse } from "@umf/shared/auth";
-import { AuthRequest } from "../middleware/authenticate.js";
 
 // Get all users with proper typing
-export async function getAllUsers(req: Request, res: Response) {
-  var userRows = await db
+export async function getAllUsers(_req: Request, res: Response): Promise<void> {
+  const userRows = await db
     .selectFrom("users")
-    .select(["id", "realname", "username", "role", "sign_in_token"])
+    .select(["id", "realname", "username", "role", "sign_in_token", "raffle_tickets"])
     .execute();
 
-  var users: UserGetListOutput = userRows.map((u) => ({
+  const users: UserGetListOutput = userRows.map((u) => ({
     id: u.id,
     realname: u.realname,
     username: u.username,
     role: u.role as Role,
+    raffleTickets: u.raffle_tickets,
     signInToken: u.sign_in_token!,
   }));
 
@@ -58,7 +59,7 @@ export async function createUser(req: Request, res: Response): Promise<void> {
     return;
   }
 
-  const userData: UserCreateInput = validationResult.data;
+  const userData = validationResult.data;
 
   // Check for duplicate username or realname
   const existing = await db
@@ -100,11 +101,12 @@ export async function createUser(req: Request, res: Response): Promise<void> {
       username: userData.username,
       realname: userData.realname,
       role: userData.role,
+      raffle_tickets: userData.raffleTickets,
       password_hash: passwordHash,
       password_salt: salt,
       sign_in_token: signInToken,
     })
-    .returning(["id", "username", "realname", "role", "sign_in_token"])
+    .returning(["id", "username", "realname", "role", "sign_in_token", "raffle_tickets"])
     .executeTakeFirst();
 
   if (!result) {
@@ -122,6 +124,7 @@ export async function createUser(req: Request, res: Response): Promise<void> {
     username: result.username,
     realname: result.realname,
     role: result.role as Role,
+    raffleTickets: result.raffle_tickets,
     signInToken: result.sign_in_token!,
   };
 
@@ -206,7 +209,7 @@ export async function updateUser(req: Request, res: Response): Promise<void> {
       ...(updateData.username && { username: updateData.username }),
     })
     .where("id", "=", id)
-    .returning(["id", "realname", "username", "role"])
+    .returning(["id", "realname", "username", "role", "raffle_tickets"])
     .executeTakeFirst();
 
   if (!updatedUser) {
@@ -224,6 +227,89 @@ export async function updateUser(req: Request, res: Response): Promise<void> {
     realname: updatedUser.realname,
     username: updatedUser.username,
     role: updatedUser.role as Role,
+    raffleTickets: updatedUser.raffle_tickets,
+  };
+
+  res.json({
+    success: true,
+    data: userOutput,
+  });
+}
+
+export async function updateRaffleTickets(req: Request, res: Response): Promise<void> {
+  const id = Number(req.params.id);
+  const validationResult = raffleTicketOperationSchema.safeParse(req.body);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({
+      success: false,
+      error: "Invalid user id",
+    });
+    return;
+  }
+
+  if (!validationResult.success) {
+    res.status(400).json({
+      success: false,
+      error: "Validation failed",
+      details: validationResult.error.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      })),
+    });
+    return;
+  }
+
+  const { operation, amount } = validationResult.data;
+
+  const existing = await db
+    .selectFrom("users")
+    .select("id")
+    .where("id", "=", id)
+    .executeTakeFirst();
+
+  if (!existing) {
+    res.status(404).json({
+      success: false,
+      error: "User not found",
+    });
+    return;
+  }
+
+  const query = db
+    .updateTable("users")
+    .where("id", "=", id)
+    .$if(operation === "decrease", (qb) => qb.where("raffle_tickets", ">=", amount))
+    .set({
+      raffle_tickets:
+        operation === "set"
+          ? amount
+          : operation === "increase"
+            ? sql<number>`${sql.ref("raffle_tickets")} + ${amount}`
+            : sql<number>`${sql.ref("raffle_tickets")} - ${amount}`,
+    })
+    .returning(["id", "realname", "username", "role", "raffle_tickets"]);
+
+  const updatedUser = await query.executeTakeFirst();
+
+  if (!updatedUser) {
+    res.status(400).json({
+      success: false,
+      error: "Raffle ticket count cannot be negative",
+    });
+    return;
+  }
+
+  logger.info(
+    `Updated raffle tickets for user "${updatedUser.username}" (id=${id}) with ${operation} ${amount}`,
+  );
+
+  const userOutput: UserGetOutput = {
+    id: updatedUser.id,
+    realname: updatedUser.realname,
+    username: updatedUser.username,
+    role: updatedUser.role as Role,
+    raffleTickets: updatedUser.raffle_tickets,
   };
 
   res.json({
@@ -271,7 +357,7 @@ export async function regenerateSignInToken(
     .updateTable("users")
     .set({ sign_in_token: signInToken })
     .where("id", "=", id)
-    .returning(["id", "realname", "username", "role", "sign_in_token"])
+    .returning(["id", "realname", "username", "role", "sign_in_token", "raffle_tickets"])
     .executeTakeFirst();
 
   if (!updatedUser) {
@@ -289,6 +375,7 @@ export async function regenerateSignInToken(
     realname: updatedUser.realname,
     username: updatedUser.username,
     role: updatedUser.role as Role,
+    raffleTickets: updatedUser.raffle_tickets,
     signInToken: updatedUser.sign_in_token!,
   };
 
@@ -336,6 +423,7 @@ export async function firstLoginWithToken(
       id: user.id,
       username: user.username,
       role: role,
+      raffleTickets: user.raffle_tickets,
     },
   };
 
@@ -344,7 +432,3 @@ export async function firstLoginWithToken(
   res.json(response);
 }
 
-// Get current authenticated user
-export async function getMe(req: AuthRequest, res: Response): Promise<void> {
-  res.json(req.auth);
-}

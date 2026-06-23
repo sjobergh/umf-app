@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { eventAttendantOutputSchema } from './eventAttendant.schema';
-import { movieSubmissionListOutputSchema } from './movieSubmission.schema';
+import { eventAttendantOutputSchema } from './eventAttendant.schema.js';
+import { movieSubmissionListOutputSchema } from './movieSubmission.schema.js';
 
 export const eventOutputSchema = z.object({
   id: z.number(),

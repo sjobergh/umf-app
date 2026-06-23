@@ -1,2 +1,2 @@
-export * from "./login.schema"
-export * from "./firstLogin.schema"
+export * from "./login.schema.js"
+export * from "./firstLogin.schema.js"

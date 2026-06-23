@@ -8,7 +8,8 @@ export const userCols = {
     passwordHash: "password_hash",
     passwordSalt: "password_salt",
     signInToken: "sign_in_token",
-    role: "role"
+    role: "role",
+    raffleTickets: "raffle_tickets"
 } as const;
 
 //users

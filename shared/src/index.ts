@@ -1,8 +1,8 @@
 
 //export * from './users'
 
-export * from './response.schema'
-export * from './error.schema'
+export * from './response.schema.js'
+export * from './error.schema.js'
 
 
 export type PaginationParams = {
