@@ -1,57 +1,18 @@
-import {
-  Box,
-  Button,
-  Card,
-  Dialog,
-  Field,
-  Flex,
-  Heading,
-  Input,
-  Stack,
-  Table,
-  Text,
-  NativeSelect,
-} from "@chakra-ui/react";
+import { Box, Button, Card, Flex, Heading, Stack, Text } from "@chakra-ui/react";
 import { useCallback, useEffect, useState } from "react";
 import {
   createUser,
   deleteUser,
   fetchUsers,
   regenerateSignInToken,
-  Role,
   updateRaffleTickets,
   updateUser,
   type ManagedUser,
 } from "./api";
-
-interface CreateFormData {
-  username: string;
-  realname: string;
-  role: Role;
-}
-
-interface EditFormData {
-  username: string;
-  realname: string;
-}
-
-const emptyCreateForm: CreateFormData = {
-  username: "",
-  realname: "",
-  role: Role.USER,
-};
-
-function roleColor(role: Role): string {
-  return role === Role.ADMIN ? "umf" : "gray";
-}
-
-function getErrorMessage(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback;
-}
-
-function createFirstLoginLink(signInToken: string): string {
-  return `${window.location.origin}/first-login/${encodeURIComponent(signInToken)}`;
-}
+import { CreateUserDialog, DeleteUserDialog, EditUserDialog } from "./UserDialogs";
+import { UserTable } from "./UserTable";
+import { emptyCreateForm, type CreateFormData, type EditFormData } from "./userManagementTypes";
+import { createFirstLoginLink, getErrorMessage } from "./userManagementUtils";
 
 export function UserManagementPage() {
   const [users, setUsers] = useState<ManagedUser[]>([]);
@@ -224,6 +185,13 @@ export function UserManagementPage() {
     setNotice(`Copied first-login link for ${user.username}.`);
   };
 
+  const setTicketAmount = (userId: number, value: string) => {
+    setTicketAmounts((current) => ({
+      ...current,
+      [userId]: value,
+    }));
+  };
+
   return (
     <Stack gap={6}>
       <Flex justify="space-between" align="flex-start" flexWrap="wrap" gap={4}>
@@ -267,252 +235,44 @@ export function UserManagementPage() {
       )}
 
       {!loading && users.length > 0 && (
-        <Card.Root overflow="hidden">
-          <Table.ScrollArea>
-            <Table.Root size={{ base: "sm", md: "md" }}>
-              <Table.Header>
-                <Table.Row>
-                  <Table.ColumnHeader>Username</Table.ColumnHeader>
-                  <Table.ColumnHeader>Real name</Table.ColumnHeader>
-                  <Table.ColumnHeader>Role</Table.ColumnHeader>
-                  <Table.ColumnHeader>Raffle tickets</Table.ColumnHeader>
-                  <Table.ColumnHeader>First-login link</Table.ColumnHeader>
-                  <Table.ColumnHeader textAlign="end">Actions</Table.ColumnHeader>
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {users.map((user) => (
-                  <Table.Row key={user.id}>
-                    <Table.Cell fontWeight={600}>{user.username}</Table.Cell>
-                    <Table.Cell>{user.realname}</Table.Cell>
-                    <Table.Cell>
-                      <Button
-                        as="span"
-                        size="xs"
-                        variant="subtle"
-                        colorPalette={roleColor(user.role)}
-                        borderRadius="full"
-                      >
-                        {user.role}
-                      </Button>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Stack gap={2} minW="220px">
-                        <Text fontWeight={700}>{user.raffleTickets}</Text>
-                        <Stack direction="row" gap={2} align="center">
-                          <Input
-                            aria-label={`Raffle ticket amount for ${user.username}`}
-                            type="number"
-                            min={0}
-                            step={1}
-                            size="xs"
-                            value={ticketAmounts[user.id] ?? ""}
-                            placeholder="Amount"
-                            onChange={(event) => {
-                              const value = event.target.value;
-                              setTicketAmounts((current) => ({
-                                ...current,
-                                [user.id]: value,
-                              }));
-                            }}
-                          />
-                          <Button size="xs" variant="subtle" onClick={() => void handleTicketOperation(user, "set")} loading={submitting}>
-                            Set
-                          </Button>
-                          <Button size="xs" variant="subtle" onClick={() => void handleTicketOperation(user, "increase")} loading={submitting}>
-                            Increase
-                          </Button>
-                          <Button size="xs" variant="subtle" onClick={() => void handleTicketOperation(user, "decrease")} loading={submitting}>
-                            Decrease
-                          </Button>
-                        </Stack>
-                      </Stack>
-                    </Table.Cell>
-                    <Table.Cell>
-                      {user.signInToken ? (
-                        <Stack direction="row" align="center" gap={2} maxW="360px">
-                          <Text truncate title={createFirstLoginLink(user.signInToken)}>
-                            {createFirstLoginLink(user.signInToken)}
-                          </Text>
-                          <Button size="xs" variant="subtle" onClick={() => void copyFirstLoginLink(user)}>
-                            Copy
-                          </Button>
-                          <Button
-                            size="xs"
-                            variant="subtle"
-                            onClick={() => void handleRegenerateSignInToken(user)}
-                            loading={submitting}
-                          >
-                            Regenerate
-                          </Button>
-                        </Stack>
-                      ) : (
-                        <Button
-                          size="xs"
-                          variant="subtle"
-                          onClick={() => void handleRegenerateSignInToken(user)}
-                          loading={submitting}
-                        >
-                          Generate
-                        </Button>
-                      )}
-                    </Table.Cell>
-                    <Table.Cell textAlign="end">
-                      <Stack direction="row" justify="end" gap={2}>
-                        <Button size="xs" variant="subtle" onClick={() => openEdit(user)}>
-                          Edit
-                        </Button>
-                        <Button
-                          size="xs"
-                          variant="subtle"
-                          colorPalette="red"
-                          onClick={() => openDelete(user)}
-                        >
-                          Delete
-                        </Button>
-                      </Stack>
-                    </Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table.Root>
-          </Table.ScrollArea>
-        </Card.Root>
+        <UserTable
+          users={users}
+          ticketAmounts={ticketAmounts}
+          submitting={submitting}
+          onTicketAmountChange={setTicketAmount}
+          onTicketOperation={(user, operation) => void handleTicketOperation(user, operation)}
+          onCopyFirstLoginLink={(user) => void copyFirstLoginLink(user)}
+          onRegenerateSignInToken={(user) => void handleRegenerateSignInToken(user)}
+          onEdit={openEdit}
+          onDelete={openDelete}
+        />
       )}
 
-      <Dialog.Root open={createOpen} onOpenChange={({ open }) => setCreateOpen(open)}>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content>
-            <Dialog.Header>
-              <Dialog.Title>Create user</Dialog.Title>
-            </Dialog.Header>
-            <Box>
-              <Dialog.Body>
-                <Stack gap={4}>
-                  <Field.Root required>
-                    <Field.Label>Username</Field.Label>
-                    <Input
-                      value={createForm.username}
-                      onChange={(event) => {
-                        const username = event.target.value;
-                        setCreateForm((form) => ({ ...form, username }));
-                      }}
-                    />
-                  </Field.Root>
+      <CreateUserDialog
+        open={createOpen}
+        form={createForm}
+        submitting={submitting}
+        onOpenChange={setCreateOpen}
+        onFormChange={setCreateForm}
+        onSubmit={handleCreate}
+      />
 
-                  <Field.Root required>
-                    <Field.Label>Real name</Field.Label>
-                    <Input
-                      value={createForm.realname}
-                      onChange={(event) => {
-                        const realname = event.target.value;
-                        setCreateForm((form) => ({ ...form, realname }));
-                      }}
-                    />
-                  </Field.Root>
+      <EditUserDialog
+        open={editOpen}
+        form={editForm}
+        submitting={submitting}
+        onOpenChange={setEditOpen}
+        onFormChange={setEditForm}
+        onSubmit={handleEdit}
+      />
 
-                  <Field.Root>
-                    <Field.Label>Role</Field.Label>
-                    <NativeSelect.Root>
-                      <NativeSelect.Field
-                        value={createForm.role}
-                        onChange={(event) => {
-                          const role = event.target.value === Role.ADMIN ? Role.ADMIN : Role.USER;
-                          setCreateForm((form) => ({ ...form, role }));
-                        }}
-                      >
-                        <option value={Role.USER}>User</option>
-                        <option value={Role.ADMIN}>Admin</option>
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
-                    <Field.HelperText>Admins can create, edit and delete users.</Field.HelperText>
-                  </Field.Root>
-                </Stack>
-              </Dialog.Body>
-              <Dialog.Footer>
-                <Button variant="ghost" onClick={() => setCreateOpen(false)} disabled={submitting}>
-                  Cancel
-                </Button>
-                <Button colorPalette="umf" onClick={handleCreate} loading={submitting}>
-                  Create
-                </Button>
-              </Dialog.Footer>
-            </Box>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Dialog.Root>
-
-      <Dialog.Root open={editOpen} onOpenChange={({ open }) => setEditOpen(open)}>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content>
-            <Dialog.Header>
-              <Dialog.Title>Edit user</Dialog.Title>
-            </Dialog.Header>
-            <Box>
-              <Dialog.Body>
-                <Stack gap={4}>
-                  <Field.Root required>
-                    <Field.Label>Username</Field.Label>
-                    <Input
-                      value={editForm.username}
-                      onChange={(event) => {
-                        const username = event.target.value;
-                        setEditForm((form) => ({ ...form, username }));
-                      }}
-                    />
-                  </Field.Root>
-
-                  <Field.Root required>
-                    <Field.Label>Real name</Field.Label>
-                    <Input
-                      value={editForm.realname}
-                      onChange={(event) => {
-                        const realname = event.target.value;
-                        setEditForm((form) => ({ ...form, realname }));
-                      }}
-                    />
-                  </Field.Root>
-                </Stack>
-              </Dialog.Body>
-              <Dialog.Footer>
-                <Button variant="ghost" onClick={() => setEditOpen(false)} disabled={submitting}>
-                  Cancel
-                </Button>
-                <Button colorPalette="umf" onClick={handleEdit} loading={submitting}>
-                  Save
-                </Button>
-              </Dialog.Footer>
-            </Box>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Dialog.Root>
-
-      <Dialog.Root open={deleteOpen} onOpenChange={({ open }) => setDeleteOpen(open)}>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content>
-            <Dialog.Header>
-              <Dialog.Title>Delete user</Dialog.Title>
-            </Dialog.Header>
-            <Dialog.Body>
-              <Text>
-                Delete <Text as="span" fontWeight={700}>{deletingUser?.username}</Text>? This action cannot be undone.
-              </Text>
-            </Dialog.Body>
-            <Dialog.Footer>
-              <Button variant="ghost" onClick={() => setDeleteOpen(false)} disabled={submitting}>
-                Cancel
-              </Button>
-              <Button colorPalette="red" onClick={handleDelete} loading={submitting}>
-                Delete
-              </Button>
-            </Dialog.Footer>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Dialog.Root>
+      <DeleteUserDialog
+        open={deleteOpen}
+        user={deletingUser}
+        submitting={submitting}
+        onOpenChange={setDeleteOpen}
+        onDelete={handleDelete}
+      />
     </Stack>
   );
 }

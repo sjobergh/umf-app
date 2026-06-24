@@ -1,0 +1,149 @@
+import type { ReactNode } from "react";
+import { Box, Button, Card, Flex, Heading, SimpleGrid, Stack, Table, Text } from "@chakra-ui/react";
+import type { ManagedAttendee, ManagedSubmission, ManagedUser } from "./activeEventApi";
+import { formatDays, userLabel } from "./activeEventHelpers";
+
+export function ActiveEventManagementCards({
+  attendees,
+  submissions,
+  usersById,
+  availableAttendeeUserCount,
+  availableSubmissionUserCount,
+  onCreateAttendee,
+  onEditAttendee,
+  onRemoveAttendee,
+  onCreateSubmission,
+  onEditSubmission,
+  onRemoveSubmission,
+}: {
+  attendees: ManagedAttendee[];
+  submissions: ManagedSubmission[];
+  usersById: Map<number, ManagedUser>;
+  availableAttendeeUserCount: number;
+  availableSubmissionUserCount: number;
+  onCreateAttendee: () => void;
+  onEditAttendee: (attendee: ManagedAttendee) => void;
+  onRemoveAttendee: (attendee: ManagedAttendee) => void;
+  onCreateSubmission: () => void;
+  onEditSubmission: (submission: ManagedSubmission) => void;
+  onRemoveSubmission: (submission: ManagedSubmission) => void;
+}) {
+  return (
+    <SimpleGrid columns={{ base: 1, xl: 2 }} gap={6} alignItems="start">
+      <ManagementCard
+        title="Attendees"
+        description={`${attendees.length} active event attendee${attendees.length === 1 ? "" : "s"}`}
+        actionLabel="Add attendee"
+        onAction={onCreateAttendee}
+        actionDisabled={availableAttendeeUserCount === 0}
+      >
+        {attendees.length === 0 ? (
+          <Text color="ui.text">No attendees yet.</Text>
+        ) : (
+          <Table.ScrollArea>
+            <Table.Root size="sm">
+              <Table.Header>
+                <Table.Row>
+                  <Table.ColumnHeader>User</Table.ColumnHeader>
+                  <Table.ColumnHeader>Days</Table.ColumnHeader>
+                  <Table.ColumnHeader>Attendance</Table.ColumnHeader>
+                  <Table.ColumnHeader textAlign="end">Actions</Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {attendees.map((attendee) => (
+                  <Table.Row key={attendee.id}>
+                    <Table.Cell fontWeight={600}>{userLabel(usersById.get(attendee.userId))}</Table.Cell>
+                    <Table.Cell>{formatDays(attendee.participatingDays)}</Table.Cell>
+                    <Table.Cell>{attendee.attendance || "—"}</Table.Cell>
+                    <Table.Cell textAlign="end">
+                      <Stack direction="row" justify="end" gap={2}>
+                        <Button size="xs" variant="subtle" onClick={() => onEditAttendee(attendee)}>Edit</Button>
+                        <Button size="xs" variant="subtle" colorPalette="red" onClick={() => onRemoveAttendee(attendee)}>Remove</Button>
+                      </Stack>
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
+          </Table.ScrollArea>
+        )}
+      </ManagementCard>
+
+      <ManagementCard
+        title="Movie submissions"
+        description={`${submissions.length} submitted movie${submissions.length === 1 ? "" : "s"}`}
+        actionLabel="Add submission"
+        onAction={onCreateSubmission}
+        actionDisabled={availableSubmissionUserCount === 0}
+      >
+        {submissions.length === 0 ? (
+          <Text color="ui.text">No movie submissions yet.</Text>
+        ) : (
+          <Table.ScrollArea>
+            <Table.Root size="sm">
+              <Table.Header>
+                <Table.Row>
+                  <Table.ColumnHeader>User</Table.ColumnHeader>
+                  <Table.ColumnHeader>Title</Table.ColumnHeader>
+                  <Table.ColumnHeader>Format</Table.ColumnHeader>
+                  <Table.ColumnHeader>Raffle tickets</Table.ColumnHeader>
+                  <Table.ColumnHeader textAlign="end">Actions</Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
+              <Table.Body>
+                {submissions.map((submission) => (
+                  <Table.Row key={submission.id}>
+                    <Table.Cell fontWeight={600}>{userLabel(usersById.get(submission.userId))}</Table.Cell>
+                    <Table.Cell>{submission.title}</Table.Cell>
+                    <Table.Cell>{submission.format || "—"}</Table.Cell>
+                    <Table.Cell>{usersById.get(submission.userId)?.raffleTickets ?? 0}</Table.Cell>
+                    <Table.Cell textAlign="end">
+                      <Stack direction="row" justify="end" gap={2}>
+                        <Button size="xs" variant="subtle" onClick={() => onEditSubmission(submission)}>Edit</Button>
+                        <Button size="xs" variant="subtle" colorPalette="red" onClick={() => onRemoveSubmission(submission)}>Remove</Button>
+                      </Stack>
+                    </Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
+          </Table.ScrollArea>
+        )}
+      </ManagementCard>
+    </SimpleGrid>
+  );
+}
+
+function ManagementCard({
+  title,
+  description,
+  actionLabel,
+  actionDisabled,
+  onAction,
+  children,
+}: {
+  title: string;
+  description: string;
+  actionLabel: string;
+  actionDisabled: boolean;
+  onAction: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Card.Root overflow="hidden">
+      <Card.Header>
+        <Flex justify="space-between" align="flex-start" gap={4}>
+          <Box>
+            <Heading size="md">{title}</Heading>
+            <Text color="ui.text" mt={1}>{description}</Text>
+          </Box>
+          <Button size="sm" colorPalette="umf" onClick={onAction} disabled={actionDisabled}>
+            {actionLabel}
+          </Button>
+        </Flex>
+      </Card.Header>
+      <Card.Body pt={0}>{children}</Card.Body>
+    </Card.Root>
+  );
+}

@@ -1,41 +1,12 @@
 import type { ActiveEventParticipationStatus, RateableMovieRatingOutput } from "@umf/shared/events";
-import { Badge, Box, Button, Card, Flex, Heading, Stack, Text } from "@chakra-ui/react";
+import { Button, Card, Stack, Text } from "@chakra-ui/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { MovieRatingTrack } from "../../components/MovieRatingTrack";
-import { FilmCheckbox } from "../../components/FilmCheckbox";
 import { fetchActiveEventParticipation } from "../dashboard/api";
 import { fetchMyMovieRatings, saveMyMovieRatings } from "./api";
-
-type RatingFormValue = {
-  rating: number;
-  refrained: boolean;
-};
-
-function getErrorMessage(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback;
-}
-
-function formatDateTime(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-}
-
-function buildRatingForm(items: RateableMovieRatingOutput[]): Record<number, RatingFormValue> {
-  return Object.fromEntries(
-    items.map((item) => [
-      item.presentedMovie.id,
-      {
-        rating: item.rating?.rating ?? 0,
-        refrained: item.rating?.refrained ?? false,
-      },
-    ]),
-  );
-}
+import { MovieRatingsCard } from "./MovieRatingsCard";
+import { RatingsHeader } from "./RatingsHeader";
+import { buildRatingForm, getErrorMessage } from "./ratingsHelpers";
+import type { RatingFormValue } from "./types";
 
 export function RatingsPage() {
   const [status, setStatus] = useState<ActiveEventParticipationStatus | null>(null);
@@ -135,23 +106,7 @@ export function RatingsPage() {
 
   return (
     <Stack gap={6}>
-      <Flex
-        align={{ base: "flex-start", md: "center" }}
-        direction={{ base: "column", md: "row" }}
-        justify="space-between"
-        gap={4}
-      >
-        <Box>
-          <Heading size="2xl">Ratings</Heading>
-          <Text color="ui.muted" mt={2}>
-            Rate watched movies for the active festival event, or mark movies you did not see.
-          </Text>
-        </Box>
-
-        <Badge colorPalette={status ? "umf" : "gray"} variant="subtle" px={3} py={1} borderRadius="full">
-          {badgeLabel}
-        </Badge>
-      </Flex>
+      <RatingsHeader hasStatus={Boolean(status)} badgeLabel={badgeLabel} />
 
       {error && (
         <Card.Root bg="red.50" borderColor="red.200" p={4}>
@@ -170,76 +125,18 @@ export function RatingsPage() {
         </Card.Root>
       )}
 
-      <Card.Root>
-        <Card.Header>
-          <Heading size="lg">Movie ratings</Heading>
-          <Text color="ui.muted">
-            Ratings use 0.25 increments from 0 to 5. Movies become available after they have been presented.
-          </Text>
-        </Card.Header>
-
-        <Card.Body>
-          {loading ? (
-            <Text color="ui.muted">Loading ratings…</Text>
-          ) : !status ? (
-            <Text color="ui.muted">There is no active festival event right now.</Text>
-          ) : !canRate ? (
-            <Text color="ui.muted">Add your active event participation before rating movies.</Text>
-          ) : !hasMovies ? (
-            <Text color="ui.muted">No presented movies are ready for ratings yet.</Text>
-          ) : (
-            <Stack gap={5}>
-              {movies.map((item) => {
-                const movie = item.presentedMovie.movie;
-                const value = ratings[item.presentedMovie.id] ?? { rating: 0, refrained: false };
-
-                return (
-                  <Card.Root key={item.presentedMovie.id} variant="outline">
-                    <Card.Body>
-                      <Stack gap={4}>
-                        <Box>
-                          <Heading size="md">{movie.title}</Heading>
-                          <Text color="ui.muted" fontSize="sm">
-                            Presented #{item.presentedMovie.presentedOrder}
-                            {item.presentedMovie.endedAt ? ` · Ended ${formatDateTime(item.presentedMovie.endedAt)}` : null}
-                            {item.submitterName ? ` · Submitted by ${item.submitterName}` : null}
-                          </Text>
-                        </Box>
-
-                        <MovieRatingTrack
-                          value={value.rating}
-                          onChange={(nextValue) => setMovieRating(item.presentedMovie.id, nextValue)}
-                          name={`movie-${item.presentedMovie.id}-rating`}
-                          ariaLabel={`Rating for ${movie.title}`}
-                          disabled={saving || value.refrained}
-                        />
-
-                        <FilmCheckbox
-                          checked={value.refrained}
-                          disabled={saving}
-                          onChange={(event) => setMovieRefrained(item.presentedMovie.id, event.currentTarget.checked)}
-                          label="I did not see this movie"
-                        />
-                      </Stack>
-                    </Card.Body>
-                  </Card.Root>
-                );
-              })}
-            </Stack>
-          )}
-        </Card.Body>
-
-        <Card.Footer justifyContent="flex-end">
-          <Button
-            colorPalette="umf"
-            loading={saving}
-            disabled={loading || saving || !canRate || !hasMovies}
-            onClick={handleSave}
-          >
-            Save ratings
-          </Button>
-        </Card.Footer>
-      </Card.Root>
+      <MovieRatingsCard
+        loading={loading}
+        hasStatus={Boolean(status)}
+        canRate={canRate}
+        hasMovies={hasMovies}
+        movies={movies}
+        ratings={ratings}
+        saving={saving}
+        onSetMovieRating={setMovieRating}
+        onSetMovieRefrained={setMovieRefrained}
+        onSave={handleSave}
+      />
     </Stack>
   );
 }

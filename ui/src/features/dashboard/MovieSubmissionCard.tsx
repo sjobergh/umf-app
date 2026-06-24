@@ -1,0 +1,129 @@
+import type { MovieSubmissionOutput } from "@umf/shared/events";
+import { Box, Button, Card, Field, Flex, Heading, Input, Stack, Text } from "@chakra-ui/react";
+import filmIcon from "../../assets/film_26.png";
+import { movieToForm } from "./dashboardHelpers";
+import { emptyMovieForm, type MovieForm } from "./types";
+
+export function MovieSubmissionCard({
+  submissions,
+  canSubmitMovies,
+  hasMovieSubmission,
+  movieForm,
+  isMovieFormValid,
+  savingMovie,
+  onMovieFormChange,
+  onSaveMovie,
+  onDeleteMovie,
+}: {
+  submissions: MovieSubmissionOutput[];
+  canSubmitMovies: boolean;
+  hasMovieSubmission: boolean;
+  movieForm: MovieForm;
+  isMovieFormValid: boolean;
+  savingMovie: boolean;
+  onMovieFormChange: (form: MovieForm) => void;
+  onSaveMovie: () => void;
+  onDeleteMovie: (submissionId: number) => void;
+}) {
+  return (
+    <Card.Root p={6} borderRadius="2xl" bg="ui.surface" borderColor="ui.border" boxShadow="soft" opacity={canSubmitMovies ? 1 : 0.62}>
+      <Stack gap={5}>
+        <Box>
+          <Flex align="center" gap={3}>
+            <Flex boxSize="44px" borderRadius="xl" bg="ui.accent.bg" align="center" justify="center">
+              <img src={filmIcon} alt="" width="34" height="34" aria-hidden="true" />
+            </Flex>
+            <Box>
+              <Heading size="lg">Movie submission</Heading>
+              <Text color="ui.text.muted" mt={1}>
+                Submit one movie per event after saving participation. You can update your submission any time.
+              </Text>
+            </Box>
+          </Flex>
+        </Box>
+
+        {canSubmitMovies && hasMovieSubmission && !movieForm.id && (
+          <Card.Root p={4} bg="blue.50" borderColor="blue.200">
+            <Text color="blue.900">You already submitted a movie for this event. Saving the form will update it.</Text>
+          </Card.Root>
+        )}
+
+        {!canSubmitMovies && (
+          <Card.Root p={4} bg="orange.50" borderColor="orange.200">
+            <Text color="orange.900">Save participation details before submitting movies.</Text>
+          </Card.Root>
+        )}
+
+        <Stack gap={4} pointerEvents={canSubmitMovies ? "auto" : "none"}>
+          <Field.Root required invalid={canSubmitMovies && !isMovieFormValid}>
+            <Field.Label>Movie title</Field.Label>
+            <Input
+              value={movieForm.title}
+              onChange={(event) => onMovieFormChange({ ...movieForm, title: event.target.value })}
+              placeholder="Movie title"
+            />
+            <Field.ErrorText>Movie title is required.</Field.ErrorText>
+          </Field.Root>
+
+          <Field.Root>
+            <Field.Label>IMDb ID</Field.Label>
+            <Input
+              value={movieForm.imdbId}
+              onChange={(event) => onMovieFormChange({ ...movieForm, imdbId: event.target.value })}
+              placeholder="tt0133093"
+            />
+          </Field.Root>
+
+          <Field.Root>
+            <Field.Label>Format</Field.Label>
+            <Input
+              value={movieForm.format}
+              onChange={(event) => onMovieFormChange({ ...movieForm, format: event.target.value })}
+              placeholder="Blu-ray, file, streaming, etc."
+            />
+          </Field.Root>
+
+          <Flex gap={3} flexWrap="wrap">
+            <Button colorPalette="umf" onClick={onSaveMovie} loading={savingMovie} disabled={!canSubmitMovies || !isMovieFormValid}>
+              {movieForm.id || hasMovieSubmission ? "Update movie" : "Submit movie"}
+            </Button>
+            {movieForm.id && (
+              <Button variant="subtle" onClick={() => onMovieFormChange(emptyMovieForm)}>
+                Cancel edit
+              </Button>
+            )}
+          </Flex>
+        </Stack>
+
+        <Stack gap={3}>
+          <Heading size="md">Your submitted movies</Heading>
+          {submissions.length === 0 ? (
+            <Text color="ui.text.muted">No movie submissions yet.</Text>
+          ) : (
+            submissions.map((movie) => (
+              <Card.Root key={movie.id} p={4} bg="ui.bg" borderColor="ui.border">
+                <Flex justify="space-between" align="flex-start" gap={4}>
+                  <Box>
+                    <Heading size="sm">{movie.title}</Heading>
+                    <Text color="ui.text.muted" fontSize="sm" mt={1}>
+                      {movie.imdbId ? `IMDb: ${movie.imdbId}` : "No IMDb ID"}
+                      {movie.format ? ` · ${movie.format}` : ""}
+                    </Text>
+                  </Box>
+                  <Flex gap={2}>
+                    <Button size="xs" variant="subtle" onClick={() => onMovieFormChange(movieToForm(movie))}>
+                      Edit
+                    </Button>
+                    <Button size="xs" colorPalette="red" variant="subtle" onClick={() => onDeleteMovie(movie.id)}>
+                      Delete
+                    </Button>
+                  </Flex>
+                </Flex>
+              </Card.Root>
+            ))
+          )}
+        </Stack>
+      </Stack>
+    </Card.Root>
+  );
+}

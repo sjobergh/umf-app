@@ -1,17 +1,4 @@
-import {
-  Box,
-  Button,
-  Card,
-  Dialog,
-  Field,
-  Flex,
-  Heading,
-  Input,
-  Stack,
-  Table,
-  Text,
-  Textarea,
-} from "@chakra-ui/react";
+import { Box, Button, Card, Flex, Heading, Stack, Text } from "@chakra-ui/react";
 import { useCallback, useEffect, useState } from "react";
 import {
   createEvent,
@@ -21,50 +8,16 @@ import {
   type EventFormInput,
   type ManagedEvent,
 } from "./api";
-
-const emptyForm: EventFormInput = {
-  name: "",
-  description: "",
-  startDate: "",
-  endDate: "",
-  active: false,
-};
-
-function getErrorMessage(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback;
-}
-
-function toDateTimeInputValue(value: string): string {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value.slice(0, 16);
-
-  const offsetMs = date.getTimezoneOffset() * 60_000;
-  return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
-}
-
-function formatDateTime(value: string): string {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-}
-
-function normalizeForm(form: EventFormInput): EventFormInput {
-  return {
-    ...form,
-    name: form.name.trim(),
-    description: form.description?.trim() || null,
-  };
-}
-
-function isFormValid(form: EventFormInput): boolean {
-  return form.name.trim().length > 0 && form.startDate.length > 0 && form.endDate.length > 0;
-}
+import { DeleteEventDialog } from "./DeleteEventDialog";
+import { EventDialog } from "./EventDialog";
+import { EventTable } from "./EventTable";
+import {
+  emptyForm,
+  getErrorMessage,
+  isFormValid,
+  normalizeForm,
+  toDateTimeInputValue,
+} from "./eventManagementUtils";
 
 export function EventManagementPage() {
   const [events, setEvents] = useState<ManagedEvent[]>([]);
@@ -220,62 +173,7 @@ export function EventManagementPage() {
       )}
 
       {!loading && events.length > 0 && (
-        <Card.Root overflow="hidden">
-          <Table.ScrollArea>
-            <Table.Root size={{ base: "sm", md: "md" }}>
-              <Table.Header>
-                <Table.Row>
-                  <Table.ColumnHeader>Name</Table.ColumnHeader>
-                  <Table.ColumnHeader>Description</Table.ColumnHeader>
-                  <Table.ColumnHeader>Start</Table.ColumnHeader>
-                  <Table.ColumnHeader>End</Table.ColumnHeader>
-                  <Table.ColumnHeader>Status</Table.ColumnHeader>
-                  <Table.ColumnHeader textAlign="end">Actions</Table.ColumnHeader>
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {events.map((event) => (
-                  <Table.Row key={event.id}>
-                    <Table.Cell fontWeight={600}>{event.name}</Table.Cell>
-                    <Table.Cell maxW="360px">
-                      <Text truncate title={event.description ?? ""} color={event.description ? undefined : "ui.text.muted"}>
-                        {event.description || "—"}
-                      </Text>
-                    </Table.Cell>
-                    <Table.Cell>{formatDateTime(event.startDate)}</Table.Cell>
-                    <Table.Cell>{formatDateTime(event.endDate)}</Table.Cell>
-                    <Table.Cell>
-                      <Button
-                        as="span"
-                        size="xs"
-                        variant="subtle"
-                        colorPalette={event.active ? "green" : "gray"}
-                        borderRadius="full"
-                      >
-                        {event.active ? "Active" : "Inactive"}
-                      </Button>
-                    </Table.Cell>
-                    <Table.Cell textAlign="end">
-                      <Stack direction="row" justify="end" gap={2}>
-                        <Button size="xs" variant="subtle" onClick={() => openEdit(event)}>
-                          Edit
-                        </Button>
-                        <Button
-                          size="xs"
-                          variant="subtle"
-                          colorPalette="red"
-                          onClick={() => openDelete(event)}
-                        >
-                          Delete
-                        </Button>
-                      </Stack>
-                    </Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table.Root>
-          </Table.ScrollArea>
-        </Card.Root>
+        <EventTable events={events} onEdit={openEdit} onDelete={openDelete} />
       )}
 
       <EventDialog
@@ -300,131 +198,13 @@ export function EventManagementPage() {
         onSubmit={handleEdit}
       />
 
-      <Dialog.Root open={deleteOpen} onOpenChange={({ open }) => setDeleteOpen(open)}>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content>
-            <Dialog.Header>
-              <Dialog.Title>Delete event</Dialog.Title>
-            </Dialog.Header>
-            <Dialog.Body>
-              <Text>
-                Delete <Text as="span" fontWeight={700}>{deletingEvent?.name}</Text>? This action cannot be undone.
-              </Text>
-            </Dialog.Body>
-            <Dialog.Footer>
-              <Button variant="ghost" onClick={() => setDeleteOpen(false)} disabled={submitting}>
-                Cancel
-              </Button>
-              <Button colorPalette="red" onClick={handleDelete} loading={submitting}>
-                Delete
-              </Button>
-            </Dialog.Footer>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Dialog.Root>
+      <DeleteEventDialog
+        open={deleteOpen}
+        event={deletingEvent}
+        submitting={submitting}
+        onOpenChange={setDeleteOpen}
+        onDelete={handleDelete}
+      />
     </Stack>
-  );
-}
-
-function EventDialog({
-  title,
-  open,
-  form,
-  submitting,
-  submitLabel,
-  onOpenChange,
-  onFormChange,
-  onSubmit,
-}: {
-  title: string;
-  open: boolean;
-  form: EventFormInput;
-  submitting: boolean;
-  submitLabel: string;
-  onOpenChange: (open: boolean) => void;
-  onFormChange: (form: EventFormInput) => void;
-  onSubmit: () => void;
-}) {
-  return (
-    <Dialog.Root open={open} onOpenChange={({ open: isOpen }) => onOpenChange(isOpen)}>
-      <Dialog.Backdrop />
-      <Dialog.Positioner>
-        <Dialog.Content>
-          <Dialog.Header>
-            <Dialog.Title>{title}</Dialog.Title>
-          </Dialog.Header>
-          <Box>
-            <Dialog.Body>
-              <Stack gap={4}>
-                <Field.Root required>
-                  <Field.Label>Name</Field.Label>
-                  <Input
-                    value={form.name}
-                    onChange={(event) => onFormChange({ ...form, name: event.target.value })}
-                  />
-                </Field.Root>
-
-                <Field.Root>
-                  <Field.Label>Description</Field.Label>
-                  <Textarea
-                    value={form.description ?? ""}
-                    onChange={(event) =>
-                      onFormChange({ ...form, description: event.target.value })
-                    }
-                    rows={3}
-                  />
-                </Field.Root>
-
-                <Field.Root required>
-                  <Field.Label>Start date</Field.Label>
-                  <Input
-                    type="datetime-local"
-                    value={form.startDate}
-                    onChange={(event) => onFormChange({ ...form, startDate: event.target.value })}
-                  />
-                </Field.Root>
-
-                <Field.Root required>
-                  <Field.Label>End date</Field.Label>
-                  <Input
-                    type="datetime-local"
-                    value={form.endDate}
-                    onChange={(event) => onFormChange({ ...form, endDate: event.target.value })}
-                  />
-                </Field.Root>
-
-                <Field.Root>
-                  <label>
-                    <Stack direction="row" gap={2} align="center">
-                      <input
-                        type="checkbox"
-                        checked={form.active}
-                        onChange={(event) => onFormChange({ ...form, active: event.target.checked })}
-                      />
-                      <Text>Active event</Text>
-                    </Stack>
-                  </label>
-                  <Field.HelperText>Only one event can be active at a time.</Field.HelperText>
-                </Field.Root>
-              </Stack>
-            </Dialog.Body>
-            <Dialog.Footer>
-              <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
-                Cancel
-              </Button>
-              <Button
-                colorPalette="umf"
-                onClick={onSubmit}
-                loading={submitting}
-                disabled={!isFormValid(form)}
-              >
-                {submitLabel}
-              </Button>
-            </Dialog.Footer>
-          </Box>
-        </Dialog.Content>
-      </Dialog.Positioner>
-    </Dialog.Root>
   );
 }
