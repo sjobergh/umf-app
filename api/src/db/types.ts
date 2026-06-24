@@ -113,11 +113,8 @@ export type UpdatePresentedMovie = Updateable<PresentedMovieTable>;
 
 export interface MovieRatingTable {
   [movieRatingColumns.id]: Generated<number>;
-  [movieRatingColumns.eventId]: number;
   [movieRatingColumns.eventAttendantId]: number;
-  [movieRatingColumns.userId]: number;
   [movieRatingColumns.presentedMovieId]: number;
-  [movieRatingColumns.movieSubmissionId]: number;
   [movieRatingColumns.rating]: number | null;
   [movieRatingColumns.refrained]: ColumnType<0 | 1, 0 | 1, 0 | 1>;
   [movieRatingColumns.createdAt]: ColumnType<Date, string | undefined, string>;

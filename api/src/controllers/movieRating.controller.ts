@@ -85,11 +85,8 @@ type RateableMovieRow = {
   movie_format: string | null;
   submitter_name: string | null;
   rating_id: number | null;
-  rating_event_id: number | null;
   rating_event_attendant_id: number | null;
-  rating_user_id: number | null;
   rating_presented_movie_id: number | null;
-  rating_movie_submission_id: number | null;
   rating_value: number | null;
   rating_refrained: 0 | 1 | null;
   rating_created_at: Date | string | null;
@@ -98,7 +95,6 @@ type RateableMovieRow = {
 
 type PresentedMovieForRating = {
   id: number;
-  movie_submission_id: number;
 };
 
 function toMovieRatingOutput(row: RatingRow): MovieRatingOutput {
@@ -116,15 +112,19 @@ function toMovieRatingOutput(row: RatingRow): MovieRatingOutput {
   };
 }
 
-function toRateableMovieRatingOutput(row: RateableMovieRow): RateableMovieRatingOutput {
+function toRateableMovieRatingOutput(
+  row: RateableMovieRow,
+  eventAttendantId: number,
+  userId: number,
+): RateableMovieRatingOutput {
   const rating = row.rating_id
     ? toMovieRatingOutput({
         id: row.rating_id,
-        event_id: row.rating_event_id ?? row.presented_event_id,
-        event_attendant_id: row.rating_event_attendant_id ?? 0,
-        user_id: row.rating_user_id ?? 0,
+        event_id: row.presented_event_id,
+        event_attendant_id: row.rating_event_attendant_id ?? eventAttendantId,
+        user_id: userId,
         presented_movie_id: row.rating_presented_movie_id ?? row.presented_movie_id,
-        movie_submission_id: row.rating_movie_submission_id ?? row.presented_movie_submission_id,
+        movie_submission_id: row.presented_movie_submission_id,
         rating: row.rating_value,
         refrained: row.rating_refrained ?? 0,
         created_at: row.rating_created_at ?? "",
@@ -222,6 +222,7 @@ async function getEligibleContext(req: AuthRequest, res: Response): Promise<{
 async function loadRateableMovieRatings(
   eventId: number,
   attendantId: number,
+  userId: number,
 ): Promise<RateableMovieRatingOutput[]> {
   const rows = await db
     .selectFrom(presentedMovieTable)
@@ -260,11 +261,8 @@ async function loadRateableMovieRatings(
       `${movieSubmissionTable}.${movieSubmissionColumns.format} as movie_format`,
       `${userTable}.${userCols.realname} as submitter_name`,
       `${movieRatingTable}.${movieRatingColumns.id} as rating_id`,
-      `${movieRatingTable}.${movieRatingColumns.eventId} as rating_event_id`,
       `${movieRatingTable}.${movieRatingColumns.eventAttendantId} as rating_event_attendant_id`,
-      `${movieRatingTable}.${movieRatingColumns.userId} as rating_user_id`,
       `${movieRatingTable}.${movieRatingColumns.presentedMovieId} as rating_presented_movie_id`,
-      `${movieRatingTable}.${movieRatingColumns.movieSubmissionId} as rating_movie_submission_id`,
       `${movieRatingTable}.${movieRatingColumns.rating} as rating_value`,
       `${movieRatingTable}.${movieRatingColumns.refrained} as rating_refrained`,
       `${movieRatingTable}.${movieRatingColumns.createdAt} as rating_created_at`,
@@ -274,7 +272,7 @@ async function loadRateableMovieRatings(
     .orderBy(`${presentedMovieTable}.${presentedMovieColumns.presentedOrder}`, "asc")
     .execute() as RateableMovieRow[];
 
-  return rows.map(toRateableMovieRatingOutput);
+  return rows.map((row) => toRateableMovieRatingOutput(row, attendantId, userId));
 }
 
 async function loadPresentedMoviesForRating(
@@ -292,7 +290,6 @@ async function loadPresentedMoviesForRating(
     )
     .select([
       `${presentedMovieTable}.${presentedMovieColumns.id} as id`,
-      `${presentedMovieTable}.${presentedMovieColumns.movieSubmissionId} as movie_submission_id`,
     ])
     .where(`${presentedMovieTable}.${presentedMovieColumns.eventId}`, "=", eventId)
     .where(`${presentedMovieTable}.${presentedMovieColumns.id}`, "in", presentedMovieIds)
@@ -308,7 +305,7 @@ export async function getMyMovieRatingsForEvent(
 
   res.status(200).json({
     success: true,
-    data: await loadRateableMovieRatings(context.eventId, context.attendant.id),
+    data: await loadRateableMovieRatings(context.eventId, context.attendant.id, context.userId),
   });
 }
 
@@ -336,11 +333,9 @@ export async function saveMyMovieRatingsForEvent(
   }
 
   const presentedMovies = await loadPresentedMoviesForRating(context.eventId, uniquePresentedMovieIds);
-  const movieSubmissionByPresentedMovieId = new Map(
-    presentedMovies.map((movie) => [movie.id, movie.movie_submission_id]),
-  );
+  const validPresentedMovieIds = new Set(presentedMovies.map((movie) => movie.id));
 
-  if (movieSubmissionByPresentedMovieId.size !== uniquePresentedMovieIds.length) {
+  if (validPresentedMovieIds.size !== uniquePresentedMovieIds.length) {
     res.status(400).json({
       success: false,
       error: "Only movies that have been presented can be rated",
@@ -352,8 +347,7 @@ export async function saveMyMovieRatingsForEvent(
     const now = new Date().toISOString();
 
     for (const ratingInput of parsed.data.ratings) {
-      const movieSubmissionId = movieSubmissionByPresentedMovieId.get(ratingInput.presentedMovieId);
-      if (!movieSubmissionId) continue;
+      if (!validPresentedMovieIds.has(ratingInput.presentedMovieId)) continue;
 
       const existing = await trx
         .selectFrom(movieRatingTable)
@@ -379,11 +373,8 @@ export async function saveMyMovieRatingsForEvent(
           .execute();
       } else {
         const insert: NewMovieRating = {
-          event_id: context.eventId,
           event_attendant_id: context.attendant.id,
-          user_id: context.userId,
           presented_movie_id: ratingInput.presentedMovieId,
-          movie_submission_id: movieSubmissionId,
           rating: ratingValue,
           refrained,
           created_at: now,
@@ -397,6 +388,6 @@ export async function saveMyMovieRatingsForEvent(
 
   res.status(200).json({
     success: true,
-    data: await loadRateableMovieRatings(context.eventId, context.attendant.id),
+    data: await loadRateableMovieRatings(context.eventId, context.attendant.id, context.userId),
   });
 }

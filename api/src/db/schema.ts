@@ -65,11 +65,8 @@ export const presentedMovieColumns = {
 export const movieRatingTable = "movie_ratings";
 export const movieRatingColumns = {
     id: "id",
-    eventId: "event_id",
     eventAttendantId: "event_attendant_id",
-    userId: "user_id",
     presentedMovieId: "presented_movie_id",
-    movieSubmissionId: "movie_submission_id",
     rating: "rating",
     refrained: "refrained",
     createdAt: "created_at",
