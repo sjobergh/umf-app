@@ -21,7 +21,7 @@ export function CreateUserDialog({
     <Dialog.Root open={open} onOpenChange={({ open: isOpen }) => onOpenChange(isOpen)}>
       <Dialog.Backdrop />
       <Dialog.Positioner>
-        <Dialog.Content>
+        <Dialog.Content w="calc(100vw - 32px)" maxW="md" maxH="calc(100dvh - 32px)" overflowY="auto">
           <Dialog.Header>
             <Dialog.Title>Create user</Dialog.Title>
           </Dialog.Header>
@@ -63,11 +63,11 @@ export function CreateUserDialog({
                 </Field.Root>
               </Stack>
             </Dialog.Body>
-            <Dialog.Footer>
-              <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
+            <Dialog.Footer flexDirection={{ base: "column-reverse", sm: "row" }} alignItems="stretch">
+              <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting} w={{ base: "full", sm: "auto" }}>
                 Cancel
               </Button>
-              <Button colorPalette="umf" onClick={onSubmit} loading={submitting}>
+              <Button colorPalette="umf" onClick={onSubmit} loading={submitting} w={{ base: "full", sm: "auto" }}>
                 Create
               </Button>
             </Dialog.Footer>
@@ -97,7 +97,7 @@ export function EditUserDialog({
     <Dialog.Root open={open} onOpenChange={({ open: isOpen }) => onOpenChange(isOpen)}>
       <Dialog.Backdrop />
       <Dialog.Positioner>
-        <Dialog.Content>
+        <Dialog.Content w="calc(100vw - 32px)" maxW="md" maxH="calc(100dvh - 32px)" overflowY="auto">
           <Dialog.Header>
             <Dialog.Title>Edit user</Dialog.Title>
           </Dialog.Header>
@@ -121,11 +121,11 @@ export function EditUserDialog({
                 </Field.Root>
               </Stack>
             </Dialog.Body>
-            <Dialog.Footer>
-              <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
+            <Dialog.Footer flexDirection={{ base: "column-reverse", sm: "row" }} alignItems="stretch">
+              <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting} w={{ base: "full", sm: "auto" }}>
                 Cancel
               </Button>
-              <Button colorPalette="umf" onClick={onSubmit} loading={submitting}>
+              <Button colorPalette="umf" onClick={onSubmit} loading={submitting} w={{ base: "full", sm: "auto" }}>
                 Save
               </Button>
             </Dialog.Footer>
@@ -153,20 +153,20 @@ export function DeleteUserDialog({
     <Dialog.Root open={open} onOpenChange={({ open: isOpen }) => onOpenChange(isOpen)}>
       <Dialog.Backdrop />
       <Dialog.Positioner>
-        <Dialog.Content>
+        <Dialog.Content w="calc(100vw - 32px)" maxW="md" maxH="calc(100dvh - 32px)" overflowY="auto">
           <Dialog.Header>
             <Dialog.Title>Delete user</Dialog.Title>
           </Dialog.Header>
           <Dialog.Body>
-            <Text>
+            <Text overflowWrap="anywhere">
               Delete <Text as="span" fontWeight={700}>{user?.username}</Text>? This action cannot be undone.
             </Text>
           </Dialog.Body>
-          <Dialog.Footer>
-            <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
+          <Dialog.Footer flexDirection={{ base: "column-reverse", sm: "row" }} alignItems="stretch">
+            <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting} w={{ base: "full", sm: "auto" }}>
               Cancel
             </Button>
-            <Button colorPalette="red" onClick={onDelete} loading={submitting}>
+            <Button colorPalette="red" onClick={onDelete} loading={submitting} w={{ base: "full", sm: "auto" }}>
               Delete
             </Button>
           </Dialog.Footer>

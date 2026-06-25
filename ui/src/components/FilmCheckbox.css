@@ -11,6 +11,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
+  min-height: 44px;
+  max-width: 100%;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -21,7 +23,16 @@
 }
 
 .film-checkbox__input {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
 }
 
 .film-checkbox__frame {
@@ -110,4 +121,5 @@
 .film-checkbox__label {
   color: inherit;
   line-height: 1.25;
+  overflow-wrap: anywhere;
 }

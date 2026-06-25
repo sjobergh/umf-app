@@ -107,6 +107,8 @@ export function SideNav({
         <Button
           w="full"
           size="xs"
+          minH="44px"
+          minW="44px"
           variant="ghost"
           onClick={onToggle}
           justifyContent={isCollapsed ? "center" : "space-between"}
@@ -157,6 +159,8 @@ export function SideNav({
                       <Button
                         w="full"
                         size="sm"
+                        minH="44px"
+                        minW="44px"
                         variant="ghost"
                         justifyContent={isCollapsed ? "center" : "flex-start"}
                         bg={isActive ? "ui.accent" : "transparent"}
@@ -244,7 +248,7 @@ export function SideNav({
             >
               {user.username.charAt(0).toUpperCase()}
             </Box>
-            <Box overflow="hidden">
+            <Box overflow="hidden" minW={0}>
               <Text
                 fontSize="sm"
                 fontWeight={700}

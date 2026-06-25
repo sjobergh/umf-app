@@ -22,11 +22,11 @@ export function ParticipationCard({
   onSave: () => void;
 }) {
   return (
-    <Card.Root p={6} borderRadius="2xl" bg="ui.surface" borderColor="ui.border" boxShadow="soft">
-      <Stack gap={5}>
-        <Box>
-          <Heading size="lg">Participation details</Heading>
-          <Text color="ui.text.muted" mt={1}>
+    <Card.Root p={{ base: 4, md: 6 }} borderRadius="2xl" bg="ui.surface" borderColor="ui.border" boxShadow="soft" minW={0}>
+      <Stack gap={5} minW={0}>
+        <Box minW={0}>
+          <Heading size="lg" overflowWrap="anywhere">Participation details</Heading>
+          <Text color="ui.text.muted" mt={1} overflowWrap="anywhere">
             Fill this first. You can return later to edit your details and selected days.
           </Text>
         </Box>
@@ -42,6 +42,7 @@ export function ParticipationCard({
                 value={day}
                 checked={form.participatingDays.includes(day)}
                 onCheckedChange={(details) => onDayChecked(day, details.checked === true)}
+                minH="44px"
               >
                 <Checkbox.HiddenInput />
                 <Checkbox.Control />
@@ -72,7 +73,7 @@ export function ParticipationCard({
           />
         </Field.Root>
 
-        <Button colorPalette="umf" onClick={onSave} loading={saving} disabled={!isValid}>
+        <Button colorPalette="umf" onClick={onSave} loading={saving} disabled={!isValid} w={{ base: "full", sm: "auto" }}>
           {hasParticipation ? "Update participation" : "Save participation"}
         </Button>
       </Stack>

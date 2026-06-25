@@ -131,30 +131,30 @@ export function EventManagementPage() {
   };
 
   return (
-    <Stack gap={6}>
-      <Flex justify="space-between" align="flex-start" flexWrap="wrap" gap={4}>
-        <Box>
-          <Heading size="lg">Events</Heading>
-          <Text color="ui-text" mt={1}>
+    <Stack gap={6} minW={0}>
+      <Flex justify="space-between" align="flex-start" flexWrap="wrap" gap={4} minW={0}>
+        <Box minW={0}>
+          <Heading size="lg" overflowWrap="anywhere">Events</Heading>
+          <Text color="ui-text" mt={1} overflowWrap="anywhere">
             Manage festival event records. Attendees and movie submissions are handled separately.
           </Text>
         </Box>
-        <Button colorPalette="umf" onClick={() => setCreateOpen(true)}>
+        <Button colorPalette="umf" onClick={() => setCreateOpen(true)} w={{ base: "full", sm: "auto" }}>
           New Event
         </Button>
       </Flex>
 
       {notice && (
         <Card.Root bg="green.50" borderColor="green.200" p={4}>
-          <Text color="green.800">{notice}</Text>
+          <Text color="green.800" overflowWrap="anywhere">{notice}</Text>
         </Card.Root>
       )}
 
       {error && (
         <Card.Root bg="red.50" borderColor="red.200" p={4}>
           <Stack gap={3}>
-            <Text color="red.800">{error}</Text>
-            <Button size="sm" variant="subtle" alignSelf="flex-start" onClick={loadEvents}>
+            <Text color="red.800" overflowWrap="anywhere">{error}</Text>
+            <Button size="sm" variant="subtle" alignSelf={{ base: "stretch", sm: "flex-start" }} onClick={loadEvents}>
               Retry
             </Button>
           </Stack>
@@ -168,7 +168,7 @@ export function EventManagementPage() {
           <Heading size="md" mb={2}>
             No events yet
           </Heading>
-          <Text color="ui-text">Create your first festival event to get started.</Text>
+          <Text color="ui-text" overflowWrap="anywhere">Create your first festival event to get started.</Text>
         </Card.Root>
       )}
 

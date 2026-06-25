@@ -25,7 +25,7 @@ export function EventDialog({
     <Dialog.Root open={open} onOpenChange={({ open: isOpen }) => onOpenChange(isOpen)}>
       <Dialog.Backdrop />
       <Dialog.Positioner>
-        <Dialog.Content>
+        <Dialog.Content w="calc(100vw - 32px)" maxW="md" maxH="calc(100dvh - 32px)" overflowY="auto">
           <Dialog.Header>
             <Dialog.Title>{title}</Dialog.Title>
           </Dialog.Header>
@@ -70,22 +70,21 @@ export function EventDialog({
                 </Field.Root>
 
                 <Field.Root>
-                  <label>
-                    <Stack direction="row" gap={2} align="center">
-                      <input
-                        type="checkbox"
-                        checked={form.active}
-                        onChange={(event) => onFormChange({ ...form, active: event.target.checked })}
-                      />
-                      <Text>Active event</Text>
-                    </Stack>
-                  </label>
+                  <Box as="label" display="inline-flex" alignItems="center" gap={2} minH="44px" cursor="pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.active}
+                      onChange={(event) => onFormChange({ ...form, active: event.target.checked })}
+                      style={{ width: "44px", height: "44px", flexShrink: 0 }}
+                    />
+                    <Text>Active event</Text>
+                  </Box>
                   <Field.HelperText>Only one event can be active at a time.</Field.HelperText>
                 </Field.Root>
               </Stack>
             </Dialog.Body>
-            <Dialog.Footer>
-              <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
+            <Dialog.Footer flexDirection={{ base: "column-reverse", sm: "row" }} alignItems="stretch">
+              <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting} w={{ base: "full", sm: "auto" }}>
                 Cancel
               </Button>
               <Button
@@ -93,6 +92,7 @@ export function EventDialog({
                 onClick={onSubmit}
                 loading={submitting}
                 disabled={!isFormValid(form)}
+                w={{ base: "full", sm: "auto" }}
               >
                 {submitLabel}
               </Button>

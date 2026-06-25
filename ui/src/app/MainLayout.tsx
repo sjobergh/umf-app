@@ -64,12 +64,20 @@ export function MainLayout({ children }: { children: ReactNode }) {
       display="flex"
       flexDirection="column"
       overflow="hidden"
+      css={{
+        "& button, & a[href], & input:not([type=hidden]), & textarea, & select, & [role='button'], & [role='checkbox'], & [role='menuitem'], & [role='radiogroup'], & label.film-checkbox": {
+          minHeight: "44px",
+        },
+        "& button, & a[href], & input:not([type=hidden]), & textarea, & select, & [role='button'], & [role='checkbox'], & [role='menuitem']": {
+          minWidth: "44px",
+        },
+      }}
     >
       {/* Top Navbar */}
       <Navbar onMenuToggle={() => setMobileMenuOpen(true)} />
 
       {/* Main Content Area */}
-      <Flex flex={1} overflow="hidden">
+      <Flex flex={1} overflow="hidden" minW={0}>
         {/* Desktop Sidebar */}
         <Box
           display={{ base: "none", md: "flex" }}
@@ -96,13 +104,16 @@ export function MainLayout({ children }: { children: ReactNode }) {
 
         {/* Page Content */}
         <Box
+          as="main"
           flex={1}
-          overflow="auto"
-          p={{ base: 4, md: 6, lg: 8 }}
+          overflowY="auto"
+          overflowX="hidden"
+          p={{ base: 3, sm: 4, md: 6, lg: 8 }}
           w="full"
+          minW={0}
           bg="linear-gradient(145deg, #fbfaf9 0%, #f4f1ee 52%, #efe6ff 100%)"
         >
-          <Box maxW="1280px" mx="auto">{children}</Box>
+          <Box maxW="1280px" mx="auto" minW={0}>{children}</Box>
         </Box>
       </Flex>
     </Box>

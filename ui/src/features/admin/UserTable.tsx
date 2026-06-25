@@ -26,9 +26,9 @@ export function UserTable({
   onDelete: (user: ManagedUser) => void;
 }) {
   return (
-    <Card.Root overflow="hidden">
-      <Table.ScrollArea>
-        <Table.Root size={{ base: "sm", md: "md" }}>
+    <Card.Root overflow="hidden" minW={0} maxW="full">
+      <Table.ScrollArea w="full" maxW="full" overflowX="auto">
+        <Table.Root size={{ base: "sm", md: "md" }} minW="980px">
           <Table.Header>
             <Table.Row>
               <Table.ColumnHeader>Username</Table.ColumnHeader>
@@ -42,8 +42,8 @@ export function UserTable({
           <Table.Body>
             {users.map((user) => (
               <Table.Row key={user.id}>
-                <Table.Cell fontWeight={600}>{user.username}</Table.Cell>
-                <Table.Cell>{user.realname}</Table.Cell>
+                <Table.Cell fontWeight={600} maxW="220px" overflowWrap="anywhere">{user.username}</Table.Cell>
+                <Table.Cell maxW="220px" overflowWrap="anywhere">{user.realname}</Table.Cell>
                 <Table.Cell>
                   <Button
                     as="span"
@@ -56,9 +56,9 @@ export function UserTable({
                   </Button>
                 </Table.Cell>
                 <Table.Cell>
-                  <Stack gap={2} minW="220px">
+                  <Stack gap={2} minW="260px">
                     <Text fontWeight={700}>{user.raffleTickets}</Text>
-                    <Stack direction="row" gap={2} align="center">
+                    <Stack direction="row" gap={2} align="center" flexWrap="wrap">
                       <Input
                         aria-label={`Raffle ticket amount for ${user.username}`}
                         type="number"
@@ -84,7 +84,7 @@ export function UserTable({
                 <Table.Cell>
                   {user.signInToken ? (
                     <Stack direction="row" align="center" gap={2} maxW="360px">
-                      <Text truncate title={createFirstLoginLink(user.signInToken)}>
+                      <Text truncate title={createFirstLoginLink(user.signInToken)} minW={0}>
                         {createFirstLoginLink(user.signInToken)}
                       </Text>
                       <Button size="xs" variant="subtle" onClick={() => onCopyFirstLoginLink(user)}>

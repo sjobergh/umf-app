@@ -29,7 +29,7 @@ export function ActiveEventManagementCards({
   onRemoveSubmission: (submission: ManagedSubmission) => void;
 }) {
   return (
-    <SimpleGrid columns={{ base: 1, xl: 2 }} gap={6} alignItems="start">
+    <SimpleGrid columns={{ base: 1, xl: 2 }} gap={6} alignItems="start" minW={0}>
       <ManagementCard
         title="Attendees"
         description={`${attendees.length} active event attendee${attendees.length === 1 ? "" : "s"}`}
@@ -40,8 +40,8 @@ export function ActiveEventManagementCards({
         {attendees.length === 0 ? (
           <Text color="ui.text">No attendees yet.</Text>
         ) : (
-          <Table.ScrollArea>
-            <Table.Root size="sm">
+          <Table.ScrollArea w="full" maxW="full" overflowX="auto">
+            <Table.Root size="sm" minW="640px">
               <Table.Header>
                 <Table.Row>
                   <Table.ColumnHeader>User</Table.ColumnHeader>
@@ -53,9 +53,9 @@ export function ActiveEventManagementCards({
               <Table.Body>
                 {attendees.map((attendee) => (
                   <Table.Row key={attendee.id}>
-                    <Table.Cell fontWeight={600}>{userLabel(usersById.get(attendee.userId))}</Table.Cell>
-                    <Table.Cell>{formatDays(attendee.participatingDays)}</Table.Cell>
-                    <Table.Cell>{attendee.attendance || "—"}</Table.Cell>
+                    <Table.Cell fontWeight={600} maxW="220px" overflowWrap="anywhere">{userLabel(usersById.get(attendee.userId))}</Table.Cell>
+                    <Table.Cell overflowWrap="anywhere">{formatDays(attendee.participatingDays)}</Table.Cell>
+                    <Table.Cell maxW="220px" overflowWrap="anywhere">{attendee.attendance || "—"}</Table.Cell>
                     <Table.Cell textAlign="end">
                       <Stack direction="row" justify="end" gap={2}>
                         <Button size="xs" variant="subtle" onClick={() => onEditAttendee(attendee)}>Edit</Button>
@@ -80,8 +80,8 @@ export function ActiveEventManagementCards({
         {submissions.length === 0 ? (
           <Text color="ui.text">No movie submissions yet.</Text>
         ) : (
-          <Table.ScrollArea>
-            <Table.Root size="sm">
+          <Table.ScrollArea w="full" maxW="full" overflowX="auto">
+            <Table.Root size="sm" minW="720px">
               <Table.Header>
                 <Table.Row>
                   <Table.ColumnHeader>User</Table.ColumnHeader>
@@ -94,9 +94,9 @@ export function ActiveEventManagementCards({
               <Table.Body>
                 {submissions.map((submission) => (
                   <Table.Row key={submission.id}>
-                    <Table.Cell fontWeight={600}>{userLabel(usersById.get(submission.userId))}</Table.Cell>
-                    <Table.Cell>{submission.title}</Table.Cell>
-                    <Table.Cell>{submission.format || "—"}</Table.Cell>
+                    <Table.Cell fontWeight={600} maxW="220px" overflowWrap="anywhere">{userLabel(usersById.get(submission.userId))}</Table.Cell>
+                    <Table.Cell maxW="240px" overflowWrap="anywhere">{submission.title}</Table.Cell>
+                    <Table.Cell maxW="160px" overflowWrap="anywhere">{submission.format || "—"}</Table.Cell>
                     <Table.Cell>{usersById.get(submission.userId)?.raffleTickets ?? 0}</Table.Cell>
                     <Table.Cell textAlign="end">
                       <Stack direction="row" justify="end" gap={2}>
@@ -131,19 +131,19 @@ function ManagementCard({
   children: ReactNode;
 }) {
   return (
-    <Card.Root overflow="hidden">
-      <Card.Header>
-        <Flex justify="space-between" align="flex-start" gap={4}>
-          <Box>
-            <Heading size="md">{title}</Heading>
-            <Text color="ui.text" mt={1}>{description}</Text>
+    <Card.Root overflow="hidden" minW={0} maxW="full">
+      <Card.Header px={{ base: 4, md: 6 }}>
+        <Flex justify="space-between" align="flex-start" gap={4} direction={{ base: "column", sm: "row" }} minW={0}>
+          <Box minW={0}>
+            <Heading size="md" overflowWrap="anywhere">{title}</Heading>
+            <Text color="ui.text" mt={1} overflowWrap="anywhere">{description}</Text>
           </Box>
-          <Button size="sm" colorPalette="umf" onClick={onAction} disabled={actionDisabled}>
+          <Button size="sm" colorPalette="umf" onClick={onAction} disabled={actionDisabled} w={{ base: "full", sm: "auto" }}>
             {actionLabel}
           </Button>
         </Flex>
       </Card.Header>
-      <Card.Body pt={0}>{children}</Card.Body>
+      <Card.Body pt={0} px={{ base: 4, md: 6 }}>{children}</Card.Body>
     </Card.Root>
   );
 }

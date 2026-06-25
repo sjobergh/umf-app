@@ -10,7 +10,7 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
     <Flex
       as="nav"
       h="64px"
-      px={{ base: 4, md: 6 }}
+      px={{ base: 3, sm: 4, md: 6 }}
       bg="ui.navbar.bg"
       backdropFilter="blur(14px)"
       borderBottom="1px solid"
@@ -21,15 +21,18 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
       zIndex={10}
       position="sticky"
       top={0}
+      minW={0}
       color="ui.text"
     >
-      <Flex align="center" gap={3}>
+      <Flex align="center" gap={{ base: 2, sm: 3 }} minW={0}>
         <Button
           variant="ghost"
           size="sm"
           onClick={onMenuToggle}
           display={{ base: "flex", md: "none" }}
           p={2}
+          minW="44px"
+          minH="44px"
           color="ui.accent"
           _hover={{ bg: "ui.accent.bg" }}
           aria-label="Open navigation"
@@ -41,7 +44,7 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
           </Box>
         </Button>
 
-        <Flex align="center" gap={3}>
+        <Flex align="center" gap={{ base: 2, sm: 3 }} minW={0}>
           <Flex
             w={10}
             h={10}
@@ -68,7 +71,7 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
 
       <Menu.Root>
         <Menu.Trigger asChild>
-          <Button variant="ghost" size="sm" _hover={{ bg: "ui.accent.bg" }}>
+          <Button variant="ghost" size="sm" minW="44px" minH="44px" aria-label="Open user menu" _hover={{ bg: "ui.accent.bg" }}>
             <Avatar.Root size="sm" color="ui.accent.text" bg="ui.accent">
               <Avatar.Fallback>{initial}</Avatar.Fallback>
             </Avatar.Root>
@@ -82,6 +85,7 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
               textOverflow="ellipsis"
               whiteSpace="nowrap"
               fontWeight={600}
+              title={user?.username}
             >
               {user?.username}
             </Text>

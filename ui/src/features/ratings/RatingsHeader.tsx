@@ -13,15 +13,16 @@ export function RatingsHeader({
       direction={{ base: "column", md: "row" }}
       justify="space-between"
       gap={4}
+      minW={0}
     >
-      <Box>
-        <Heading size="2xl">Ratings</Heading>
-        <Text color="ui.muted" mt={2}>
+      <Box minW={0}>
+        <Heading size="2xl" overflowWrap="anywhere">Ratings</Heading>
+        <Text color="ui.muted" mt={2} overflowWrap="anywhere">
           Rate watched movies for the active festival event, or mark movies you did not see.
         </Text>
       </Box>
 
-      <Badge colorPalette={hasStatus ? "umf" : "gray"} variant="subtle" px={3} py={1} borderRadius="full">
+      <Badge colorPalette={hasStatus ? "umf" : "gray"} variant="subtle" px={3} py={1} borderRadius="full" maxW="full" whiteSpace="normal" overflowWrap="anywhere">
         {badgeLabel}
       </Badge>
     </Flex>

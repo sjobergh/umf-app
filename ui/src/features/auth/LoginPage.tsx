@@ -49,7 +49,15 @@ export function LoginPage() {
       px={4}
       py={8}
       position="relative"
-      overflow="hidden"
+      overflowX="hidden"
+      w="full"
+      maxW="100vw"
+      css={{
+        "& button, & a[href], & input:not([type=hidden])": {
+          minHeight: "44px",
+          minWidth: "44px",
+        },
+      }}
     >
       <Image
         src={roundIcon}
@@ -82,6 +90,7 @@ export function LoginPage() {
         borderColor="rgba(255, 255, 255, 0.56)"
         backdropFilter="blur(16px)"
         position="relative"
+        minW={0}
       >
         <Card.Header pb={0}>
           <Stack gap={4} textAlign="center" align="center">
@@ -97,7 +106,7 @@ export function LoginPage() {
             >
               <Image src={filmIcon} alt="UMF" boxSize="58px" objectFit="contain" />
             </Flex>
-            <Box>
+            <Box minW={0}>
               <Heading size="xl" color="ui.text.heading" letterSpacing="-0.03em">
                 Welcome back
               </Heading>

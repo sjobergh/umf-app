@@ -27,15 +27,15 @@ export function CurrentMovieRaffleCard({
   onUpdateCurrentMovieStatus: (action: "accept" | "start" | "end") => void;
 }) {
   return (
-    <Card.Root overflow="hidden" borderColor="ui.border" boxShadow="soft">
-      <Card.Header>
-        <Flex justify="space-between" align="flex-start" gap={4} flexWrap="wrap">
-          <Box>
+    <Card.Root overflow="hidden" borderColor="ui.border" boxShadow="soft" minW={0} maxW="full">
+      <Card.Header px={{ base: 4, md: 6 }}>
+        <Flex justify="space-between" align="flex-start" gap={4} direction={{ base: "column", sm: "row" }} flexWrap="wrap" minW={0}>
+          <Box minW={0}>
             <Text color="ui.accent" fontWeight={800} textTransform="uppercase" letterSpacing="0.12em" fontSize="xs">
               Viewing raffle
             </Text>
-            <Heading size="md" mt={2}>Next movie for viewing</Heading>
-            <Text color="ui.text" mt={1}>
+            <Heading size="md" mt={2} overflowWrap="anywhere">Next movie for viewing</Heading>
+            <Text color="ui.text" mt={1} overflowWrap="anywhere">
               {eligibleUnpresentedSubmissionCount} eligible unpresented movie{eligibleUnpresentedSubmissionCount === 1 ? "" : "s"} with {eligibleRaffleTicketCount} raffle ticket{eligibleRaffleTicketCount === 1 ? "" : "s"} available.
             </Text>
           </Box>
@@ -44,26 +44,27 @@ export function CurrentMovieRaffleCard({
             onClick={onRaffleMovie}
             loading={raffling}
             disabled={raffling || Boolean(currentMovie) || eligibleUnpresentedSubmissionCount === 0}
+            w={{ base: "full", sm: "auto" }}
           >
             Raffle next movie
           </Button>
         </Flex>
       </Card.Header>
-      <Card.Body pt={0}>
+      <Card.Body pt={0} px={{ base: 4, md: 6 }}>
         {currentMovie ? (
-          <Card.Root bg="ui.accent.bg" borderColor="ui.border" p={5}>
+          <Card.Root bg="ui.accent.bg" borderColor="ui.border" p={{ base: 4, md: 5 }} minW={0}>
             <Text fontSize="sm" color="ui.text" fontWeight={700}>
               Current movie · #{currentMovie.presentedOrder}
             </Text>
-            <Heading size="lg" color="ui.text.heading" mt={2}>{currentMovie.movie.title}</Heading>
-            <Text color="ui.text" mt={2}>
+            <Heading size="lg" color="ui.text.heading" mt={2} overflowWrap="anywhere">{currentMovie.movie.title}</Heading>
+            <Text color="ui.text" mt={2} overflowWrap="anywhere">
               Submitted by {userLabel(usersById.get(currentMovie.movie.userId))}
               {currentMovie.movie.format ? ` · ${currentMovie.movie.format}` : ""}
             </Text>
             <Text color="ui.text" mt={2} fontWeight={700}>
               Status: {currentMovie.status}
             </Text>
-            <Stack direction={{ base: "column", sm: "row" }} gap={3} mt={4}>
+            <Stack direction={{ base: "column", sm: "row" }} gap={3} mt={4} align="stretch">
               {currentMovie.status === PresentedMovieStatus.RAFFLED && (
                 <Button
                   size="sm"
@@ -118,8 +119,8 @@ export function CurrentMovieRaffleCard({
         {presentedMovies.length > 0 && (
           <Box mt={6}>
             <Heading size="sm" mb={3}>Presented movies</Heading>
-            <Table.ScrollArea>
-              <Table.Root size="sm">
+            <Table.ScrollArea w="full" maxW="full" overflowX="auto">
+              <Table.Root size="sm" minW="760px">
                 <Table.Header>
                   <Table.Row>
                     <Table.ColumnHeader>#</Table.ColumnHeader>
@@ -134,8 +135,8 @@ export function CurrentMovieRaffleCard({
                   {presentedMovies.map((presentedMovie) => (
                     <Table.Row key={presentedMovie.id}>
                       <Table.Cell>{presentedMovie.presentedOrder}</Table.Cell>
-                      <Table.Cell fontWeight={600}>{presentedMovie.movie.title}</Table.Cell>
-                      <Table.Cell>{userLabel(usersById.get(presentedMovie.movie.userId))}</Table.Cell>
+                      <Table.Cell fontWeight={600} maxW="240px" overflowWrap="anywhere">{presentedMovie.movie.title}</Table.Cell>
+                      <Table.Cell maxW="220px" overflowWrap="anywhere">{userLabel(usersById.get(presentedMovie.movie.userId))}</Table.Cell>
                       <Table.Cell>{presentedMovie.endedAt ? "Ended" : "Current"}</Table.Cell>
                       <Table.Cell>{formatDate(presentedMovie.presentedAt)}</Table.Cell>
                       <Table.Cell>{presentedMovie.endedAt ? formatDate(presentedMovie.endedAt) : "—"}</Table.Cell>

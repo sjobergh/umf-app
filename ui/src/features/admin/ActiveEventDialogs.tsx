@@ -14,7 +14,7 @@ function UserSelect({
 }) {
   return (
     <NativeSelect.Root>
-      <NativeSelect.Field value={value} onChange={(event) => onChange(event.target.value)}>
+      <NativeSelect.Field value={value} onChange={(event) => onChange(event.target.value)} minH="44px">
         <option value="" disabled>Select user</option>
         {users.map((user) => (
           <option key={user.id} value={user.id}>{userLabel(user)}</option>
@@ -50,7 +50,7 @@ export function AttendeeDialog({
     <Dialog.Root open={open} onOpenChange={({ open: isOpen }) => onOpenChange(isOpen)}>
       <Dialog.Backdrop />
       <Dialog.Positioner>
-        <Dialog.Content>
+        <Dialog.Content w="calc(100vw - 32px)" maxW="md" maxH="calc(100dvh - 32px)" overflowY="auto">
           <Dialog.Header><Dialog.Title>{title}</Dialog.Title></Dialog.Header>
           <Dialog.Body>
             <Stack gap={4}>
@@ -77,9 +77,9 @@ export function AttendeeDialog({
               </Field.Root>
             </Stack>
           </Dialog.Body>
-          <Dialog.Footer>
-            <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button>
-            <Button colorPalette="umf" onClick={onSubmit} loading={submitting} disabled={!isValid}>Save</Button>
+          <Dialog.Footer flexDirection={{ base: "column-reverse", sm: "row" }} alignItems="stretch">
+            <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting} w={{ base: "full", sm: "auto" }}>Cancel</Button>
+            <Button colorPalette="umf" onClick={onSubmit} loading={submitting} disabled={!isValid} w={{ base: "full", sm: "auto" }}>Save</Button>
           </Dialog.Footer>
         </Dialog.Content>
       </Dialog.Positioner>
@@ -112,7 +112,7 @@ export function SubmissionDialog({
     <Dialog.Root open={open} onOpenChange={({ open: isOpen }) => onOpenChange(isOpen)}>
       <Dialog.Backdrop />
       <Dialog.Positioner>
-        <Dialog.Content>
+        <Dialog.Content w="calc(100vw - 32px)" maxW="md" maxH="calc(100dvh - 32px)" overflowY="auto">
           <Dialog.Header><Dialog.Title>{title}</Dialog.Title></Dialog.Header>
           <Dialog.Body>
             <Stack gap={4}>
@@ -134,9 +134,9 @@ export function SubmissionDialog({
               </Field.Root>
             </Stack>
           </Dialog.Body>
-          <Dialog.Footer>
-            <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button>
-            <Button colorPalette="umf" onClick={onSubmit} loading={submitting} disabled={!isValid}>Save</Button>
+          <Dialog.Footer flexDirection={{ base: "column-reverse", sm: "row" }} alignItems="stretch">
+            <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting} w={{ base: "full", sm: "auto" }}>Cancel</Button>
+            <Button colorPalette="umf" onClick={onSubmit} loading={submitting} disabled={!isValid} w={{ base: "full", sm: "auto" }}>Save</Button>
           </Dialog.Footer>
         </Dialog.Content>
       </Dialog.Positioner>

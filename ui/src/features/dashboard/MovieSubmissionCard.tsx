@@ -26,16 +26,16 @@ export function MovieSubmissionCard({
   onDeleteMovie: (submissionId: number) => void;
 }) {
   return (
-    <Card.Root p={6} borderRadius="2xl" bg="ui.surface" borderColor="ui.border" boxShadow="soft" opacity={canSubmitMovies ? 1 : 0.62}>
-      <Stack gap={5}>
+    <Card.Root p={{ base: 4, md: 6 }} borderRadius="2xl" bg="ui.surface" borderColor="ui.border" boxShadow="soft" opacity={canSubmitMovies ? 1 : 0.62} minW={0}>
+      <Stack gap={5} minW={0}>
         <Box>
-          <Flex align="center" gap={3}>
+          <Flex align="flex-start" gap={3} minW={0}>
             <Flex boxSize="44px" borderRadius="xl" bg="ui.accent.bg" align="center" justify="center">
               <img src={filmIcon} alt="" width="34" height="34" aria-hidden="true" />
             </Flex>
-            <Box>
-              <Heading size="lg">Movie submission</Heading>
-              <Text color="ui.text.muted" mt={1}>
+            <Box minW={0}>
+              <Heading size="lg" overflowWrap="anywhere">Movie submission</Heading>
+              <Text color="ui.text.muted" mt={1} overflowWrap="anywhere">
                 Submit one movie per event after saving participation. You can update your submission any time.
               </Text>
             </Box>
@@ -44,13 +44,13 @@ export function MovieSubmissionCard({
 
         {canSubmitMovies && hasMovieSubmission && !movieForm.id && (
           <Card.Root p={4} bg="blue.50" borderColor="blue.200">
-            <Text color="blue.900">You already submitted a movie for this event. Saving the form will update it.</Text>
+            <Text color="blue.900" overflowWrap="anywhere">You already submitted a movie for this event. Saving the form will update it.</Text>
           </Card.Root>
         )}
 
         {!canSubmitMovies && (
           <Card.Root p={4} bg="orange.50" borderColor="orange.200">
-            <Text color="orange.900">Save participation details before submitting movies.</Text>
+            <Text color="orange.900" overflowWrap="anywhere">Save participation details before submitting movies.</Text>
           </Card.Root>
         )}
 
@@ -83,12 +83,12 @@ export function MovieSubmissionCard({
             />
           </Field.Root>
 
-          <Flex gap={3} flexWrap="wrap">
-            <Button colorPalette="umf" onClick={onSaveMovie} loading={savingMovie} disabled={!canSubmitMovies || !isMovieFormValid}>
+          <Flex gap={3} flexWrap="wrap" direction={{ base: "column", sm: "row" }}>
+            <Button colorPalette="umf" onClick={onSaveMovie} loading={savingMovie} disabled={!canSubmitMovies || !isMovieFormValid} w={{ base: "full", sm: "auto" }}>
               {movieForm.id || hasMovieSubmission ? "Update movie" : "Submit movie"}
             </Button>
             {movieForm.id && (
-              <Button variant="subtle" onClick={() => onMovieFormChange(emptyMovieForm)}>
+              <Button variant="subtle" onClick={() => onMovieFormChange(emptyMovieForm)} w={{ base: "full", sm: "auto" }}>
                 Cancel edit
               </Button>
             )}
@@ -102,19 +102,19 @@ export function MovieSubmissionCard({
           ) : (
             submissions.map((movie) => (
               <Card.Root key={movie.id} p={4} bg="ui.bg" borderColor="ui.border">
-                <Flex justify="space-between" align="flex-start" gap={4}>
-                  <Box>
-                    <Heading size="sm">{movie.title}</Heading>
-                    <Text color="ui.text.muted" fontSize="sm" mt={1}>
+                <Flex justify="space-between" align="flex-start" gap={4} direction={{ base: "column", sm: "row" }} minW={0}>
+                  <Box minW={0}>
+                    <Heading size="sm" overflowWrap="anywhere">{movie.title}</Heading>
+                    <Text color="ui.text.muted" fontSize="sm" mt={1} overflowWrap="anywhere">
                       {movie.imdbId ? `IMDb: ${movie.imdbId}` : "No IMDb ID"}
                       {movie.format ? ` · ${movie.format}` : ""}
                     </Text>
                   </Box>
-                  <Flex gap={2}>
-                    <Button size="xs" variant="subtle" onClick={() => onMovieFormChange(movieToForm(movie))}>
+                  <Flex gap={2} flexWrap="wrap" w={{ base: "full", sm: "auto" }}>
+                    <Button size="xs" variant="subtle" onClick={() => onMovieFormChange(movieToForm(movie))} flex={{ base: 1, sm: "initial" }}>
                       Edit
                     </Button>
-                    <Button size="xs" colorPalette="red" variant="subtle" onClick={() => onDeleteMovie(movie.id)}>
+                    <Button size="xs" colorPalette="red" variant="subtle" onClick={() => onDeleteMovie(movie.id)} flex={{ base: 1, sm: "initial" }}>
                       Delete
                     </Button>
                   </Flex>

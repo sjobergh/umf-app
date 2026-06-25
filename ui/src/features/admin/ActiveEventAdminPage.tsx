@@ -304,32 +304,32 @@ export function ActiveEventAdminPage() {
   if (loading) return <Text>Loading active event admin…</Text>;
 
   return (
-    <Stack gap={6}>
-      <Flex justify="space-between" align="flex-start" flexWrap="wrap" gap={4}>
-        <Box>
-          <Heading size="lg">Active Event Admin</Heading>
-          <Text color="ui.text" mt={1}>
+    <Stack gap={6} minW={0}>
+      <Flex justify="space-between" align="flex-start" flexWrap="wrap" gap={4} minW={0}>
+        <Box minW={0}>
+          <Heading size="lg" overflowWrap="anywhere">Active Event Admin</Heading>
+          <Text color="ui.text" mt={1} overflowWrap="anywhere">
             {activeEvent
               ? `${activeEvent.name} · ${formatDate(activeEvent.startDate)} – ${formatDate(activeEvent.endDate)}`
               : "No active event is configured."}
           </Text>
         </Box>
-        <Button variant="subtle" onClick={loadData}>
+        <Button variant="subtle" onClick={loadData} w={{ base: "full", sm: "auto" }}>
           Refresh
         </Button>
       </Flex>
 
       {notice && (
         <Card.Root bg="green.50" borderColor="green.200" p={4}>
-          <Text color="green.800">{notice}</Text>
+          <Text color="green.800" overflowWrap="anywhere">{notice}</Text>
         </Card.Root>
       )}
 
       {error && (
         <Card.Root bg="red.50" borderColor="red.200" p={4}>
           <Stack gap={3}>
-            <Text color="red.800">{error}</Text>
-            <Button size="sm" variant="subtle" alignSelf="flex-start" onClick={loadData}>
+            <Text color="red.800" overflowWrap="anywhere">{error}</Text>
+            <Button size="sm" variant="subtle" alignSelf={{ base: "stretch", sm: "flex-start" }} onClick={loadData}>
               Retry
             </Button>
           </Stack>
@@ -339,12 +339,12 @@ export function ActiveEventAdminPage() {
       {!activeEvent && !error && (
         <Card.Root p={8} textAlign="center">
           <Heading size="md" mb={2}>No active event</Heading>
-          <Text color="ui.text">Activate an event on the Events page before managing attendees or submissions.</Text>
+          <Text color="ui.text" overflowWrap="anywhere">Activate an event on the Events page before managing attendees or submissions.</Text>
         </Card.Root>
       )}
 
       {activeEvent && (
-        <Stack gap={6}>
+        <Stack gap={6} minW={0}>
           <CurrentMovieRaffleCard
             currentMovie={currentMovie}
             presentedMovies={presentedMovies}

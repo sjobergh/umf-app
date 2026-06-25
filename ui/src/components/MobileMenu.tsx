@@ -52,15 +52,16 @@ export function MobileMenu({
         color="ui.sidebar.text"
         zIndex={50}
         transform={isOpen ? "translateX(0)" : "translateX(-100%)"}
-        transition="transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)"
+        transition="transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.3s"
+        visibility={isOpen ? "visible" : "hidden"}
         boxShadow={isOpen ? "2xl" : "none"}
         display="flex"
         flexDirection="column"
       >
-        <Flex justify="space-between" align="center" p={4} borderBottom="1px solid" borderColor="rgba(255, 255, 255, 0.12)">
-          <Flex align="center" gap={3}>
+        <Flex justify="space-between" align="center" p={3} borderBottom="1px solid" borderColor="rgba(255, 255, 255, 0.12)" gap={2}>
+          <Flex align="center" gap={3} minW={0}>
             <Image src={filmIcon} alt="UMF film mark" boxSize="38px" objectFit="contain" />
-            <Box>
+            <Box minW={0}>
               <Text fontWeight={800} fontSize="lg" color="white" lineHeight="1">
                 UMF
               </Text>
@@ -69,7 +70,7 @@ export function MobileMenu({
               </Text>
             </Box>
           </Flex>
-          <Button size="sm" variant="ghost" onClick={onClose} color="ui.sidebar.muted" _hover={{ bg: "ui.sidebar.hover", color: "white" }}>
+          <Button size="sm" variant="ghost" onClick={onClose} color="ui.sidebar.muted" minW="44px" minH="44px" aria-label="Close navigation" _hover={{ bg: "ui.sidebar.hover", color: "white" }}>
             ✕
           </Button>
         </Flex>
@@ -101,6 +102,7 @@ export function MobileMenu({
                     borderRadius="xl"
                     px={4}
                     py={3}
+                    minH="44px"
                     onClick={() => {
                       onItemSelect(item.id);
                       onClose();
@@ -109,11 +111,11 @@ export function MobileMenu({
                     disabled={item.comingSoon}
                     _disabled={{ opacity: 0.56, cursor: "not-allowed" }}
                   >
-                    <Text fontSize="sm" fontWeight={isActive ? 700 : 500}>
+                    <Text fontSize="sm" fontWeight={isActive ? 700 : 500} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
                       {item.label}
                     </Text>
                     {item.comingSoon && (
-                      <Box px={2} py={0.5} borderRadius="full" bg="whiteAlpha.200" color="white" fontSize="xs" fontWeight={700}>
+                      <Box px={2} py={0.5} borderRadius="full" bg="whiteAlpha.200" color="white" fontSize="xs" fontWeight={700} flexShrink={0}>
                         {item.badge || "Soon"}
                       </Box>
                     )}

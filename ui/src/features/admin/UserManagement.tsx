@@ -193,30 +193,30 @@ export function UserManagementPage() {
   };
 
   return (
-    <Stack gap={6}>
-      <Flex justify="space-between" align="flex-start" flexWrap="wrap" gap={4}>
-        <Box>
-          <Heading size="lg">User Management</Heading>
-          <Text color="ui-text" mt={1}>
+    <Stack gap={6} minW={0}>
+      <Flex justify="space-between" align="flex-start" flexWrap="wrap" gap={4} minW={0}>
+        <Box minW={0}>
+          <Heading size="lg" overflowWrap="anywhere">User Management</Heading>
+          <Text color="ui-text" mt={1} overflowWrap="anywhere">
             {users.length} user{users.length === 1 ? "" : "s"} registered
           </Text>
         </Box>
-        <Button colorPalette="umf" onClick={() => setCreateOpen(true)}>
+        <Button colorPalette="umf" onClick={() => setCreateOpen(true)} w={{ base: "full", sm: "auto" }}>
           New User
         </Button>
       </Flex>
 
       {notice && (
         <Card.Root bg="green.50" borderColor="green.200" p={4}>
-          <Text color="green.800">{notice}</Text>
+          <Text color="green.800" overflowWrap="anywhere">{notice}</Text>
         </Card.Root>
       )}
 
       {error && (
         <Card.Root bg="red.50" borderColor="red.200" p={4}>
           <Stack gap={3}>
-            <Text color="red.800">{error}</Text>
-            <Button size="sm" variant="subtle" alignSelf="flex-start" onClick={loadUsers}>
+            <Text color="red.800" overflowWrap="anywhere">{error}</Text>
+            <Button size="sm" variant="subtle" alignSelf={{ base: "stretch", sm: "flex-start" }} onClick={loadUsers}>
               Retry
             </Button>
           </Stack>
@@ -230,7 +230,7 @@ export function UserManagementPage() {
           <Heading size="md" mb={2}>
             No users yet
           </Heading>
-          <Text color="ui-text">Create your first user to get started.</Text>
+          <Text color="ui-text" overflowWrap="anywhere">Create your first user to get started.</Text>
         </Card.Root>
       )}
 

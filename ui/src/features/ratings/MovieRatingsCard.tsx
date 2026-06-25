@@ -29,15 +29,15 @@ export function MovieRatingsCard({
   onSave: () => void;
 }) {
   return (
-    <Card.Root>
-      <Card.Header>
+    <Card.Root minW={0}>
+      <Card.Header px={{ base: 4, md: 6 }}>
         <Heading size="lg">Movie ratings</Heading>
         <Text color="ui.muted">
           Ratings use 0.25 increments from 0 to 5. Movies become available after they have been presented.
         </Text>
       </Card.Header>
 
-      <Card.Body>
+      <Card.Body px={{ base: 4, md: 6 }}>
         {loading ? (
           <Text color="ui.muted">Loading ratings…</Text>
         ) : !hasStatus ? (
@@ -53,25 +53,27 @@ export function MovieRatingsCard({
               const value = ratings[item.presentedMovie.id] ?? { rating: 0, refrained: false };
 
               return (
-                <Card.Root key={item.presentedMovie.id} variant="outline">
-                  <Card.Body>
-                    <Stack gap={4}>
-                      <Box>
-                        <Heading size="md">{movie.title}</Heading>
-                        <Text color="ui.muted" fontSize="sm">
+                <Card.Root key={item.presentedMovie.id} variant="outline" minW={0}>
+                  <Card.Body p={{ base: 3, sm: 4, md: 6 }}>
+                    <Stack gap={4} minW={0}>
+                      <Box minW={0}>
+                        <Heading size="md" overflowWrap="anywhere">{movie.title}</Heading>
+                        <Text color="ui.muted" fontSize="sm" overflowWrap="anywhere">
                           Presented #{item.presentedMovie.presentedOrder}
                           {item.presentedMovie.endedAt ? ` · Ended ${formatDateTime(item.presentedMovie.endedAt)}` : null}
                           {item.submitterName ? ` · Submitted by ${item.submitterName}` : null}
                         </Text>
                       </Box>
 
-                      <MovieRatingTrack
-                        value={value.rating}
-                        onChange={(nextValue) => onSetMovieRating(item.presentedMovie.id, nextValue)}
-                        name={`movie-${item.presentedMovie.id}-rating`}
-                        ariaLabel={`Rating for ${movie.title}`}
-                        disabled={saving || value.refrained}
-                      />
+                      <Box overflowX="auto" maxW="full">
+                        <MovieRatingTrack
+                          value={value.rating}
+                          onChange={(nextValue) => onSetMovieRating(item.presentedMovie.id, nextValue)}
+                          name={`movie-${item.presentedMovie.id}-rating`}
+                          ariaLabel={`Rating for ${movie.title}`}
+                          disabled={saving || value.refrained}
+                        />
+                      </Box>
 
                       <FilmCheckbox
                         checked={value.refrained}
@@ -88,12 +90,13 @@ export function MovieRatingsCard({
         )}
       </Card.Body>
 
-      <Card.Footer justifyContent="flex-end">
+      <Card.Footer justifyContent="flex-end" px={{ base: 4, md: 6 }} flexWrap="wrap">
         <Button
           colorPalette="umf"
           loading={saving}
           disabled={loading || saving || !canRate || !hasMovies}
           onClick={onSave}
+          w={{ base: "full", sm: "auto" }}
         >
           Save ratings
         </Button>

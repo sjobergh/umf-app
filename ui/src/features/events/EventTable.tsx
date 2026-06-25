@@ -12,9 +12,9 @@ export function EventTable({
   onDelete: (event: ManagedEvent) => void;
 }) {
   return (
-    <Card.Root overflow="hidden">
-      <Table.ScrollArea>
-        <Table.Root size={{ base: "sm", md: "md" }}>
+    <Card.Root overflow="hidden" minW={0} maxW="full">
+      <Table.ScrollArea w="full" maxW="full" overflowX="auto">
+        <Table.Root size={{ base: "sm", md: "md" }} minW="860px">
           <Table.Header>
             <Table.Row>
               <Table.ColumnHeader>Name</Table.ColumnHeader>
@@ -28,7 +28,7 @@ export function EventTable({
           <Table.Body>
             {events.map((event) => (
               <Table.Row key={event.id}>
-                <Table.Cell fontWeight={600}>{event.name}</Table.Cell>
+                <Table.Cell fontWeight={600} maxW="220px" overflowWrap="anywhere">{event.name}</Table.Cell>
                 <Table.Cell maxW="360px">
                   <Text truncate title={event.description ?? ""} color={event.description ? undefined : "ui.text.muted"}>
                     {event.description || "—"}
