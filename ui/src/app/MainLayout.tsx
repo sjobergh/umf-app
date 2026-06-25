@@ -1,5 +1,5 @@
 import { Box, Flex } from "@chakra-ui/react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate, useLocation } from "react-router";
 import { Navbar } from "../components/Navbar";
 import { SideNav, type NavGroup, type NavItem } from "../components/SideNav";
@@ -49,6 +49,10 @@ export function MainLayout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
   const activeItem = useMemo(() => getActiveItem(location.pathname), [location.pathname]);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
 
   const handleItemSelect = (id: string) => {
     const item: NavItem | undefined = navItems.find((navItem) => navItem.id === id);
@@ -109,6 +113,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
           overflowY="auto"
           overflowX="hidden"
           p={{ base: 3, sm: 4, md: 6, lg: 8 }}
+          overscrollBehavior="contain"
           w="full"
           minW={0}
           bg="linear-gradient(145deg, #fbfaf9 0%, #f4f1ee 52%, #efe6ff 100%)"

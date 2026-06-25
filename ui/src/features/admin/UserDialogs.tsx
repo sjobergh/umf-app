@@ -21,12 +21,12 @@ export function CreateUserDialog({
     <Dialog.Root open={open} onOpenChange={({ open: isOpen }) => onOpenChange(isOpen)}>
       <Dialog.Backdrop />
       <Dialog.Positioner>
-        <Dialog.Content w="calc(100vw - 32px)" maxW="md" maxH="calc(100dvh - 32px)" overflowY="auto">
+        <Dialog.Content w={{ base: "100vw", sm: "calc(100vw - 32px)" }} maxW="md" maxH={{ base: "100dvh", sm: "calc(100dvh - 32px)" }} display="flex" flexDirection="column" overflow="hidden" borderRadius={{ base: 0, sm: "xl" }}>
           <Dialog.Header>
             <Dialog.Title>Create user</Dialog.Title>
           </Dialog.Header>
-          <Box>
-            <Dialog.Body>
+          <Box display="flex" flexDirection="column" flex={1} minH={0}>
+            <Dialog.Body overflowY="auto" flex={1} minH={0}>
               <Stack gap={4}>
                 <Field.Root required>
                   <Field.Label>Username</Field.Label>
@@ -63,7 +63,7 @@ export function CreateUserDialog({
                 </Field.Root>
               </Stack>
             </Dialog.Body>
-            <Dialog.Footer flexDirection={{ base: "column-reverse", sm: "row" }} alignItems="stretch">
+            <Dialog.Footer flexDirection={{ base: "column-reverse", sm: "row" }} alignItems="stretch" flexShrink={0}>
               <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting} w={{ base: "full", sm: "auto" }}>
                 Cancel
               </Button>
@@ -97,12 +97,12 @@ export function EditUserDialog({
     <Dialog.Root open={open} onOpenChange={({ open: isOpen }) => onOpenChange(isOpen)}>
       <Dialog.Backdrop />
       <Dialog.Positioner>
-        <Dialog.Content w="calc(100vw - 32px)" maxW="md" maxH="calc(100dvh - 32px)" overflowY="auto">
+        <Dialog.Content w={{ base: "100vw", sm: "calc(100vw - 32px)" }} maxW="md" maxH={{ base: "100dvh", sm: "calc(100dvh - 32px)" }} display="flex" flexDirection="column" overflow="hidden" borderRadius={{ base: 0, sm: "xl" }}>
           <Dialog.Header>
             <Dialog.Title>Edit user</Dialog.Title>
           </Dialog.Header>
-          <Box>
-            <Dialog.Body>
+          <Box display="flex" flexDirection="column" flex={1} minH={0}>
+            <Dialog.Body overflowY="auto" flex={1} minH={0}>
               <Stack gap={4}>
                 <Field.Root required>
                   <Field.Label>Username</Field.Label>
@@ -121,7 +121,7 @@ export function EditUserDialog({
                 </Field.Root>
               </Stack>
             </Dialog.Body>
-            <Dialog.Footer flexDirection={{ base: "column-reverse", sm: "row" }} alignItems="stretch">
+            <Dialog.Footer flexDirection={{ base: "column-reverse", sm: "row" }} alignItems="stretch" flexShrink={0}>
               <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting} w={{ base: "full", sm: "auto" }}>
                 Cancel
               </Button>
@@ -153,16 +153,16 @@ export function DeleteUserDialog({
     <Dialog.Root open={open} onOpenChange={({ open: isOpen }) => onOpenChange(isOpen)}>
       <Dialog.Backdrop />
       <Dialog.Positioner>
-        <Dialog.Content w="calc(100vw - 32px)" maxW="md" maxH="calc(100dvh - 32px)" overflowY="auto">
+        <Dialog.Content w={{ base: "100vw", sm: "calc(100vw - 32px)" }} maxW="md" maxH={{ base: "100dvh", sm: "calc(100dvh - 32px)" }} display="flex" flexDirection="column" overflow="hidden" borderRadius={{ base: 0, sm: "xl" }}>
           <Dialog.Header>
             <Dialog.Title>Delete user</Dialog.Title>
           </Dialog.Header>
-          <Dialog.Body>
+          <Dialog.Body overflowY="auto" flex={1} minH={0}>
             <Text overflowWrap="anywhere">
               Delete <Text as="span" fontWeight={700}>{user?.username}</Text>? This action cannot be undone.
             </Text>
           </Dialog.Body>
-          <Dialog.Footer flexDirection={{ base: "column-reverse", sm: "row" }} alignItems="stretch">
+          <Dialog.Footer flexDirection={{ base: "column-reverse", sm: "row" }} alignItems="stretch" flexShrink={0}>
             <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting} w={{ base: "full", sm: "auto" }}>
               Cancel
             </Button>

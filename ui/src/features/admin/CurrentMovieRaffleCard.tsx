@@ -1,5 +1,5 @@
 import { PresentedMovieStatus } from "@umf/shared/events";
-import { Box, Button, Card, Flex, Heading, Stack, Table, Text } from "@chakra-ui/react";
+import { Box, Button, Card, Flex, Heading, Stack, Table, Text, useBreakpointValue } from "@chakra-ui/react";
 import type { ManagedPresentedMovie, ManagedUser } from "./activeEventApi";
 import { formatDate, userLabel } from "./activeEventHelpers";
 
@@ -26,6 +26,8 @@ export function CurrentMovieRaffleCard({
   onReRaffleMovie: () => void;
   onUpdateCurrentMovieStatus: (action: "accept" | "start" | "end") => void;
 }) {
+  const showTable = useBreakpointValue({ base: false, md: true }) ?? false;
+
   return (
     <Card.Root overflow="hidden" borderColor="ui.border" boxShadow="soft" minW={0} maxW="full">
       <Card.Header px={{ base: 4, md: 6 }}>
@@ -119,35 +121,68 @@ export function CurrentMovieRaffleCard({
         {presentedMovies.length > 0 && (
           <Box mt={6}>
             <Heading size="sm" mb={3}>Presented movies</Heading>
-            <Table.ScrollArea w="full" maxW="full" overflowX="auto">
-              <Table.Root size="sm" minW="760px">
-                <Table.Header>
-                  <Table.Row>
-                    <Table.ColumnHeader>#</Table.ColumnHeader>
-                    <Table.ColumnHeader>Title</Table.ColumnHeader>
-                    <Table.ColumnHeader>Submitted by</Table.ColumnHeader>
-                    <Table.ColumnHeader>Status</Table.ColumnHeader>
-                    <Table.ColumnHeader>Presented at</Table.ColumnHeader>
-                    <Table.ColumnHeader>Ended at</Table.ColumnHeader>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {presentedMovies.map((presentedMovie) => (
-                    <Table.Row key={presentedMovie.id}>
-                      <Table.Cell>{presentedMovie.presentedOrder}</Table.Cell>
-                      <Table.Cell fontWeight={600} maxW="240px" overflowWrap="anywhere">{presentedMovie.movie.title}</Table.Cell>
-                      <Table.Cell maxW="220px" overflowWrap="anywhere">{userLabel(usersById.get(presentedMovie.movie.userId))}</Table.Cell>
-                      <Table.Cell>{presentedMovie.endedAt ? "Ended" : "Current"}</Table.Cell>
-                      <Table.Cell>{formatDate(presentedMovie.presentedAt)}</Table.Cell>
-                      <Table.Cell>{presentedMovie.endedAt ? formatDate(presentedMovie.endedAt) : "—"}</Table.Cell>
+            {!showTable && <Stack gap={3} minW={0}>
+              {presentedMovies.map((presentedMovie) => (
+                <Card.Root key={presentedMovie.id} variant="outline" p={3} minW={0}>
+                  <Stack gap={2} minW={0}>
+                    <Text fontWeight={700} color="ui.text.heading" overflowWrap="anywhere">
+                      #{presentedMovie.presentedOrder} · {presentedMovie.movie.title}
+                    </Text>
+                    <Text fontSize="sm" color="ui.text.muted" overflowWrap="anywhere">
+                      Submitted by {userLabel(usersById.get(presentedMovie.movie.userId))}
+                    </Text>
+                    <InfoRow label="Status" value={presentedMovie.endedAt ? "Ended" : "Current"} />
+                    <InfoRow label="Presented at" value={formatDate(presentedMovie.presentedAt)} />
+                    <InfoRow label="Ended at" value={presentedMovie.endedAt ? formatDate(presentedMovie.endedAt) : "—"} />
+                  </Stack>
+                </Card.Root>
+              ))}
+            </Stack>}
+
+            {showTable && <Box>
+              <Table.ScrollArea w="full" maxW="full" overflowX="auto">
+                <Table.Root size="sm" minW="760px">
+                  <Table.Header>
+                    <Table.Row>
+                      <Table.ColumnHeader>#</Table.ColumnHeader>
+                      <Table.ColumnHeader>Title</Table.ColumnHeader>
+                      <Table.ColumnHeader>Submitted by</Table.ColumnHeader>
+                      <Table.ColumnHeader>Status</Table.ColumnHeader>
+                      <Table.ColumnHeader>Presented at</Table.ColumnHeader>
+                      <Table.ColumnHeader>Ended at</Table.ColumnHeader>
                     </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table.Root>
-            </Table.ScrollArea>
+                  </Table.Header>
+                  <Table.Body>
+                    {presentedMovies.map((presentedMovie) => (
+                      <Table.Row key={presentedMovie.id}>
+                        <Table.Cell>{presentedMovie.presentedOrder}</Table.Cell>
+                        <Table.Cell fontWeight={600} maxW="240px" overflowWrap="anywhere">{presentedMovie.movie.title}</Table.Cell>
+                        <Table.Cell maxW="220px" overflowWrap="anywhere">{userLabel(usersById.get(presentedMovie.movie.userId))}</Table.Cell>
+                        <Table.Cell>{presentedMovie.endedAt ? "Ended" : "Current"}</Table.Cell>
+                        <Table.Cell>{formatDate(presentedMovie.presentedAt)}</Table.Cell>
+                        <Table.Cell>{presentedMovie.endedAt ? formatDate(presentedMovie.endedAt) : "—"}</Table.Cell>
+                      </Table.Row>
+                    ))}
+                  </Table.Body>
+                </Table.Root>
+              </Table.ScrollArea>
+            </Box>}
           </Box>
         )}
       </Card.Body>
     </Card.Root>
+  );
+}
+
+function InfoRow({ label, value }: { label: string; value: string }) {
+  return (
+    <Flex justify="space-between" align="flex-start" gap={3} fontSize="sm" minW={0}>
+      <Text color="ui.text.muted" fontWeight={700} flexShrink={0}>
+        {label}
+      </Text>
+      <Text color="ui.text" textAlign="end" overflowWrap="anywhere" minW={0}>
+        {value}
+      </Text>
+    </Flex>
   );
 }

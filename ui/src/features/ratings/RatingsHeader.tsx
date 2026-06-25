@@ -17,7 +17,7 @@ export function RatingsHeader({
     >
       <Box minW={0}>
         <Heading size="2xl" overflowWrap="anywhere">Ratings</Heading>
-        <Text color="ui.muted" mt={2} overflowWrap="anywhere">
+        <Text color="ui.text.muted" mt={2} overflowWrap="anywhere">
           Rate watched movies for the active festival event, or mark movies you did not see.
         </Text>
       </Box>

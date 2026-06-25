@@ -197,7 +197,7 @@ export function UserManagementPage() {
       <Flex justify="space-between" align="flex-start" flexWrap="wrap" gap={4} minW={0}>
         <Box minW={0}>
           <Heading size="lg" overflowWrap="anywhere">User Management</Heading>
-          <Text color="ui-text" mt={1} overflowWrap="anywhere">
+          <Text color="ui.text.muted" mt={1} overflowWrap="anywhere">
             {users.length} user{users.length === 1 ? "" : "s"} registered
           </Text>
         </Box>
@@ -230,7 +230,7 @@ export function UserManagementPage() {
           <Heading size="md" mb={2}>
             No users yet
           </Heading>
-          <Text color="ui-text" overflowWrap="anywhere">Create your first user to get started.</Text>
+          <Text color="ui.text.muted" overflowWrap="anywhere">Create your first user to get started.</Text>
         </Card.Root>
       )}
 

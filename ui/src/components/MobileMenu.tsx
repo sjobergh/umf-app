@@ -1,5 +1,5 @@
 import { Box, Button, Flex, Image, Text, VStack } from "@chakra-ui/react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import filmIcon from "../assets/film_26.png";
 import type { NavGroup } from "./SideNav";
 
@@ -18,14 +18,24 @@ export function MobileMenu({
   activeItem,
   onItemSelect,
 }: MobileMenuProps) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
-    if (isOpen) {
-      const handleEsc = (e: KeyboardEvent) => {
-        if (e.key === "Escape") onClose();
-      };
-      window.addEventListener("keydown", handleEsc);
-      return () => window.removeEventListener("keydown", handleEsc);
-    }
+    if (!isOpen) return;
+
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleEsc);
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener("keydown", handleEsc);
+    };
   }, [isOpen, onClose]);
 
   return (
@@ -38,6 +48,7 @@ export function MobileMenu({
           zIndex={40}
           onClick={onClose}
           animation="fadeIn 0.2s ease"
+          display={{ base: "block", md: "none" }}
         />
       )}
 
@@ -55,8 +66,12 @@ export function MobileMenu({
         transition="transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.3s"
         visibility={isOpen ? "visible" : "hidden"}
         boxShadow={isOpen ? "2xl" : "none"}
-        display="flex"
+        display={{ base: "flex", md: "none" }}
         flexDirection="column"
+        overscrollBehavior="contain"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation"
       >
         <Flex justify="space-between" align="center" p={3} borderBottom="1px solid" borderColor="rgba(255, 255, 255, 0.12)" gap={2}>
           <Flex align="center" gap={3} minW={0}>
@@ -70,7 +85,7 @@ export function MobileMenu({
               </Text>
             </Box>
           </Flex>
-          <Button size="sm" variant="ghost" onClick={onClose} color="ui.sidebar.muted" minW="44px" minH="44px" aria-label="Close navigation" _hover={{ bg: "ui.sidebar.hover", color: "white" }}>
+          <Button ref={closeButtonRef} size="sm" variant="ghost" onClick={onClose} color="ui.sidebar.muted" minW="44px" minH="44px" aria-label="Close navigation" _hover={{ bg: "ui.sidebar.hover", color: "white" }}>
             ✕
           </Button>
         </Flex>

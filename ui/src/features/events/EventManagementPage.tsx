@@ -135,7 +135,7 @@ export function EventManagementPage() {
       <Flex justify="space-between" align="flex-start" flexWrap="wrap" gap={4} minW={0}>
         <Box minW={0}>
           <Heading size="lg" overflowWrap="anywhere">Events</Heading>
-          <Text color="ui-text" mt={1} overflowWrap="anywhere">
+          <Text color="ui.text.muted" mt={1} overflowWrap="anywhere">
             Manage festival event records. Attendees and movie submissions are handled separately.
           </Text>
         </Box>
@@ -168,7 +168,7 @@ export function EventManagementPage() {
           <Heading size="md" mb={2}>
             No events yet
           </Heading>
-          <Text color="ui-text" overflowWrap="anywhere">Create your first festival event to get started.</Text>
+          <Text color="ui.text.muted" overflowWrap="anywhere">Create your first festival event to get started.</Text>
         </Card.Root>
       )}
 

@@ -32,20 +32,20 @@ export function MovieRatingsCard({
     <Card.Root minW={0}>
       <Card.Header px={{ base: 4, md: 6 }}>
         <Heading size="lg">Movie ratings</Heading>
-        <Text color="ui.muted">
+        <Text color="ui.text.muted">
           Ratings use 0.25 increments from 0 to 5. Movies become available after they have been presented.
         </Text>
       </Card.Header>
 
       <Card.Body px={{ base: 4, md: 6 }}>
         {loading ? (
-          <Text color="ui.muted">Loading ratings…</Text>
+          <Text color="ui.text.muted">Loading ratings…</Text>
         ) : !hasStatus ? (
-          <Text color="ui.muted">There is no active festival event right now.</Text>
+          <Text color="ui.text.muted">There is no active festival event right now.</Text>
         ) : !canRate ? (
-          <Text color="ui.muted">Add your active event participation before rating movies.</Text>
+          <Text color="ui.text.muted">Add your active event participation before rating movies.</Text>
         ) : !hasMovies ? (
-          <Text color="ui.muted">No presented movies are ready for ratings yet.</Text>
+          <Text color="ui.text.muted">No presented movies are ready for ratings yet.</Text>
         ) : (
           <Stack gap={5}>
             {movies.map((item) => {
@@ -58,7 +58,7 @@ export function MovieRatingsCard({
                     <Stack gap={4} minW={0}>
                       <Box minW={0}>
                         <Heading size="md" overflowWrap="anywhere">{movie.title}</Heading>
-                        <Text color="ui.muted" fontSize="sm" overflowWrap="anywhere">
+                        <Text color="ui.text.muted" fontSize="sm" overflowWrap="anywhere">
                           Presented #{item.presentedMovie.presentedOrder}
                           {item.presentedMovie.endedAt ? ` · Ended ${formatDateTime(item.presentedMovie.endedAt)}` : null}
                           {item.submitterName ? ` · Submitted by ${item.submitterName}` : null}
