@@ -64,7 +64,8 @@ export function MainLayout({ children }: { children: ReactNode }) {
     <Box
       bg="ui.bg"
       color="ui.text"
-      minH="100svh"
+      h="100dvh"
+      minH={0}
       display="flex"
       flexDirection="column"
       overflow="hidden"
@@ -81,7 +82,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
       <Navbar onMenuToggle={() => setMobileMenuOpen(true)} />
 
       {/* Main Content Area */}
-      <Flex flex={1} overflow="hidden" minW={0}>
+      <Flex flex={1} overflow="hidden" minW={0} minH={0}>
         {/* Desktop Sidebar */}
         <Box
           display={{ base: "none", md: "flex" }}
@@ -110,6 +111,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
         <Box
           as="main"
           flex={1}
+          minH={0}
           overflowY="auto"
           overflowX="hidden"
           p={{ base: 3, sm: 4, md: 6, lg: 8 }}

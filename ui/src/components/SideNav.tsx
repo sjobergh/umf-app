@@ -75,16 +75,14 @@ export function SideNav({
       as="aside"
       direction="column"
       w={isCollapsed ? "68px" : "240px"}
-      minH="0"
+      h="full"
+      minH={0}
       bg="ui.sidebar.bg"
       color="ui.sidebar.text"
       borderRight="1px solid"
       borderColor="rgba(255, 255, 255, 0.10)"
       overflow="hidden"
       transition="width 0.2s ease"
-      position="sticky"
-      top="64px"
-      height="calc(100svh - 64px)"
       flexShrink={0}
       boxShadow="8px 0 28px rgba(8, 6, 13, 0.16)"
     >
