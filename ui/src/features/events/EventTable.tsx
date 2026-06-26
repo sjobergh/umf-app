@@ -1,4 +1,4 @@
-import { Box, Button, Card, Flex, Stack, Table, Text, useBreakpointValue } from "@chakra-ui/react";
+import { Button, Card, Flex, Stack, Table, Text, useBreakpointValue } from "@chakra-ui/react";
 import type { ManagedEvent } from "./api";
 import { formatDateTime } from "./eventManagementUtils";
 
@@ -19,30 +19,12 @@ export function EventTable({
         {events.map((event) => (
           <Card.Root key={event.id} p={4} minW={0}>
             <Stack gap={3} minW={0}>
-              <Flex justify="space-between" align="flex-start" gap={3} minW={0}>
-                <Box minW={0}>
-                  <Text fontWeight={700} color="ui.text.heading" overflowWrap="anywhere">
-                    {event.name}
-                  </Text>
-                  <Text color={event.description ? "ui.text" : "ui.text.muted"} fontSize="sm" mt={1} overflowWrap="anywhere">
-                    {event.description || "—"}
-                  </Text>
-                </Box>
-                <Button
-                  as="span"
-                  size="xs"
-                  variant="subtle"
-                  colorPalette={event.active ? "green" : "gray"}
-                  borderRadius="full"
-                  flexShrink={0}
-                >
-                  {event.active ? "Active" : "Inactive"}
-                </Button>
-              </Flex>
-
               <Stack gap={2} fontSize="sm">
+                <InfoRow label="Name" value={event.name} />
+                <InfoRow label="Description" value={event.description || "—"} />
                 <InfoRow label="Start" value={formatDateTime(event.startDate)} />
                 <InfoRow label="End" value={formatDateTime(event.endDate)} />
+                <StatusRow active={event.active} />
               </Stack>
 
               <Stack direction="row" gap={2} justify="stretch">
@@ -129,6 +111,26 @@ function InfoRow({ label, value }: { label: string; value: string }) {
       <Text color="ui.text" textAlign="end" overflowWrap="anywhere" minW={0}>
         {value}
       </Text>
+    </Flex>
+  );
+}
+
+function StatusRow({ active }: { active: boolean }) {
+  return (
+    <Flex justify="space-between" align="center" gap={3} minW={0}>
+      <Text color="ui.text.muted" fontWeight={700} flexShrink={0}>
+        Status
+      </Text>
+      <Button
+        as="span"
+        size="xs"
+        variant="subtle"
+        colorPalette={active ? "green" : "gray"}
+        borderRadius="full"
+        flexShrink={0}
+      >
+        {active ? "Active" : "Inactive"}
+      </Button>
     </Flex>
   );
 }

@@ -125,12 +125,9 @@ export function CurrentMovieRaffleCard({
               {presentedMovies.map((presentedMovie) => (
                 <Card.Root key={presentedMovie.id} variant="outline" p={3} minW={0}>
                   <Stack gap={2} minW={0}>
-                    <Text fontWeight={700} color="ui.text.heading" overflowWrap="anywhere">
-                      #{presentedMovie.presentedOrder} · {presentedMovie.movie.title}
-                    </Text>
-                    <Text fontSize="sm" color="ui.text.muted" overflowWrap="anywhere">
-                      Submitted by {userLabel(usersById.get(presentedMovie.movie.userId))}
-                    </Text>
+                    <InfoRow label="#" value={presentedMovie.presentedOrder.toString()} />
+                    <InfoRow label="Title" value={presentedMovie.movie.title} />
+                    <InfoRow label="Submitted by" value={userLabel(usersById.get(presentedMovie.movie.userId))} />
                     <InfoRow label="Status" value={presentedMovie.endedAt ? "Ended" : "Current"} />
                     <InfoRow label="Presented at" value={formatDate(presentedMovie.presentedAt)} />
                     <InfoRow label="Ended at" value={presentedMovie.endedAt ? formatDate(presentedMovie.endedAt) : "—"} />

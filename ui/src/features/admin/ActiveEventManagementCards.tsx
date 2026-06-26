@@ -47,15 +47,11 @@ export function ActiveEventManagementCards({
               {attendees.map((attendee) => (
                 <Card.Root key={attendee.id} variant="outline" p={3} minW={0}>
                   <Stack gap={3} minW={0}>
-                    <Box minW={0}>
-                      <Text fontWeight={700} color="ui.text.heading" overflowWrap="anywhere">
-                        {userLabel(usersById.get(attendee.userId))}
-                      </Text>
-                      <Text color="ui.text.muted" fontSize="sm" mt={1} overflowWrap="anywhere">
-                        {attendee.attendance || "—"}
-                      </Text>
-                    </Box>
-                    <InfoRow label="Days" value={formatDays(attendee.participatingDays)} />
+                    <Stack gap={2}>
+                      <InfoRow label="User" value={userLabel(usersById.get(attendee.userId))} />
+                      <InfoRow label="Days" value={formatDays(attendee.participatingDays)} />
+                      <InfoRow label="Attendance" value={attendee.attendance || "—"} />
+                    </Stack>
                     <Stack direction="row" gap={2}>
                       <Button size="sm" variant="subtle" onClick={() => onEditAttendee(attendee)} flex={1}>Edit</Button>
                       <Button size="sm" variant="subtle" colorPalette="red" onClick={() => onRemoveAttendee(attendee)} flex={1}>Remove</Button>
@@ -113,15 +109,9 @@ export function ActiveEventManagementCards({
               {submissions.map((submission) => (
                 <Card.Root key={submission.id} variant="outline" p={3} minW={0}>
                   <Stack gap={3} minW={0}>
-                    <Box minW={0}>
-                      <Text fontWeight={700} color="ui.text.heading" overflowWrap="anywhere">
-                        {submission.title}
-                      </Text>
-                      <Text color="ui.text.muted" fontSize="sm" mt={1} overflowWrap="anywhere">
-                        {userLabel(usersById.get(submission.userId))}
-                      </Text>
-                    </Box>
                     <Stack gap={2}>
+                      <InfoRow label="User" value={userLabel(usersById.get(submission.userId))} />
+                      <InfoRow label="Title" value={submission.title} />
                       <InfoRow label="Format" value={submission.format || "—"} />
                       <InfoRow label="Raffle tickets" value={(usersById.get(submission.userId)?.raffleTickets ?? 0).toString()} />
                     </Stack>

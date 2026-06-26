@@ -1,4 +1,4 @@
-import { Box, Button, Card, Flex, Input, Stack, Table, Text, useBreakpointValue } from "@chakra-ui/react";
+import { Button, Card, Flex, Input, Stack, Table, Text, useBreakpointValue } from "@chakra-ui/react";
 import type { ManagedUser } from "./api";
 import { createFirstLoginLink, roleColor } from "./userManagementUtils";
 
@@ -33,26 +33,11 @@ export function UserTable({
         {users.map((user) => (
           <Card.Root key={user.id} p={4} minW={0}>
             <Stack gap={4} minW={0}>
-              <Flex justify="space-between" align="flex-start" gap={3} minW={0}>
-                <Box minW={0}>
-                  <Text fontWeight={700} color="ui.text.heading" overflowWrap="anywhere">
-                    {user.username}
-                  </Text>
-                  <Text color="ui.text" fontSize="sm" mt={1} overflowWrap="anywhere">
-                    {user.realname}
-                  </Text>
-                </Box>
-                <Button
-                  as="span"
-                  size="xs"
-                  variant="subtle"
-                  colorPalette={roleColor(user.role)}
-                  borderRadius="full"
-                  flexShrink={0}
-                >
-                  {user.role}
-                </Button>
-              </Flex>
+              <Stack gap={2} fontSize="sm">
+                <InfoRow label="Username" value={user.username} />
+                <InfoRow label="Real name" value={user.realname} />
+                <RoleRow role={user.role} />
+              </Stack>
 
               <Stack gap={2}>
                 <Text fontSize="sm" color="ui.text.muted" fontWeight={700}>
@@ -238,5 +223,38 @@ export function UserTable({
           </Table.Root>
         </Table.ScrollArea>
       </Card.Root>
+  );
+}
+
+function InfoRow({ label, value }: { label: string; value: string }) {
+  return (
+    <Flex justify="space-between" align="flex-start" gap={3} minW={0}>
+      <Text color="ui.text.muted" fontWeight={700} flexShrink={0}>
+        {label}
+      </Text>
+      <Text color="ui.text" textAlign="end" overflowWrap="anywhere" minW={0}>
+        {value}
+      </Text>
+    </Flex>
+  );
+}
+
+function RoleRow({ role }: { role: ManagedUser["role"] }) {
+  return (
+    <Flex justify="space-between" align="center" gap={3} minW={0}>
+      <Text color="ui.text.muted" fontWeight={700} flexShrink={0}>
+        Role
+      </Text>
+      <Button
+        as="span"
+        size="xs"
+        variant="subtle"
+        colorPalette={roleColor(role)}
+        borderRadius="full"
+        flexShrink={0}
+      >
+        {role}
+      </Button>
+    </Flex>
   );
 }
