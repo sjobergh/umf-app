@@ -27,6 +27,29 @@ body {
   min-height: 100svh;
 }
 
+.chakra-dialog__positioner,
+.chakra-dialog__content {
+  transform: none !important;
+}
+
+.chakra-dialog__content button,
+.chakra-dialog__content input:not([type='hidden']),
+.chakra-dialog__content select {
+  min-width: 44px !important;
+  min-height: 48px !important;
+  height: 48px !important;
+}
+
+.chakra-dialog__content textarea {
+  min-width: 44px !important;
+  min-height: 48px !important;
+}
+
+.chakra-dialog__content input[type='checkbox'],
+.chakra-dialog__content input[type='radio'] {
+  width: 48px !important;
+}
+
 h1,
 h2 {
   font-family: Inter, ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;

@@ -126,7 +126,7 @@ export function DashboardPage() {
         };
       });
       setMovieForm(emptyMovieForm);
-      setNotice(submissionId ? "Movie submission updated." : "Movie submitted.");
+      setNotice(submissionId ? "Movie updated." : "Movie submitted.");
     } catch (err) {
       setError(getErrorMessage(err, "Failed to save movie submission"));
     } finally {

@@ -63,7 +63,7 @@ export function MobileMenu({
         color="ui.sidebar.text"
         zIndex={50}
         transform={isOpen ? "translateX(0)" : "translateX(-100%)"}
-        transition="transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.3s"
+        transition="transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)"
         visibility={isOpen ? "visible" : "hidden"}
         boxShadow={isOpen ? "2xl" : "none"}
         display={{ base: "flex", md: "none" }}

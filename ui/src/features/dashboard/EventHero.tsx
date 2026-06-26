@@ -1,5 +1,5 @@
 import type { ActiveEventParticipationStatus } from "@umf/shared/events";
-import { Box, Card, Flex, Heading, Text } from "@chakra-ui/react";
+import { Box, Card, Flex, Heading, Image, Text } from "@chakra-ui/react";
 import roundIcon from "../../assets/round_26.png";
 import { formatDate } from "./dashboardHelpers";
 
@@ -29,8 +29,8 @@ export function EventHero({
             Raffle ticket count: {raffleTickets}
           </Text>
         </Box>
-        <Flex boxSize={{ base: "112px", md: "156px" }} align="center" justify="center" bg="ui.accent.bg" borderRadius="2xl">
-          <img src={roundIcon} alt="UMF round mark" width="128" height="128" />
+        <Flex boxSize={{ base: "112px", md: "156px" }} align="center" justify="center" bg="ui.accent.bg" borderRadius="2xl" flexShrink={0} overflow="hidden">
+          <Image src={roundIcon} alt="UMF round mark" boxSize={{ base: "88px", md: "128px" }} maxW="100%" />
         </Flex>
       </Flex>
     </Card.Root>

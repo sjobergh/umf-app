@@ -3,7 +3,7 @@ import type {
   RateableMovieRatingListOutput,
   RateableMovieRatingListResponse,
 } from "@umf/shared/events";
-import { apiClient } from "../../api/client";
+import { apiClient } from "../../lib/apiClient";
 
 export async function fetchMyMovieRatings(eventId: number): Promise<RateableMovieRatingListOutput> {
   const result = await apiClient

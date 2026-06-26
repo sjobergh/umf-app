@@ -7,7 +7,7 @@ import type {
   UserUpdateInput,
 } from "@umf/shared/users";
 import { Role } from "@umf/shared/users";
-import { apiClient } from "../../api/client";
+import { apiClient } from "../../lib/apiClient";
 
 export type ManagedUser = UserGetOutput;
 

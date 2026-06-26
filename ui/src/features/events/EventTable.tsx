@@ -27,11 +27,11 @@ export function EventTable({
                 <StatusRow active={event.active} />
               </Stack>
 
-              <Stack direction="row" gap={2} justify="stretch">
-                <Button size="sm" variant="subtle" onClick={() => onEdit(event)} flex={1}>
+              <Stack direction={{ base: "column", sm: "row" }} gap={2} justify="stretch">
+                <Button size="sm" variant="subtle" onClick={() => onEdit(event)} flex={1} w="full">
                   Edit
                 </Button>
-                <Button size="sm" variant="subtle" colorPalette="red" onClick={() => onDelete(event)} flex={1}>
+                <Button size="sm" variant="subtle" colorPalette="red" onClick={() => onDelete(event)} flex={1} w="full">
                   Delete
                 </Button>
               </Stack>
@@ -104,11 +104,11 @@ export function EventTable({
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <Flex justify="space-between" align="flex-start" gap={3} minW={0}>
+    <Flex direction={{ base: "column", sm: "row" }} justify="space-between" align={{ base: "stretch", sm: "flex-start" }} gap={{ base: 1, sm: 3 }} minW={0}>
       <Text color="ui.text.muted" fontWeight={700} flexShrink={0}>
         {label}
       </Text>
-      <Text color="ui.text" textAlign="end" overflowWrap="anywhere" minW={0}>
+      <Text color="ui.text" textAlign={{ base: "start", sm: "end" }} overflowWrap="anywhere" minW={0}>
         {value}
       </Text>
     </Flex>
@@ -117,7 +117,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 
 function StatusRow({ active }: { active: boolean }) {
   return (
-    <Flex justify="space-between" align="center" gap={3} minW={0}>
+    <Flex direction={{ base: "column", sm: "row" }} justify="space-between" align={{ base: "flex-start", sm: "center" }} gap={{ base: 1, sm: 3 }} minW={0}>
       <Text color="ui.text.muted" fontWeight={700} flexShrink={0}>
         Status
       </Text>

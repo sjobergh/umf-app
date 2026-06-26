@@ -12,7 +12,7 @@ import type {
   PresentedMovieResponse,
 } from "@umf/shared/events";
 import type { UserGetOutput } from "@umf/shared/users";
-import { apiClient } from "../../api/client";
+import { apiClient } from "../../lib/apiClient";
 import type { UserListResponse } from "./api";
 
 export type ActiveEvent = EventOutput;

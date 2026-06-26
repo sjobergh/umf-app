@@ -31,21 +31,21 @@ export function MovieRatingsCard({
   return (
     <Card.Root minW={0}>
       <Card.Header px={{ base: 4, md: 6 }}>
-        <Heading size="lg">Movie ratings</Heading>
-        <Text color="ui.text.muted">
+        <Heading size="lg" overflowWrap="anywhere">Movie ratings</Heading>
+        <Text color="ui.text.muted" overflowWrap="anywhere">
           Ratings use 0.25 increments from 0 to 5. Movies become available after they have been presented.
         </Text>
       </Card.Header>
 
       <Card.Body px={{ base: 4, md: 6 }}>
         {loading ? (
-          <Text color="ui.text.muted">Loading ratings…</Text>
+          <Text color="ui.text.muted" overflowWrap="anywhere">Loading ratings…</Text>
         ) : !hasStatus ? (
-          <Text color="ui.text.muted">There is no active festival event right now.</Text>
+          <Text color="ui.text.muted" overflowWrap="anywhere">There is no active festival event right now.</Text>
         ) : !canRate ? (
-          <Text color="ui.text.muted">Add your active event participation before rating movies.</Text>
+          <Text color="ui.text.muted" overflowWrap="anywhere">Add your active event participation before rating movies.</Text>
         ) : !hasMovies ? (
-          <Text color="ui.text.muted">No presented movies are ready for ratings yet.</Text>
+          <Text color="ui.text.muted" overflowWrap="anywhere">No presented movies are ready for ratings yet.</Text>
         ) : (
           <Stack gap={5}>
             {movies.map((item) => {

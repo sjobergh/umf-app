@@ -74,8 +74,8 @@ export function UserTable({
                     <Text fontSize="sm" color="ui.text" overflowWrap="anywhere">
                       {createFirstLoginLink(user.signInToken)}
                     </Text>
-                    <Stack direction="row" gap={2}>
-                      <Button size="sm" variant="subtle" onClick={() => onCopyFirstLoginLink(user)} flex={1}>
+                    <Stack direction={{ base: "column", sm: "row" }} gap={2}>
+                      <Button size="sm" variant="subtle" onClick={() => onCopyFirstLoginLink(user)} flex={1} w="full">
                         Copy
                       </Button>
                       <Button
@@ -84,6 +84,7 @@ export function UserTable({
                         onClick={() => onRegenerateSignInToken(user)}
                         loading={submitting}
                         flex={1}
+                        w="full"
                       >
                         Regenerate
                       </Button>
@@ -102,11 +103,11 @@ export function UserTable({
                 )}
               </Stack>
 
-              <Stack direction="row" gap={2} justify="stretch">
-                <Button size="sm" variant="subtle" onClick={() => onEdit(user)} flex={1}>
+              <Stack direction={{ base: "column", sm: "row" }} gap={2} justify="stretch">
+                <Button size="sm" variant="subtle" onClick={() => onEdit(user)} flex={1} w="full">
                   Edit
                 </Button>
-                <Button size="sm" variant="subtle" colorPalette="red" onClick={() => onDelete(user)} flex={1}>
+                <Button size="sm" variant="subtle" colorPalette="red" onClick={() => onDelete(user)} flex={1} w="full">
                   Delete
                 </Button>
               </Stack>
@@ -228,11 +229,11 @@ export function UserTable({
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <Flex justify="space-between" align="flex-start" gap={3} minW={0}>
+    <Flex direction={{ base: "column", sm: "row" }} justify="space-between" align={{ base: "stretch", sm: "flex-start" }} gap={{ base: 1, sm: 3 }} minW={0}>
       <Text color="ui.text.muted" fontWeight={700} flexShrink={0}>
         {label}
       </Text>
-      <Text color="ui.text" textAlign="end" overflowWrap="anywhere" minW={0}>
+      <Text color="ui.text" textAlign={{ base: "start", sm: "end" }} overflowWrap="anywhere" minW={0}>
         {value}
       </Text>
     </Flex>
@@ -241,7 +242,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 
 function RoleRow({ role }: { role: ManagedUser["role"] }) {
   return (
-    <Flex justify="space-between" align="center" gap={3} minW={0}>
+    <Flex direction={{ base: "column", sm: "row" }} justify="space-between" align={{ base: "flex-start", sm: "center" }} gap={{ base: 1, sm: 3 }} minW={0}>
       <Text color="ui.text.muted" fontWeight={700} flexShrink={0}>
         Role
       </Text>

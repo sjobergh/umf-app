@@ -120,7 +120,7 @@ export function CurrentMovieRaffleCard({
 
         {presentedMovies.length > 0 && (
           <Box mt={6}>
-            <Heading size="sm" mb={3}>Presented movies</Heading>
+            <Heading size="sm" mb={3} overflowWrap="anywhere">Presented movies</Heading>
             {!showTable && <Stack gap={3} minW={0}>
               {presentedMovies.map((presentedMovie) => (
                 <Card.Root key={presentedMovie.id} variant="outline" p={3} minW={0}>
@@ -173,11 +173,11 @@ export function CurrentMovieRaffleCard({
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <Flex justify="space-between" align="flex-start" gap={3} fontSize="sm" minW={0}>
+    <Flex direction={{ base: "column", sm: "row" }} justify="space-between" align={{ base: "stretch", sm: "flex-start" }} gap={{ base: 1, sm: 3 }} fontSize="sm" minW={0}>
       <Text color="ui.text.muted" fontWeight={700} flexShrink={0}>
         {label}
       </Text>
-      <Text color="ui.text" textAlign="end" overflowWrap="anywhere" minW={0}>
+      <Text color="ui.text" textAlign={{ base: "start", sm: "end" }} overflowWrap="anywhere" minW={0}>
         {value}
       </Text>
     </Flex>

@@ -6,7 +6,7 @@ import type {
   MovieSubmissionInput,
   MovieSubmissionResponse,
 } from "@umf/shared/events";
-import { apiClient } from "../../api/client";
+import { apiClient } from "../../lib/apiClient";
 
 export async function fetchActiveEventParticipation(): Promise<ActiveEventParticipationStatus | null> {
   const result = await apiClient

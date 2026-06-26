@@ -52,9 +52,9 @@ export function ActiveEventManagementCards({
                       <InfoRow label="Days" value={formatDays(attendee.participatingDays)} />
                       <InfoRow label="Attendance" value={attendee.attendance || "—"} />
                     </Stack>
-                    <Stack direction="row" gap={2}>
-                      <Button size="sm" variant="subtle" onClick={() => onEditAttendee(attendee)} flex={1}>Edit</Button>
-                      <Button size="sm" variant="subtle" colorPalette="red" onClick={() => onRemoveAttendee(attendee)} flex={1}>Remove</Button>
+                    <Stack direction={{ base: "column", sm: "row" }} gap={2}>
+                      <Button size="sm" variant="subtle" onClick={() => onEditAttendee(attendee)} flex={1} w="full">Edit</Button>
+                      <Button size="sm" variant="subtle" colorPalette="red" onClick={() => onRemoveAttendee(attendee)} flex={1} w="full">Remove</Button>
                     </Stack>
                   </Stack>
                 </Card.Root>
@@ -115,9 +115,9 @@ export function ActiveEventManagementCards({
                       <InfoRow label="Format" value={submission.format || "—"} />
                       <InfoRow label="Raffle tickets" value={(usersById.get(submission.userId)?.raffleTickets ?? 0).toString()} />
                     </Stack>
-                    <Stack direction="row" gap={2}>
-                      <Button size="sm" variant="subtle" onClick={() => onEditSubmission(submission)} flex={1}>Edit</Button>
-                      <Button size="sm" variant="subtle" colorPalette="red" onClick={() => onRemoveSubmission(submission)} flex={1}>Remove</Button>
+                    <Stack direction={{ base: "column", sm: "row" }} gap={2}>
+                      <Button size="sm" variant="subtle" onClick={() => onEditSubmission(submission)} flex={1} w="full">Edit</Button>
+                      <Button size="sm" variant="subtle" colorPalette="red" onClick={() => onRemoveSubmission(submission)} flex={1} w="full">Remove</Button>
                     </Stack>
                   </Stack>
                 </Card.Root>
@@ -197,11 +197,11 @@ function ManagementCard({
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <Flex justify="space-between" align="flex-start" gap={3} fontSize="sm" minW={0}>
+    <Flex direction={{ base: "column", sm: "row" }} justify="space-between" align={{ base: "stretch", sm: "flex-start" }} gap={{ base: 1, sm: 3 }} fontSize="sm" minW={0}>
       <Text color="ui.text.muted" fontWeight={700} flexShrink={0}>
         {label}
       </Text>
-      <Text color="ui.text" textAlign="end" overflowWrap="anywhere" minW={0}>
+      <Text color="ui.text" textAlign={{ base: "start", sm: "end" }} overflowWrap="anywhere" minW={0}>
         {value}
       </Text>
     </Flex>

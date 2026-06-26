@@ -3,7 +3,7 @@ import type {
   LoginRequest,
   LoginResponse,
 } from "@umf/shared/auth";
-import { apiClient } from "../../api/client";
+import { apiClient } from "../../lib/apiClient";
 import type { UserAuth } from "@umf/shared/users";
 
 export async function loginApi(request: LoginRequest): Promise<LoginResponse> {

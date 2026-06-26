@@ -4,7 +4,7 @@ import type {
   EventOutput,
   EventResponse,
 } from "@umf/shared/events";
-import { apiClient } from "../../api/client";
+import { apiClient } from "../../lib/apiClient";
 
 export type ManagedEvent = EventOutput;
 

@@ -105,14 +105,14 @@ export function RatingsPage() {
   };
 
   return (
-    <Stack gap={6}>
+    <Stack gap={6} minW={0}>
       <RatingsHeader hasStatus={Boolean(status)} badgeLabel={badgeLabel} />
 
       {error && (
         <Card.Root bg="red.50" borderColor="red.200" p={4}>
           <Stack gap={3}>
-            <Text color="red.800">{error}</Text>
-            <Button size="sm" variant="subtle" alignSelf="flex-start" onClick={loadRatings}>
+            <Text color="red.800" overflowWrap="anywhere">{error}</Text>
+            <Button size="sm" variant="subtle" alignSelf={{ base: "stretch", sm: "flex-start" }} onClick={loadRatings}> 
               Retry
             </Button>
           </Stack>
@@ -121,7 +121,7 @@ export function RatingsPage() {
 
       {notice && (
         <Card.Root bg="green.50" borderColor="green.200" p={4}>
-          <Text color="green.800">{notice}</Text>
+          <Text color="green.800" overflowWrap="anywhere">{notice}</Text>
         </Card.Root>
       )}
 
