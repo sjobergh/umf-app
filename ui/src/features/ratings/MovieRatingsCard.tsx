@@ -65,7 +65,14 @@ export function MovieRatingsCard({
                         </Text>
                       </Box>
 
-                      <Box overflowX="auto" maxW="full">
+                      <Box
+                        w="full"
+                        maxW="full"
+                        minW={0}
+                        overflowX="hidden"
+                        display="flex"
+                        justifyContent={{ base: "center", sm: "flex-start" }}
+                      >
                         <MovieRatingTrack
                           value={value.rating}
                           onChange={(nextValue) => onSetMovieRating(item.presentedMovie.id, nextValue)}
@@ -75,12 +82,14 @@ export function MovieRatingsCard({
                         />
                       </Box>
 
-                      <FilmCheckbox
-                        checked={value.refrained}
-                        disabled={saving}
-                        onChange={(event) => onSetMovieRefrained(item.presentedMovie.id, event.currentTarget.checked)}
-                        label="I did not see this movie"
-                      />
+                      <Box minW={0} maxW="full">
+                        <FilmCheckbox
+                          checked={value.refrained}
+                          disabled={saving}
+                          onChange={(event) => onSetMovieRefrained(item.presentedMovie.id, event.currentTarget.checked)}
+                          label="I did not see this movie"
+                        />
+                      </Box>
                     </Stack>
                   </Card.Body>
                 </Card.Root>

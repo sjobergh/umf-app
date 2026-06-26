@@ -89,9 +89,9 @@ export function SideNav({
       boxShadow="8px 0 28px rgba(8, 6, 13, 0.16)"
     >
       {!isCollapsed && (
-        <Flex align="center" gap={3} px={4} pt={4} pb={2}>
-          <Image src={filmIcon} alt="UMF film mark" boxSize="42px" objectFit="contain" />
-          <Box>
+        <Flex align="center" gap={3} px={4} pt={4} pb={2} minW={0}>
+          <Image src={filmIcon} alt="UMF film mark" boxSize="42px" objectFit="contain" flexShrink={0} />
+          <Box minW={0}>
             <Text color="white" fontWeight={800} lineHeight="1">
               Festival
             </Text>
@@ -163,6 +163,7 @@ export function SideNav({
                         minW="44px"
                         variant="ghost"
                         justifyContent={isCollapsed ? "center" : "flex-start"}
+                        gap={isCollapsed ? 0 : 3}
                         bg={isActive ? "ui.accent" : "transparent"}
                         color={isActive ? "ui.accent.text" : "ui.sidebar.muted"}
                         borderRadius="xl"
@@ -182,6 +183,7 @@ export function SideNav({
                               fontSize="sm"
                               fontWeight={isActive ? 600 : 400}
                               flex={1}
+                              minW={0}
                               textAlign="start"
                               overflow="hidden"
                               textOverflow="ellipsis"

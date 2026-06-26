@@ -13,8 +13,8 @@
   --movie-rating-border: #262629;
   --movie-rating-slice: 10px;
   --movie-rating-reel: 40px;
-  --movie-rating-gap: 12px;
-  --movie-rating-pad-x: 16px;
+  --movie-rating-gap: 10px;
+  --movie-rating-pad-x: 12px;
   --movie-rating-pad-y: 12px;
   --movie-rating-track-height: 52px;
 
@@ -25,6 +25,7 @@
   align-items: center;
   padding: var(--movie-rating-pad-y) var(--movie-rating-pad-x);
   margin-top: 45px;
+  width: fit-content;
   max-width: 100%;
   min-height: 44px;
   box-sizing: border-box;
@@ -181,6 +182,7 @@
   top: 0;
   bottom: 0;
   width: 24px;
+  min-height: 44px;
   z-index: 10;
 }
 
@@ -208,11 +210,16 @@
 
 @media (max-width: 380px) {
   .movie-rating-track {
-    --movie-rating-slice: 9px;
-    --movie-rating-reel: 36px;
-    --movie-rating-gap: 8px;
-    --movie-rating-pad-x: 10px;
+    --movie-rating-slice: 8px;
+    --movie-rating-reel: 32px;
+    --movie-rating-gap: 7px;
+    --movie-rating-pad-x: 8px;
     --movie-rating-pad-y: 10px;
     --movie-rating-track-height: 48px;
+    margin-top: 42px;
+  }
+
+  .movie-rating-track__display-strip {
+    top: -42px;
   }
 }

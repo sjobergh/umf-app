@@ -33,6 +33,7 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
           p={2}
           minW="44px"
           minH="44px"
+          flexShrink={0}
           color="ui.accent"
           _hover={{ bg: "ui.accent.bg" }}
           aria-label="Open navigation"
@@ -55,10 +56,11 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
             align="center"
             justify="center"
             overflow="hidden"
+            flexShrink={0}
           >
             <Image src={flagIcon} alt="UMF flag" boxSize="32px" objectFit="contain" />
           </Flex>
-          <Box display={{ base: "none", sm: "block" }}>
+          <Box display={{ base: "none", sm: "block" }} minW={0}>
             <Text fontWeight={800} fontSize="lg" color="ui.text.heading" lineHeight="1">
               UMF
             </Text>
@@ -71,7 +73,7 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
 
       <Menu.Root>
         <Menu.Trigger asChild>
-          <Button variant="ghost" size="sm" minW="44px" minH="44px" aria-label="Open user menu" _hover={{ bg: "ui.accent.bg" }}>
+          <Button variant="ghost" size="sm" minW="44px" minH="44px" flexShrink={0} aria-label="Open user menu" _hover={{ bg: "ui.accent.bg" }}>
             <Avatar.Root size="sm" color="ui.accent.text" bg="ui.accent">
               <Avatar.Fallback>{initial}</Avatar.Fallback>
             </Avatar.Root>
@@ -93,18 +95,18 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
         </Menu.Trigger>
 
         <Menu.Positioner>
-          <Menu.Content p={2} borderRadius="xl" bg="ui.surface" borderColor="ui.border" boxShadow="soft">
+          <Menu.Content p={2} borderRadius="xl" bg="ui.surface" borderColor="ui.border" boxShadow="soft" maxW="calc(100vw - 24px)">
             {user && (
-              <Box px={3} py={2} borderBottom="1px solid" borderColor="ui.border">
-                <Text fontWeight={700} fontSize="sm" color="ui.text.heading">
+              <Box px={3} py={2} borderBottom="1px solid" borderColor="ui.border" minW={0}>
+                <Text fontWeight={700} fontSize="sm" color="ui.text.heading" overflowWrap="anywhere">
                   {user.username}
                 </Text>
-                <Text fontSize="xs" color="ui.text.muted">
+                <Text fontSize="xs" color="ui.text.muted" overflowWrap="anywhere">
                   {user.role}
                 </Text>
               </Box>
             )}
-            <Menu.Item value="logout" onClick={logout} color="ui.text">
+            <Menu.Item value="logout" onClick={logout} color="ui.text" minH="44px">
               Sign out
             </Menu.Item>
           </Menu.Content>

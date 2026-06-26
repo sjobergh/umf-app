@@ -58,7 +58,7 @@ export function MobileMenu({
         left={0}
         bottom={0}
         w="280px"
-        maxW="84vw"
+        maxW="calc(100vw - 24px)"
         bg="ui.sidebar.bg"
         color="ui.sidebar.text"
         zIndex={50}
@@ -73,9 +73,9 @@ export function MobileMenu({
         aria-modal="true"
         aria-label="Navigation"
       >
-        <Flex justify="space-between" align="center" p={3} borderBottom="1px solid" borderColor="rgba(255, 255, 255, 0.12)" gap={2}>
+        <Flex justify="space-between" align="center" p={3} borderBottom="1px solid" borderColor="rgba(255, 255, 255, 0.12)" gap={2} minW={0}>
           <Flex align="center" gap={3} minW={0}>
-            <Image src={filmIcon} alt="UMF film mark" boxSize="38px" objectFit="contain" />
+            <Image src={filmIcon} alt="UMF film mark" boxSize="38px" objectFit="contain" flexShrink={0} />
             <Box minW={0}>
               <Text fontWeight={800} fontSize="lg" color="white" lineHeight="1">
                 UMF
@@ -110,14 +110,18 @@ export function MobileMenu({
                   <Button
                     key={item.id}
                     w="full"
+                    h="auto"
                     justifyContent="space-between"
+                    alignItems="center"
+                    gap={2}
                     variant="ghost"
                     bg={isActive ? "ui.accent" : "transparent"}
                     color={isActive ? "ui.accent.text" : "ui.sidebar.muted"}
                     borderRadius="xl"
-                    px={4}
+                    px={{ base: 3, sm: 4 }}
                     py={3}
                     minH="44px"
+                    whiteSpace="normal"
                     onClick={() => {
                       onItemSelect(item.id);
                       onClose();
@@ -126,7 +130,15 @@ export function MobileMenu({
                     disabled={item.comingSoon}
                     _disabled={{ opacity: 0.56, cursor: "not-allowed" }}
                   >
-                    <Text fontSize="sm" fontWeight={isActive ? 700 : 500} overflow="hidden" textOverflow="ellipsis" whiteSpace="nowrap">
+                    <Text
+                      fontSize="sm"
+                      fontWeight={isActive ? 700 : 500}
+                      lineHeight="1.25"
+                      minW={0}
+                      flex={1}
+                      textAlign="start"
+                      overflowWrap="anywhere"
+                    >
                       {item.label}
                     </Text>
                     {item.comingSoon && (

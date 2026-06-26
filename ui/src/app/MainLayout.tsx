@@ -118,7 +118,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
           minW={0}
           bg="linear-gradient(145deg, #fbfaf9 0%, #f4f1ee 52%, #efe6ff 100%)"
         >
-          <Box maxW="1280px" mx="auto" minW={0}>{children}</Box>
+          <Box maxW="1280px" mx="auto" minW={0} w="full">{children}</Box>
         </Box>
       </Flex>
     </Box>
