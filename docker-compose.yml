@@ -1,0 +1,42 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      network: host
+    env_file:
+      - .env.dev.example
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      JWT_EXPIRARY: ${JWT_EXPIRARY:-15m}
+      JWT_REFRESH_EXPIRARY: ${JWT_REFRESH_EXPIRARY:-7}
+    volumes:
+      - umf-db:/app/api/data
+      - umf-logs:/app/api/logs
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  ui:
+    build:
+      context: .
+      dockerfile: ui/Dockerfile
+      network: host
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api/}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${UI_PORT:-8080}:8080"
+
+volumes:
+  umf-db:
+  umf-logs:
