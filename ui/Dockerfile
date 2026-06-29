@@ -18,8 +18,8 @@ COPY ui/src ./ui/src
 COPY ui/public ./ui/public
 COPY ui/index.html ./ui/index.html
 
-ARG PUBLIC_API_URL
-ENV VITE_API_URL=$PUBLIC_API_URL
+ARG VITE_API_URL=/api/
+ENV VITE_API_URL=${VITE_API_URL}
 
 RUN pnpm --filter @umf/shared build && pnpm --filter ui build
 

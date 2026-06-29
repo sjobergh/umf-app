@@ -47,6 +47,8 @@ umf/
   - Dashboard page integrates active event participation and event/movie submission data.
 - Raffle
   - Raffle for choosing the next movie for viewing based on user's raffle tickets.
+- Ratings
+  - Participating users can rate movies that shown during the active event
 
 ## Shared Package (`shared/`)
 
@@ -128,6 +130,12 @@ pnpm run db:migrate
 pnpm run db:bootstrap
 ```
 
+## Deployment
+
+- Production deployment will run on the production server with Docker.
+- API and UI can be deployed separately and can be on different hosts
+- A reverse proxy is managed outside of this project.
+
 ## Conventions
 
 - Add shared contracts in `shared/` first, then use them in API and UI.
@@ -140,4 +148,4 @@ pnpm run db:bootstrap
 
 ## Not Yet Implemented
 
-- Movie ratings/scoring.
+- Movie ratings overview.

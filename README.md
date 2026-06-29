@@ -64,10 +64,19 @@ pnpm run dev
 git pull origin master
 ```
 
-## 2. Build images
+## 2. Prepare environment
 
 ```bash
-docker compose -f docker-compose.dev.yml build
+cp .env.example .env
+```
+Fill empty fields according to host domain and reverse proxy.
+
+`VITE_API_URL` is embedded into the UI image during build, so set it before building the images.
+
+## 3. Build images
+
+```bash
+docker compose --env-file .env -f docker-compose.dev.yml build
 ```
 
 If building locally and transferring images to server
@@ -80,13 +89,6 @@ On server:
 docker load < umf-api.tar.gz
 docker load < umf-ui.tar.gz
 ```
-
-## 3. Prepare environment
-
-```bash
-cp .env.example .env
-```
-Fill empty fields according to host domain and reverse proxy
 
 ## 4. Run
 ```bash
