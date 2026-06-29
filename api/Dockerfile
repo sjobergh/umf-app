@@ -39,6 +39,9 @@ COPY --from=build /app ./
 
 WORKDIR /app/api
 
+RUN pnpm db:migrate \
+  && pnpm db:bootstrap
+
 EXPOSE 3000
 
-CMD ["sh", "-c", "pnpm db:migrate && pnpm db:bootstrap && pnpm start"]
+CMD ["sh", "-c", "pnpm db:migrate && pnpm start"]
