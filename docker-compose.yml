@@ -1,11 +1,6 @@
 services:
   api:
-    build:
-      context: .
-      dockerfile: api/Dockerfile
-      network: host
-    env_file:
-      - .env.dev.example
+    image: umf-api:latest
     environment:
       NODE_ENV: production
       PORT: 3000
@@ -25,15 +20,9 @@ services:
       start_period: 10s
 
   ui:
-    build:
-      context: .
-      dockerfile: ui/Dockerfile
-      network: host
-      args:
-        VITE_API_URL: ${VITE_API_URL:-/api/}
-    depends_on:
-      api:
-        condition: service_healthy
+    image: umf-ui:latest
+    environment:
+      VITE_API_URL: ${VITE_API_URL}:-http://localhost:3000/api
     ports:
       - "${UI_PORT:-8080}:8080"
 

@@ -8,8 +8,10 @@ import {
 } from "../features/auth/storage";
 import type { LoginResponse, RefreshRequest } from "@umf/shared/auth";
 
+const apiBaseUrl = import.meta.env.VITE_API_URL || "/api/";
+
 export const apiClient = ky.create({
-  baseUrl: "/api/",
+  baseUrl: apiBaseUrl,
   hooks: {
     beforeRequest: [addAuth],
     afterResponse: [retryRefreshToken],

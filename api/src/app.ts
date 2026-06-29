@@ -1,6 +1,7 @@
 import express, { Application, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 //import helmet from 'helmet';
+import { config } from './config.js';
 import { logger } from './utils/logger.js';
 
 // Import routes
@@ -18,7 +19,9 @@ export const app: Application = express();
 
 // Middleware
 //app.use(helmet()); // Security headers
-app.use(cors()); // Enable CORS
+app.use(cors({
+  origin: config.corsAllowedOrigins.length > 0 ? config.corsAllowedOrigins : true,
+})); // Enable CORS
 app.use(express.json({ limit: '10mb' })); // Parse JSON bodies
 app.use(express.urlencoded({ extended: true, limit: '10mb' })); // Parse URL-encoded bodies
 

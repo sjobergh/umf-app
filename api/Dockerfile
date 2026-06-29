@@ -4,8 +4,8 @@ FROM node:24.18.0-bookworm-slim AS build
 
 WORKDIR /app
 
+#&& apt-get install -y --no-install-recommends python3 make g++ \
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 make g++ \
     && rm -rf /var/lib/apt/lists/* \
     && npm install -g pnpm@11.3.0
 
@@ -39,9 +39,6 @@ COPY --from=build /app ./
 
 WORKDIR /app/api
 
-RUN pnpm db:migrate \
-  && pnpm db:bootstrap
-
 EXPOSE 3000
 
-CMD ["sh", "-c", "pnpm db:migrate && pnpm start"]
+CMD ["sh", "-c", "pnpm db:migrate && pnpm db:bootstrap && pnpm start"]

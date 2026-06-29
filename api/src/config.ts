@@ -9,5 +9,8 @@ export const config = {
   jwtSecret: process.env.JWT_SECRET || 'default_jwt_secret_key',
   jwtExpirary: process.env.JWT_EXPIRARY || '15m',
   jwtRefreshExpiraryDays: Number(process.env.JWT_REFRESH_EXPIRARY) || 7,
-  databasePath: process.env.DATABASE_PATH || 'data/sqlite.db',
+  databasePath: process.env.UMF_DB_PATH || process.env.DATABASE_PATH || 'data/sqlite.db',
+  corsAllowedOrigins: process.env.CORS_ALLOWED_ORIGINS?.split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean) || [],
 };
