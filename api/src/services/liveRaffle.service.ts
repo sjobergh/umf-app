@@ -50,6 +50,7 @@ type CandidateRow = {
 const DEFAULT_RAFFLE_DURATION_MS = 9000;
 const MIN_SPIN_COUNT = 5;
 const SPIN_VARIATION = 3;
+const WHEEL_GRADIENT_START_DEG = -90;
 const completionTimers = new Map<string, ReturnType<typeof setTimeout>>();
 const raffleClients = new Map<number, Set<Response>>();
 
@@ -242,6 +243,10 @@ function pickWinner(candidates: LiveRaffleCandidate[]): LiveRaffleCandidate | nu
   }) ?? null;
 }
 
+function normalizeDegrees(value: number): number {
+  return ((value % 360) + 360) % 360;
+}
+
 function calculateFinalRotation(candidates: LiveRaffleCandidate[], winnerMovieSubmissionId: number): number {
   const totalTickets = candidates.reduce((sum, candidate) => sum + candidate.raffleTickets, 0);
   let cumulativeDegrees = 0;
@@ -252,7 +257,9 @@ function calculateFinalRotation(candidates: LiveRaffleCandidate[], winnerMovieSu
     const sweep = (candidate.raffleTickets / totalTickets) * 360;
     if (candidate.movieSubmissionId === winnerMovieSubmissionId) {
       const center = cumulativeDegrees + sweep / 2;
-      const landingRotation = (360 - center + 360) % 360;
+      // The UI wheel uses `conic-gradient(from -90deg, ...)`; include that visual offset
+      // so the fixed top pointer lands in the middle of the winning segment, not on an edge.
+      const landingRotation = normalizeDegrees(-(WHEEL_GRADIENT_START_DEG + center));
       const spins = MIN_SPIN_COUNT + Math.floor(Math.random() * SPIN_VARIATION);
       return spins * 360 + landingRotation;
     }

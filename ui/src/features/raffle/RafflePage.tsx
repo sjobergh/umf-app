@@ -115,7 +115,7 @@ export function RafflePage() {
         </Card.Root>
       )}
 
-      {activeEvent && session && <RaffleWheel session={session} />}
+      {activeEvent && session && <RaffleWheel key={session.id} session={session} />}
 
       {activeEvent && !session && (
         <Card.Root p={8} textAlign="center" borderColor="ui.border" boxShadow="soft">

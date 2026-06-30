@@ -59,7 +59,7 @@ export function CurrentMovieRaffleCard({
       <Card.Body pt={0} px={{ base: 4, md: 6 }}>
         {raffleSession && raffleSession.status === LiveRaffleStatus.SPINNING && (
           <Box mb={6}>
-            <RaffleWheel session={raffleSession} />
+            <RaffleWheel key={raffleSession.id} session={raffleSession} />
           </Box>
         )}
 
