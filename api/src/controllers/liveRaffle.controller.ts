@@ -1,11 +1,12 @@
 import { LiveRaffleStreamEvent } from "@umf/shared/events";
+import { Role } from "@umf/shared/users";
 import type { Response } from "express";
 
 import type { AuthRequest } from "../middleware/authenticate.js";
 import {
   addRaffleClient,
   eventExists,
-  getLiveRaffleState,
+  getLiveRaffleStateForAudience,
   startLiveRaffleSession,
   writeRaffleSseEvent,
 } from "../services/liveRaffle.service.js";
@@ -18,6 +19,10 @@ function parseId(value: unknown): number | null {
 function sendError(res: Response, err: unknown, fallback: string): void {
   const error = err as Error & { status?: number };
   res.status(error.status ?? 500).json({ success: false, error: error.message || fallback });
+}
+
+function canSeeMovieNames(req: AuthRequest): boolean {
+  return req.auth?.role === Role.ADMIN;
 }
 
 export async function getRaffleState(req: AuthRequest, res: Response): Promise<void> {
@@ -33,7 +38,7 @@ export async function getRaffleState(req: AuthRequest, res: Response): Promise<v
   }
 
   try {
-    res.status(200).json({ success: true, data: await getLiveRaffleState(eventId) });
+    res.status(200).json({ success: true, data: await getLiveRaffleStateForAudience(eventId, canSeeMovieNames(req)) });
   } catch (err) {
     sendError(res, err, "Failed to load raffle state");
   }
@@ -86,11 +91,12 @@ export async function streamRaffleState(req: AuthRequest, res: Response): Promis
   res.setHeader("Connection", "keep-alive");
   res.flushHeaders?.();
 
-  const cleanup = addRaffleClient(eventId, res);
+  const revealMovieNames = canSeeMovieNames(req);
+  const cleanup = addRaffleClient(eventId, res, revealMovieNames);
   req.on("close", cleanup);
 
   try {
-    writeRaffleSseEvent(res, LiveRaffleStreamEvent.STATE, await getLiveRaffleState(eventId));
+    writeRaffleSseEvent(res, LiveRaffleStreamEvent.STATE, await getLiveRaffleStateForAudience(eventId, revealMovieNames));
   } catch (err) {
     writeRaffleSseEvent(res, LiveRaffleStreamEvent.STATE, {
       session: null,

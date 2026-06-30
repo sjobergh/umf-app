@@ -52,7 +52,8 @@ const MIN_SPIN_COUNT = 5;
 const SPIN_VARIATION = 3;
 const WHEEL_GRADIENT_START_DEG = -90;
 const completionTimers = new Map<string, ReturnType<typeof setTimeout>>();
-const raffleClients = new Map<number, Set<Response>>();
+type RaffleClient = { res: Response; canSeeMovieNames: boolean };
+const raffleClients = new Map<number, Set<RaffleClient>>();
 
 function serializeNullableDate(value: Date | string | null): string | null {
   if (value === null) return null;
@@ -147,6 +148,76 @@ function toLiveRaffleSession(row: RaffleSession): LiveRaffleSession {
     finalRotationDeg: row.final_rotation_deg,
     presentedMovieId: row.presented_movie_id,
   };
+}
+
+function isMovieNameVisible(movie: PresentedMovieOutput): boolean {
+  return movie.status !== PresentedMovieStatus.RAFFLED;
+}
+
+function redactedPresentedMovie(movie: PresentedMovieOutput): PresentedMovieOutput {
+  if (isMovieNameVisible(movie)) return movie;
+
+  return {
+    ...movie,
+    movieSubmissionId: 0,
+    movie: {
+      ...movie.movie,
+      id: 0,
+      title: "Movie pending acceptance",
+      imdbId: null,
+      format: null,
+    },
+  };
+}
+
+export function redactLiveRaffleState(state: LiveRaffleState): LiveRaffleState {
+  const visibleMoviesBySubmissionId = new Map(
+    state.presentedMovies
+      .filter(isMovieNameVisible)
+      .map((movie) => [movie.movieSubmissionId, movie.movie] as const),
+  );
+  const winnerIndex = state.session?.candidates.findIndex(
+    (candidate) => candidate.movieSubmissionId === state.session?.winnerMovieSubmissionId,
+  ) ?? -1;
+
+  return {
+    session: state.session
+      ? {
+          ...state.session,
+          winnerMovieSubmissionId: winnerIndex >= 0 ? winnerIndex + 1 : 0,
+          candidates: state.session.candidates.map((candidate, index) => {
+            const visibleMovie = visibleMoviesBySubmissionId.get(candidate.movieSubmissionId);
+            return {
+              ...candidate,
+              movieSubmissionId: index + 1,
+              title: visibleMovie?.title ?? `Movie #${index + 1}`,
+              format: visibleMovie?.format ?? null,
+            };
+          }),
+        }
+      : null,
+    currentMovie: state.currentMovie ? redactedPresentedMovie(state.currentMovie) : null,
+    presentedMovies: state.presentedMovies.map(redactedPresentedMovie),
+  };
+}
+
+function liveRaffleStateForAudience(state: LiveRaffleState, canSeeMovieNames: boolean): LiveRaffleState {
+  return canSeeMovieNames ? state : redactLiveRaffleState(state);
+}
+
+function raffleEventDataForAudience(data: unknown, canSeeMovieNames: boolean): unknown {
+  if (canSeeMovieNames) return data;
+  if (
+    data &&
+    typeof data === "object" &&
+    "session" in data &&
+    "currentMovie" in data &&
+    "presentedMovies" in data
+  ) {
+    return redactLiveRaffleState(data as LiveRaffleState);
+  }
+
+  return data;
 }
 
 async function getLatestPresentedMovie(executor: DbExecutor, eventId: number) {
@@ -480,6 +551,13 @@ export async function getLiveRaffleState(eventId: number): Promise<LiveRaffleSta
   return { session, currentMovie, presentedMovies };
 }
 
+export async function getLiveRaffleStateForAudience(
+  eventId: number,
+  canSeeMovieNames: boolean,
+): Promise<LiveRaffleState> {
+  return liveRaffleStateForAudience(await getLiveRaffleState(eventId), canSeeMovieNames);
+}
+
 export async function eventExists(eventId: number): Promise<boolean> {
   const event = await db
     .selectFrom(eventTable)
@@ -495,9 +573,10 @@ export function writeRaffleSseEvent(res: Response, event: LiveRaffleStreamEvent,
   res.write(`data: ${JSON.stringify(data)}\n\n`);
 }
 
-export function addRaffleClient(eventId: number, res: Response): () => void {
-  const clients = raffleClients.get(eventId) ?? new Set<Response>();
-  clients.add(res);
+export function addRaffleClient(eventId: number, res: Response, canSeeMovieNames: boolean): () => void {
+  const clients = raffleClients.get(eventId) ?? new Set<RaffleClient>();
+  const client = { res, canSeeMovieNames };
+  clients.add(client);
   raffleClients.set(eventId, clients);
 
   const heartbeat = setInterval(() => {
@@ -506,7 +585,7 @@ export function addRaffleClient(eventId: number, res: Response): () => void {
 
   return () => {
     clearInterval(heartbeat);
-    clients.delete(res);
+    clients.delete(client);
     if (clients.size === 0) raffleClients.delete(eventId);
   };
 }
@@ -520,6 +599,6 @@ export async function broadcastRaffleEvent(
   if (!clients || clients.size === 0) return;
 
   for (const client of clients) {
-    writeRaffleSseEvent(client, event, data);
+    writeRaffleSseEvent(client.res, event, raffleEventDataForAudience(data, client.canSeeMovieNames));
   }
 }

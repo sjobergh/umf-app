@@ -1,7 +1,9 @@
 import request from "supertest";
 import { describe, expect, it } from "vitest";
+import { LiveRaffleStatus, PresentedMovieStatus } from "@umf/shared/events";
 import { Role } from "@umf/shared/users";
 import { app } from "../app.js";
+import { db } from "../db/db.js";
 import { generateAccessToken } from "../utils/jwt.js";
 import { seedActiveEventScenario } from "../test/seedTestData.js";
 import { mockPasswords } from "../../../test/fixtures/mockData";
@@ -9,6 +11,59 @@ import { mockPasswords } from "../../../test/fixtures/mockData";
 function authHeader(user: { id: number; username: string; role: string }): string {
   const role = user.role === Role.ADMIN ? Role.ADMIN : Role.USER;
   return `Bearer ${generateAccessToken({ userId: user.id, username: user.username, role })}`;
+}
+
+async function seedCompletedRaffle(scenario: Awaited<ReturnType<typeof seedActiveEventScenario>>, status = PresentedMovieStatus.RAFFLED): Promise<void> {
+  const now = new Date("2026-08-07T18:00:00.000Z").toISOString();
+  const candidates = [
+    {
+      movieSubmissionId: scenario.movieSubmission.id,
+      title: scenario.movieSubmission.title,
+      format: scenario.movieSubmission.format,
+      userId: scenario.user.id,
+      submitterName: scenario.user.realname,
+      raffleTickets: scenario.user.raffleTickets,
+    },
+    {
+      movieSubmissionId: scenario.otherMovieSubmission.id,
+      title: scenario.otherMovieSubmission.title,
+      format: scenario.otherMovieSubmission.format,
+      userId: scenario.otherUser.id,
+      submitterName: scenario.otherUser.realname,
+      raffleTickets: scenario.otherUser.raffleTickets,
+    },
+  ];
+
+  await db
+    .insertInto("presented_movies")
+    .values({
+      id: 1,
+      event_id: scenario.activeEvent.id,
+      movie_submission_id: scenario.movieSubmission.id,
+      presented_order: 1,
+      presented_at: now,
+      ended_at: null,
+      status,
+    })
+    .execute();
+
+  await db
+    .insertInto("raffle_sessions")
+    .values({
+      id: "test-raffle-session",
+      event_id: scenario.activeEvent.id,
+      status: LiveRaffleStatus.COMPLETED,
+      started_at: now,
+      reveal_at: now,
+      duration_ms: 9000,
+      candidates_json: JSON.stringify(candidates),
+      winner_movie_submission_id: scenario.movieSubmission.id,
+      final_rotation_deg: 1800,
+      presented_movie_id: 1,
+      created_at: now,
+      updated_at: now,
+    })
+    .execute();
 }
 
 describe("auth routes with seeded users", () => {
@@ -198,5 +253,49 @@ describe("movie submissions with mock data", () => {
       .set("Authorization", authHeader(scenario.user))
       .send({ title: "Not allowed" })
       .expect(403);
+  });
+});
+
+describe("live raffle state movie visibility", () => {
+  it("hides raffled movie names from regular users before acceptance", async () => {
+    const scenario = await seedActiveEventScenario();
+    await seedCompletedRaffle(scenario);
+
+    const response = await request(app)
+      .get(`/api/events/${scenario.activeEvent.id}/raffle/state`)
+      .set("Authorization", authHeader(scenario.user))
+      .expect(200);
+
+    expect(response.body.data.session.candidates.map((candidate: { title: string }) => candidate.title)).toEqual([
+      "Movie #1",
+      "Movie #2",
+    ]);
+    expect(response.body.data.currentMovie.movie.title).toBe("Movie pending acceptance");
+    expect(JSON.stringify(response.body.data)).not.toContain(scenario.movieSubmission.title);
+    expect(JSON.stringify(response.body.data)).not.toContain(scenario.otherMovieSubmission.title);
+  });
+
+  it("reveals movie names to admins and after the movie is accepted", async () => {
+    const scenario = await seedActiveEventScenario();
+    await seedCompletedRaffle(scenario, PresentedMovieStatus.ACCEPTED);
+
+    const userResponse = await request(app)
+      .get(`/api/events/${scenario.activeEvent.id}/raffle/state`)
+      .set("Authorization", authHeader(scenario.user))
+      .expect(200);
+
+    expect(userResponse.body.data.currentMovie.movie.title).toBe(scenario.movieSubmission.title);
+    expect(userResponse.body.data.session.candidates[0].title).toBe(scenario.movieSubmission.title);
+    expect(userResponse.body.data.session.candidates[1].title).toBe("Movie #2");
+
+    const adminResponse = await request(app)
+      .get(`/api/events/${scenario.activeEvent.id}/raffle/state`)
+      .set("Authorization", authHeader(scenario.admin))
+      .expect(200);
+
+    expect(adminResponse.body.data.session.candidates.map((candidate: { title: string }) => candidate.title)).toEqual([
+      scenario.movieSubmission.title,
+      scenario.otherMovieSubmission.title,
+    ]);
   });
 });
