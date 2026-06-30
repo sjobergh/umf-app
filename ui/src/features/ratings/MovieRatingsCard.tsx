@@ -1,7 +1,9 @@
 import type { RateableMovieRatingOutput } from "@umf/shared/events";
-import { Box, Button, Card, Heading, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Card, Flex, Heading, Image, Stack, Text } from "@chakra-ui/react";
+import { useEffect, useState } from "react";
 import { FilmCheckbox } from "../../components/FilmCheckbox";
 import { MovieRatingTrack } from "../../components/MovieRatingTrack";
+import { fetchMovieThumbnail } from "./api";
 import { formatDateTime } from "./ratingsHelpers";
 import type { RatingCategory, RatingFormValue } from "./types";
 
@@ -9,6 +11,73 @@ const ratingCategoryOptions: { key: RatingCategory; label: string; ariaLabelPref
   { key: "bestMovieRating", label: "Best movie", ariaLabelPrefix: "Best movie rating for" },
   { key: "bestAtmosphereRating", label: "Best atmosphere", ariaLabelPrefix: "Best atmosphere rating for" },
 ];
+
+type RateableMovie = RateableMovieRatingOutput["presentedMovie"]["movie"];
+
+function MovieThumbnail({ movie }: { movie: RateableMovie }) {
+  const [thumbnailSrc, setThumbnailSrc] = useState<string | null>(null);
+  const [thumbnailFailed, setThumbnailFailed] = useState(false);
+
+  useEffect(() => {
+    let isActive = true;
+    let objectUrl: string | null = null;
+
+    setThumbnailSrc(null);
+    setThumbnailFailed(false);
+
+    if (!movie.thumbnailUrl) {
+      return () => {
+        isActive = false;
+      };
+    }
+
+    void fetchMovieThumbnail(movie.eventId, movie.id)
+      .then((blob) => {
+        if (!isActive) return;
+        objectUrl = URL.createObjectURL(blob);
+        setThumbnailSrc(objectUrl);
+      })
+      .catch(() => {
+        if (isActive) setThumbnailFailed(true);
+      });
+
+    return () => {
+      isActive = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [movie.eventId, movie.id, movie.thumbnailUrl]);
+
+  const placeholder = movie.thumbnailUrl && !thumbnailFailed ? "Loading thumbnail…" : "No thumbnail";
+
+  return (
+    <Box
+      w={{ base: "96px", sm: "104px" }}
+      h={{ base: "144px", sm: "156px" }}
+      flexShrink={0}
+      borderRadius="lg"
+      overflow="hidden"
+      bg="ui.bg"
+      borderWidth="1px"
+      borderColor="ui.border"
+    >
+      {thumbnailSrc ? (
+        <Image
+          src={thumbnailSrc}
+          alt={`${movie.title} thumbnail`}
+          w="full"
+          h="full"
+          objectFit="cover"
+        />
+      ) : (
+        <Box display="grid" placeItems="center" w="full" h="full" px={2}>
+          <Text color="ui.text.muted" fontSize="xs" textAlign="center" overflowWrap="anywhere">
+            {placeholder}
+          </Text>
+        </Box>
+      )}
+    </Box>
+  );
+}
 
 export function MovieRatingsCard({
   loading,
@@ -65,14 +134,17 @@ export function MovieRatingsCard({
                 <Card.Root key={item.presentedMovie.id} variant="outline" minW={0}>
                   <Card.Body p={{ base: 3, sm: 4, md: 6 }}>
                     <Stack gap={4} minW={0}>
-                      <Box minW={0}>
-                        <Heading size="md" overflowWrap="anywhere">{movie.title}</Heading>
-                        <Text color="ui.text.muted" fontSize="sm" overflowWrap="anywhere">
-                          Presented #{item.presentedMovie.presentedOrder}
-                          {item.presentedMovie.endedAt ? ` · Ended ${formatDateTime(item.presentedMovie.endedAt)}` : null}
-                          {item.submitterName ? ` · Submitted by ${item.submitterName}` : null}
-                        </Text>
-                      </Box>
+                      <Flex gap={4} align="flex-start" direction={{ base: "column", sm: "row" }} minW={0}>
+                        <MovieThumbnail movie={movie} />
+                        <Box minW={0} flex="1">
+                          <Heading size="md" overflowWrap="anywhere">{movie.title}</Heading>
+                          <Text color="ui.text.muted" fontSize="sm" overflowWrap="anywhere">
+                            Presented #{item.presentedMovie.presentedOrder}
+                            {item.presentedMovie.endedAt ? ` · Ended ${formatDateTime(item.presentedMovie.endedAt)}` : null}
+                            {item.submitterName ? ` · Submitted by ${item.submitterName}` : null}
+                          </Text>
+                        </Box>
+                      </Flex>
 
                       <Stack gap={4} minW={0}>
                         {ratingCategoryOptions.map((category) => (

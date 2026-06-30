@@ -84,6 +84,11 @@ type RateableMovieRow = {
   movie_title: string;
   movie_imdb_id: string | null;
   movie_format: string | null;
+  movie_thumbnail_path: string | null;
+  movie_thumbnail_mime_type: string | null;
+  movie_thumbnail_size_bytes: number | null;
+  movie_thumbnail_source: string | null;
+  movie_thumbnail_updated_at: Date | string | null;
   submitter_name: string | null;
   rating_id: number | null;
   rating_event_attendant_id: number | null;
@@ -152,6 +157,13 @@ function toRateableMovieRatingOutput(
         title: row.movie_title,
         imdbId: row.movie_imdb_id,
         format: row.movie_format,
+        thumbnailUrl: row.movie_thumbnail_path
+          ? `/api/events/${row.movie_event_id}/movie-submissions/${row.movie_id}/thumbnail`
+          : null,
+        thumbnailMimeType: row.movie_thumbnail_mime_type,
+        thumbnailSizeBytes: row.movie_thumbnail_size_bytes,
+        thumbnailSource: row.movie_thumbnail_source,
+        thumbnailUpdatedAt: serializeNullableDate(row.movie_thumbnail_updated_at),
       },
     },
     submitterName: row.submitter_name,
@@ -263,6 +275,11 @@ async function loadRateableMovieRatings(
       `${movieSubmissionTable}.${movieSubmissionColumns.title} as movie_title`,
       `${movieSubmissionTable}.${movieSubmissionColumns.imdbId} as movie_imdb_id`,
       `${movieSubmissionTable}.${movieSubmissionColumns.format} as movie_format`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailPath} as movie_thumbnail_path`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailMimeType} as movie_thumbnail_mime_type`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailSizeBytes} as movie_thumbnail_size_bytes`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailSource} as movie_thumbnail_source`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailUpdatedAt} as movie_thumbnail_updated_at`,
       `${userTable}.${userCols.realname} as submitter_name`,
       `${movieRatingTable}.${movieRatingColumns.id} as rating_id`,
       `${movieRatingTable}.${movieRatingColumns.eventAttendantId} as rating_event_attendant_id`,
