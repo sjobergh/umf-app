@@ -3,7 +3,12 @@ import { Box, Button, Card, Heading, Stack, Text } from "@chakra-ui/react";
 import { FilmCheckbox } from "../../components/FilmCheckbox";
 import { MovieRatingTrack } from "../../components/MovieRatingTrack";
 import { formatDateTime } from "./ratingsHelpers";
-import type { RatingFormValue } from "./types";
+import type { RatingCategory, RatingFormValue } from "./types";
+
+const ratingCategoryOptions: { key: RatingCategory; label: string; ariaLabelPrefix: string }[] = [
+  { key: "bestMovieRating", label: "Best movie", ariaLabelPrefix: "Best movie rating for" },
+  { key: "bestAtmosphereRating", label: "Best atmosphere", ariaLabelPrefix: "Best atmosphere rating for" },
+];
 
 export function MovieRatingsCard({
   loading,
@@ -24,7 +29,7 @@ export function MovieRatingsCard({
   movies: RateableMovieRatingOutput[];
   ratings: Record<number, RatingFormValue>;
   saving: boolean;
-  onSetMovieRating: (presentedMovieId: number, rating: number) => void;
+  onSetMovieRating: (presentedMovieId: number, category: RatingCategory, rating: number) => void;
   onSetMovieRefrained: (presentedMovieId: number, refrained: boolean) => void;
   onSave: () => void;
 }) {
@@ -50,7 +55,11 @@ export function MovieRatingsCard({
           <Stack gap={5}>
             {movies.map((item) => {
               const movie = item.presentedMovie.movie;
-              const value = ratings[item.presentedMovie.id] ?? { rating: 0, refrained: false };
+              const value = ratings[item.presentedMovie.id] ?? {
+                bestMovieRating: 0,
+                bestAtmosphereRating: 0,
+                refrained: false,
+              };
 
               return (
                 <Card.Root key={item.presentedMovie.id} variant="outline" minW={0}>
@@ -65,22 +74,31 @@ export function MovieRatingsCard({
                         </Text>
                       </Box>
 
-                      <Box
-                        w="full"
-                        maxW="full"
-                        minW={0}
-                        overflowX="hidden"
-                        display="flex"
-                        justifyContent={{ base: "center", sm: "flex-start" }}
-                      >
-                        <MovieRatingTrack
-                          value={value.rating}
-                          onChange={(nextValue) => onSetMovieRating(item.presentedMovie.id, nextValue)}
-                          name={`movie-${item.presentedMovie.id}-rating`}
-                          ariaLabel={`Rating for ${movie.title}`}
-                          disabled={saving || value.refrained}
-                        />
-                      </Box>
+                      <Stack gap={4} minW={0}>
+                        {ratingCategoryOptions.map((category) => (
+                          <Box key={category.key} minW={0}>
+                            <Text fontWeight="semibold" mb={2} overflowWrap="anywhere">
+                              {category.label}
+                            </Text>
+                            <Box
+                              w="full"
+                              maxW="full"
+                              minW={0}
+                              overflowX="hidden"
+                              display="flex"
+                              justifyContent={{ base: "center", sm: "flex-start" }}
+                            >
+                              <MovieRatingTrack
+                                value={value[category.key]}
+                                onChange={(nextValue) => onSetMovieRating(item.presentedMovie.id, category.key, nextValue)}
+                                name={`movie-${item.presentedMovie.id}-${category.key}`}
+                                ariaLabel={`${category.ariaLabelPrefix} ${movie.title}`}
+                                disabled={saving || value.refrained}
+                              />
+                            </Box>
+                          </Box>
+                        ))}
+                      </Stack>
 
                       <Box minW={0} maxW="full">
                         <FilmCheckbox

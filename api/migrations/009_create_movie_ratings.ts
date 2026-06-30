@@ -10,6 +10,7 @@ import {
 
 const movieRatingsAttendantPresentedUniqueIndex = "movie_ratings_attendant_presented_unique_idx";
 const movieRatingsPresentedMovieIndex = "movie_ratings_presented_movie_idx";
+const legacyRatingColumn = "rating";
 
 export async function up(db: Kysely<any>): Promise<void> {
   await db.schema
@@ -21,8 +22,8 @@ export async function up(db: Kysely<any>): Promise<void> {
     .addColumn(movieRatingColumns.presentedMovieId, "integer", (col) =>
       col.notNull().references(`${presentedMovieTable}.${presentedMovieColumns.id}`),
     )
-    .addColumn(movieRatingColumns.rating, "real", (col) =>
-      col.check(sql`${sql.ref(movieRatingColumns.rating)} IS NULL OR (${sql.ref(movieRatingColumns.rating)} >= 0 AND ${sql.ref(movieRatingColumns.rating)} <= 5 AND ${sql.ref(movieRatingColumns.rating)} * 4 = CAST(${sql.ref(movieRatingColumns.rating)} * 4 AS INTEGER))`),
+    .addColumn(legacyRatingColumn, "real", (col) =>
+      col.check(sql`${sql.ref(legacyRatingColumn)} IS NULL OR (${sql.ref(legacyRatingColumn)} >= 0 AND ${sql.ref(legacyRatingColumn)} <= 5 AND ${sql.ref(legacyRatingColumn)} * 4 = CAST(${sql.ref(legacyRatingColumn)} * 4 AS INTEGER))`),
     )
     .addColumn(movieRatingColumns.refrained, "integer", (col) =>
       col.notNull().defaultTo(0).check(sql`${sql.ref(movieRatingColumns.refrained)} IN (0, 1)`),

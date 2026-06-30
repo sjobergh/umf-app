@@ -20,7 +20,8 @@ export function buildRatingForm(items: RateableMovieRatingOutput[]): Record<numb
     items.map((item) => [
       item.presentedMovie.id,
       {
-        rating: item.rating?.rating ?? 0,
+        bestMovieRating: item.rating?.bestMovieRating ?? 0,
+        bestAtmosphereRating: item.rating?.bestAtmosphereRating ?? 0,
         refrained: item.rating?.refrained ?? false,
       },
     ]),

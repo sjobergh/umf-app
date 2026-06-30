@@ -1,4 +1,7 @@
+export type RatingCategory = "bestMovieRating" | "bestAtmosphereRating";
+
 export type RatingFormValue = {
-  rating: number;
+  bestMovieRating: number;
+  bestAtmosphereRating: number;
   refrained: boolean;
 };

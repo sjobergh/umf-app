@@ -16,13 +16,21 @@ export const movieRatingValueSchema = z
 export const movieRatingInputSchema = z
   .object({
     presentedMovieId: z.number().int().positive(),
-    rating: movieRatingValueSchema.nullable(),
+    bestMovieRating: movieRatingValueSchema.nullable(),
+    bestAtmosphereRating: movieRatingValueSchema.nullable(),
     refrained: z.boolean(),
   })
-  .refine((value) => (value.refrained ? value.rating === null : value.rating !== null), {
-    message: 'Provide a rating or mark the movie as not watched',
-    path: ['rating'],
-  });
+  .refine(
+    (value) => (
+      value.refrained
+        ? value.bestMovieRating === null && value.bestAtmosphereRating === null
+        : value.bestMovieRating !== null && value.bestAtmosphereRating !== null
+    ),
+    {
+      message: 'Provide ratings for both categories or mark the movie as not watched',
+      path: ['bestMovieRating'],
+    },
+  );
 
 export type MovieRatingInput = z.infer<typeof movieRatingInputSchema>;
 
@@ -38,7 +46,8 @@ export const movieRatingOutputSchema = z.object({
   userId: z.number(),
   presentedMovieId: z.number(),
   movieSubmissionId: z.number(),
-  rating: movieRatingValueSchema.nullable(),
+  bestMovieRating: movieRatingValueSchema.nullable(),
+  bestAtmosphereRating: movieRatingValueSchema.nullable(),
   refrained: z.boolean(),
   createdAt: z.string(),
   updatedAt: z.string(),

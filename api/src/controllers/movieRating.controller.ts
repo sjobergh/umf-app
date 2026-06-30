@@ -63,7 +63,8 @@ type RatingRow = {
   user_id: number;
   presented_movie_id: number;
   movie_submission_id: number;
-  rating: number | null;
+  best_movie_rating: number | null;
+  best_atmosphere_rating: number | null;
   refrained: 0 | 1;
   created_at: Date | string;
   updated_at: Date | string;
@@ -87,7 +88,8 @@ type RateableMovieRow = {
   rating_id: number | null;
   rating_event_attendant_id: number | null;
   rating_presented_movie_id: number | null;
-  rating_value: number | null;
+  rating_best_movie_value: number | null;
+  rating_best_atmosphere_value: number | null;
   rating_refrained: 0 | 1 | null;
   rating_created_at: Date | string | null;
   rating_updated_at: Date | string | null;
@@ -105,7 +107,8 @@ function toMovieRatingOutput(row: RatingRow): MovieRatingOutput {
     userId: row.user_id,
     presentedMovieId: row.presented_movie_id,
     movieSubmissionId: row.movie_submission_id,
-    rating: row.rating,
+    bestMovieRating: row.best_movie_rating,
+    bestAtmosphereRating: row.best_atmosphere_rating,
     refrained: Boolean(row.refrained),
     createdAt: serializeDate(row.created_at),
     updatedAt: serializeDate(row.updated_at),
@@ -125,7 +128,8 @@ function toRateableMovieRatingOutput(
         user_id: userId,
         presented_movie_id: row.rating_presented_movie_id ?? row.presented_movie_id,
         movie_submission_id: row.presented_movie_submission_id,
-        rating: row.rating_value,
+        best_movie_rating: row.rating_best_movie_value,
+        best_atmosphere_rating: row.rating_best_atmosphere_value,
         refrained: row.rating_refrained ?? 0,
         created_at: row.rating_created_at ?? "",
         updated_at: row.rating_updated_at ?? "",
@@ -263,7 +267,8 @@ async function loadRateableMovieRatings(
       `${movieRatingTable}.${movieRatingColumns.id} as rating_id`,
       `${movieRatingTable}.${movieRatingColumns.eventAttendantId} as rating_event_attendant_id`,
       `${movieRatingTable}.${movieRatingColumns.presentedMovieId} as rating_presented_movie_id`,
-      `${movieRatingTable}.${movieRatingColumns.rating} as rating_value`,
+      `${movieRatingTable}.${movieRatingColumns.bestMovieRating} as rating_best_movie_value`,
+      `${movieRatingTable}.${movieRatingColumns.bestAtmosphereRating} as rating_best_atmosphere_value`,
       `${movieRatingTable}.${movieRatingColumns.refrained} as rating_refrained`,
       `${movieRatingTable}.${movieRatingColumns.createdAt} as rating_created_at`,
       `${movieRatingTable}.${movieRatingColumns.updatedAt} as rating_updated_at`,
@@ -356,12 +361,14 @@ export async function saveMyMovieRatingsForEvent(
         .where(movieRatingColumns.presentedMovieId, "=", ratingInput.presentedMovieId)
         .executeTakeFirst();
 
-      const ratingValue = ratingInput.refrained ? null : ratingInput.rating;
+      const bestMovieRating = ratingInput.refrained ? null : ratingInput.bestMovieRating;
+      const bestAtmosphereRating = ratingInput.refrained ? null : ratingInput.bestAtmosphereRating;
       const refrained = ratingInput.refrained ? 1 : 0;
 
       if (existing) {
         const update: UpdateMovieRating = {
-          rating: ratingValue,
+          best_movie_rating: bestMovieRating,
+          best_atmosphere_rating: bestAtmosphereRating,
           refrained,
           updated_at: now,
         };
@@ -375,7 +382,8 @@ export async function saveMyMovieRatingsForEvent(
         const insert: NewMovieRating = {
           event_attendant_id: context.attendant.id,
           presented_movie_id: ratingInput.presentedMovieId,
-          rating: ratingValue,
+          best_movie_rating: bestMovieRating,
+          best_atmosphere_rating: bestAtmosphereRating,
           refrained,
           created_at: now,
           updated_at: now,

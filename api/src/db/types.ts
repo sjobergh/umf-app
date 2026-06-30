@@ -115,7 +115,8 @@ export interface MovieRatingTable {
   [movieRatingColumns.id]: Generated<number>;
   [movieRatingColumns.eventAttendantId]: number;
   [movieRatingColumns.presentedMovieId]: number;
-  [movieRatingColumns.rating]: number | null;
+  [movieRatingColumns.bestMovieRating]: number | null;
+  [movieRatingColumns.bestAtmosphereRating]: number | null;
   [movieRatingColumns.refrained]: ColumnType<0 | 1, 0 | 1, 0 | 1>;
   [movieRatingColumns.createdAt]: ColumnType<Date, string | undefined, string>;
   [movieRatingColumns.updatedAt]: ColumnType<Date, string | undefined, string>;

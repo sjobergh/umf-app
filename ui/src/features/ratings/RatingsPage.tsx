@@ -6,7 +6,7 @@ import { fetchMyMovieRatings, saveMyMovieRatings } from "./api";
 import { MovieRatingsCard } from "./MovieRatingsCard";
 import { RatingsHeader } from "./RatingsHeader";
 import { buildRatingForm, getErrorMessage } from "./ratingsHelpers";
-import type { RatingFormValue } from "./types";
+import type { RatingCategory, RatingFormValue } from "./types";
 
 export function RatingsPage() {
   const [status, setStatus] = useState<ActiveEventParticipationStatus | null>(null);
@@ -52,29 +52,47 @@ export function RatingsPage() {
 
   const ratingInputs = useMemo(
     () => movies.map((item) => {
-      const value = ratings[item.presentedMovie.id] ?? { rating: 0, refrained: false };
+      const value = ratings[item.presentedMovie.id] ?? {
+        bestMovieRating: 0,
+        bestAtmosphereRating: 0,
+        refrained: false,
+      };
       return {
         presentedMovieId: item.presentedMovie.id,
-        rating: value.refrained ? null : value.rating,
+        bestMovieRating: value.refrained ? null : value.bestMovieRating,
+        bestAtmosphereRating: value.refrained ? null : value.bestAtmosphereRating,
         refrained: value.refrained,
       };
     }),
     [movies, ratings],
   );
 
-  const setMovieRating = (presentedMovieId: number, rating: number) => {
-    setRatings((current) => ({
-      ...current,
-      [presentedMovieId]: {
-        rating,
+  const setMovieRating = (presentedMovieId: number, category: RatingCategory, rating: number) => {
+    setRatings((current) => {
+      const existing = current[presentedMovieId] ?? {
+        bestMovieRating: 0,
+        bestAtmosphereRating: 0,
         refrained: false,
-      },
-    }));
+      };
+
+      return {
+        ...current,
+        [presentedMovieId]: {
+          ...existing,
+          [category]: rating,
+          refrained: false,
+        },
+      };
+    });
   };
 
   const setMovieRefrained = (presentedMovieId: number, refrained: boolean) => {
     setRatings((current) => {
-      const existing = current[presentedMovieId] ?? { rating: 0, refrained: false };
+      const existing = current[presentedMovieId] ?? {
+        bestMovieRating: 0,
+        bestAtmosphereRating: 0,
+        refrained: false,
+      };
       return {
         ...current,
         [presentedMovieId]: {
