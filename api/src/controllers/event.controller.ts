@@ -104,7 +104,7 @@ export async function createEvent(req: Request, res: Response): Promise<void> {
     description: typeof description === "string" ? description : null,
     start_date: startDate,
     end_date: endDate,
-    active: typeof active === "boolean" ? 1 : 0,
+    active: active === true ? 1 : 0,
   };
 
   try {
