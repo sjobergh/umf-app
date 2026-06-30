@@ -1,4 +1,4 @@
-import { PresentedMovieStatus, type PresentedMovieOutput } from "@umf/shared/events";
+import { LiveRaffleStreamEvent, PresentedMovieStatus, type PresentedMovieOutput } from "@umf/shared/events";
 import type { Response } from "express";
 
 import { db } from "../db/db.js";
@@ -9,12 +9,15 @@ import {
   movieSubmissionTable,
   presentedMovieColumns,
   presentedMovieTable,
+  raffleSessionColumns,
+  raffleSessionTable,
   userCols,
   userTable,
 } from "../db/schema.js";
 import type { NewPresentedMovie } from "../db/types.js";
 import type { AuthRequest } from "../middleware/authenticate.js";
 import { logger } from "../utils/logger.js";
+import { broadcastRaffleEvent, getLiveRaffleState, hasSpinningRaffle } from "../services/liveRaffle.service.js";
 
 type DbExecutor = typeof db;
 
@@ -318,6 +321,15 @@ export async function reRaffleLatestMovieForActiveEvent(
     }
 
     await executor
+      .updateTable(raffleSessionTable)
+      .set({
+        [raffleSessionColumns.presentedMovieId]: null,
+        [raffleSessionColumns.updatedAt]: new Date().toISOString(),
+      })
+      .where(raffleSessionColumns.presentedMovieId, "=", current.id)
+      .execute();
+
+    await executor
       .deleteFrom(presentedMovieTable)
       .where(presentedMovieColumns.id, "=", current.id)
       .execute();
@@ -361,6 +373,11 @@ async function updatePresentedMovieStatus(
     return;
   }
 
+  if (await hasSpinningRaffle(eventId)) {
+    res.status(409).json({ success: false, error: "Cannot change presented movie status while a raffle is spinning" });
+    return;
+  }
+
   const existing = await db
     .selectFrom(presentedMovieTable)
     .selectAll()
@@ -398,6 +415,7 @@ async function updatePresentedMovieStatus(
   }
 
   logger.info(`Updated presented movie id=${id} status=${nextStatus} for active event=${eventId}`);
+  await broadcastRaffleEvent(eventId, LiveRaffleStreamEvent.PRESENTED_MOVIE_UPDATED, await getLiveRaffleState(eventId));
 
   res.status(200).json({ success: true, data: output });
 }
@@ -416,6 +434,11 @@ export async function acceptPresentedMovie(
 
   if (!id) {
     res.status(400).json({ success: false, error: "Invalid presented movie id" });
+    return;
+  }
+
+  if (await hasSpinningRaffle(eventId)) {
+    res.status(409).json({ success: false, error: "Cannot accept a movie while a raffle is spinning" });
     return;
   }
 
@@ -482,6 +505,7 @@ export async function acceptPresentedMovie(
     return;
   }
 
+  await broadcastRaffleEvent(eventId, LiveRaffleStreamEvent.PRESENTED_MOVIE_UPDATED, await getLiveRaffleState(eventId));
   res.status(200).json({ success: true, data: result.data });
 }
 

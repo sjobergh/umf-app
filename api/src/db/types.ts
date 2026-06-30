@@ -21,6 +21,8 @@ import {
   presentedMovieColumns,
   movieRatingTable,
   movieRatingColumns,
+  raffleSessionTable,
+  raffleSessionColumns,
 } from "./schema.js";
 
 export interface Database {
@@ -31,6 +33,7 @@ export interface Database {
   [movieSubmissionTable]: MovieSubmissionTable;
   [presentedMovieTable]: PresentedMovieTable;
   [movieRatingTable]: MovieRatingTable;
+  [raffleSessionTable]: RaffleSessionTable;
 }
 
 export interface UserTable {
@@ -125,3 +128,22 @@ export interface MovieRatingTable {
 export type MovieRating = Selectable<MovieRatingTable>;
 export type NewMovieRating = Insertable<MovieRatingTable>;
 export type UpdateMovieRating = Updateable<MovieRatingTable>;
+
+export interface RaffleSessionTable {
+  [raffleSessionColumns.id]: string;
+  [raffleSessionColumns.eventId]: number;
+  [raffleSessionColumns.status]: string;
+  [raffleSessionColumns.startedAt]: ColumnType<Date, string, string>;
+  [raffleSessionColumns.revealAt]: ColumnType<Date, string, string>;
+  [raffleSessionColumns.durationMs]: number;
+  [raffleSessionColumns.candidatesJson]: string;
+  [raffleSessionColumns.winnerMovieSubmissionId]: number;
+  [raffleSessionColumns.finalRotationDeg]: number;
+  [raffleSessionColumns.presentedMovieId]: number | null;
+  [raffleSessionColumns.createdAt]: ColumnType<Date, string | undefined, string>;
+  [raffleSessionColumns.updatedAt]: ColumnType<Date, string | undefined, string>;
+}
+
+export type RaffleSession = Selectable<RaffleSessionTable>;
+export type NewRaffleSession = Insertable<RaffleSessionTable>;
+export type UpdateRaffleSession = Updateable<RaffleSessionTable>;

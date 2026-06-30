@@ -7,11 +7,13 @@ import { UserManagementPage } from "../features/admin/UserManagement";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { EventManagementPage } from "../features/events/EventManagementPage";
 import { RatingsPage } from "../features/ratings/RatingsPage";
+import { RafflePage } from "../features/raffle/RafflePage";
 
 export const privateRoutes = [
   buildPrivateRoute("/", <Navigate to="/dashboard" replace />),
   buildPrivateRoute("/dashboard", <DashboardPage />),
   buildPrivateRoute("/ratings", <RatingsPage />),
+  buildPrivateRoute("/raffle", <RafflePage />),
   buildPrivateRoute("/admin/events", <EventManagementPage />),
   buildPrivateRoute("/admin/active-event", <ActiveEventAdminPage />),
   buildPrivateRoute("/admin/users", <UserManagementPage />),

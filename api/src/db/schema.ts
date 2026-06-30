@@ -73,3 +73,19 @@ export const movieRatingColumns = {
     createdAt: "created_at",
     updatedAt: "updated_at",
 } as const;
+
+export const raffleSessionTable = "raffle_sessions";
+export const raffleSessionColumns = {
+    id: "id",
+    eventId: "event_id",
+    status: "status",
+    startedAt: "started_at",
+    revealAt: "reveal_at",
+    durationMs: "duration_ms",
+    candidatesJson: "candidates_json",
+    winnerMovieSubmissionId: "winner_movie_submission_id",
+    finalRotationDeg: "final_rotation_deg",
+    presentedMovieId: "presented_movie_id",
+    createdAt: "created_at",
+    updatedAt: "updated_at",
+} as const;

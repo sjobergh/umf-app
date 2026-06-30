@@ -3,3 +3,4 @@ export * from './eventAttendant.schema.js';
 export * from './movieSubmission.schema.js';
 export * from './presentedMovie.schema.js';
 export * from './movieRating.schema.js';
+export * from './liveRaffle.schema.js';

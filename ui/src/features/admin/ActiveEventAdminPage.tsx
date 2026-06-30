@@ -1,4 +1,4 @@
-import { PresentedMovieStatus } from "@umf/shared/events";
+import { PresentedMovieStatus, type LiveRaffleSession } from "@umf/shared/events";
 import { Box, Button, Card, Flex, Heading, Stack, Text } from "@chakra-ui/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -11,10 +11,7 @@ import {
   fetchActiveEvent,
   fetchEventAttendees,
   fetchMovieSubmissions,
-  fetchPresentedMovies,
   fetchUsers,
-  raffleNextMovie,
-  reRaffleLatestMovie,
   startPresentedMovieViewing,
   updateEventAttendee,
   updateMovieSubmission,
@@ -24,6 +21,12 @@ import {
   type ManagedSubmission,
   type ManagedUser,
 } from "./activeEventApi";
+import {
+  connectRaffleStream,
+  fetchRaffleState,
+  reRaffleLive,
+  startLiveRaffle,
+} from "../raffle/api";
 import { AttendeeDialog, SubmissionDialog } from "./ActiveEventDialogs";
 import { ActiveEventManagementCards } from "./ActiveEventManagementCards";
 import {
@@ -46,6 +49,7 @@ export function ActiveEventAdminPage() {
   const [attendees, setAttendees] = useState<ManagedAttendee[]>([]);
   const [submissions, setSubmissions] = useState<ManagedSubmission[]>([]);
   const [presentedMovies, setPresentedMovies] = useState<ManagedPresentedMovie[]>([]);
+  const [raffleSession, setRaffleSession] = useState<LiveRaffleSession | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [raffling, setRaffling] = useState(false);
@@ -90,17 +94,19 @@ export function ActiveEventAdminPage() {
         setAttendees([]);
         setSubmissions([]);
         setPresentedMovies([]);
+        setRaffleSession(null);
         return;
       }
 
-      const [fetchedAttendees, fetchedSubmissions, fetchedPresentedMovies] = await Promise.all([
+      const [fetchedAttendees, fetchedSubmissions, fetchedRaffleState] = await Promise.all([
         fetchEventAttendees(event.id),
         fetchMovieSubmissions(event.id),
-        fetchPresentedMovies(event.id),
+        fetchRaffleState(event.id),
       ]);
       setAttendees(fetchedAttendees);
       setSubmissions(fetchedSubmissions);
-      setPresentedMovies(fetchedPresentedMovies);
+      setPresentedMovies(fetchedRaffleState.presentedMovies);
+      setRaffleSession(fetchedRaffleState.session);
     } catch (err) {
       setError(getErrorMessage(err, "Failed to load active event management data"));
     } finally {
@@ -111,6 +117,26 @@ export function ActiveEventAdminPage() {
   useEffect(() => {
     void loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    if (!activeEvent) return;
+
+    const controller = new AbortController();
+    void connectRaffleStream({
+      eventId: activeEvent.id,
+      signal: controller.signal,
+      onEvent: (_event, data) => {
+        setRaffleSession(data.session);
+        setPresentedMovies(data.presentedMovies);
+      },
+    }).catch((err) => {
+      if (!controller.signal.aborted) {
+        setError(getErrorMessage(err, "Live raffle stream disconnected"));
+      }
+    });
+
+    return () => controller.abort();
+  }, [activeEvent]);
 
   const openCreateAttendee = () => {
     setEditingAttendee(null);
@@ -223,9 +249,10 @@ export function ActiveEventAdminPage() {
     setError(null);
     setNotice(null);
     try {
-      const result = await raffleNextMovie(activeEvent.id);
-      setPresentedMovies((current) => [...current, result.data]);
-      setNotice(`Next movie raffled: ${result.data.movie.title}`);
+      const result = await startLiveRaffle(activeEvent.id);
+      setRaffleSession(result.data);
+      setPresentedMovies((current) => current.filter((movie) => movie.status === PresentedMovieStatus.ENDED));
+      setNotice("Live raffle started. The wheel is spinning for all viewers.");
     } catch (err) {
       setError(getErrorMessage(err, "Failed to raffle next movie"));
     } finally {
@@ -240,12 +267,10 @@ export function ActiveEventAdminPage() {
     setError(null);
     setNotice(null);
     try {
-      const result = await reRaffleLatestMovie(activeEvent.id);
-      setPresentedMovies((current) => [
-        ...current.filter((movie) => movie.status === PresentedMovieStatus.ENDED),
-        result.data,
-      ]);
-      setNotice(`Movie re-raffled: ${result.data.movie.title}`);
+      const result = await reRaffleLive(activeEvent.id);
+      setRaffleSession(result.data);
+      setPresentedMovies((current) => current.filter((movie) => movie.status === PresentedMovieStatus.ENDED));
+      setNotice("Live re-raffle started. The wheel is spinning for all viewers.");
     } catch (err) {
       setError(getErrorMessage(err, "Failed to re-raffle movie"));
     } finally {
@@ -349,6 +374,7 @@ export function ActiveEventAdminPage() {
             currentMovie={currentMovie}
             presentedMovies={presentedMovies}
             usersById={usersById}
+            raffleSession={raffleSession}
             eligibleUnpresentedSubmissionCount={eligibleUnpresentedSubmissionCount}
             eligibleRaffleTicketCount={eligibleRaffleTicketCount}
             raffling={raffling}

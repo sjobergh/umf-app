@@ -1,12 +1,14 @@
-import { PresentedMovieStatus } from "@umf/shared/events";
+import { LiveRaffleStatus, PresentedMovieStatus, type LiveRaffleSession } from "@umf/shared/events";
 import { Box, Button, Card, Flex, Heading, Stack, Table, Text, useBreakpointValue } from "@chakra-ui/react";
 import type { ManagedPresentedMovie, ManagedUser } from "./activeEventApi";
 import { formatDate, userLabel } from "./activeEventHelpers";
+import { RaffleWheel } from "../raffle/RaffleWheel";
 
 export function CurrentMovieRaffleCard({
   currentMovie,
   presentedMovies,
   usersById,
+  raffleSession,
   eligibleUnpresentedSubmissionCount,
   eligibleRaffleTicketCount,
   raffling,
@@ -18,6 +20,7 @@ export function CurrentMovieRaffleCard({
   currentMovie: ManagedPresentedMovie | null;
   presentedMovies: ManagedPresentedMovie[];
   usersById: Map<number, ManagedUser>;
+  raffleSession: LiveRaffleSession | null;
   eligibleUnpresentedSubmissionCount: number;
   eligibleRaffleTicketCount: number;
   raffling: boolean;
@@ -27,6 +30,7 @@ export function CurrentMovieRaffleCard({
   onUpdateCurrentMovieStatus: (action: "accept" | "start" | "end") => void;
 }) {
   const showTable = useBreakpointValue({ base: false, md: true }) ?? false;
+  const raffleSpinning = raffleSession?.status === LiveRaffleStatus.SPINNING;
 
   return (
     <Card.Root overflow="hidden" borderColor="ui.border" boxShadow="soft" minW={0} maxW="full">
@@ -45,14 +49,20 @@ export function CurrentMovieRaffleCard({
             colorPalette="umf"
             onClick={onRaffleMovie}
             loading={raffling}
-            disabled={raffling || Boolean(currentMovie) || eligibleUnpresentedSubmissionCount === 0}
+            disabled={raffling || raffleSpinning || Boolean(currentMovie) || eligibleUnpresentedSubmissionCount === 0}
             w={{ base: "full", sm: "auto" }}
           >
-            Raffle next movie
+            Start live raffle
           </Button>
         </Flex>
       </Card.Header>
       <Card.Body pt={0} px={{ base: 4, md: 6 }}>
+        {raffleSession && raffleSession.status === LiveRaffleStatus.SPINNING && (
+          <Box mb={6}>
+            <RaffleWheel session={raffleSession} />
+          </Box>
+        )}
+
         {currentMovie ? (
           <Card.Root bg="ui.accent.bg" borderColor="ui.border" p={{ base: 4, md: 5 }} minW={0}>
             <Text fontSize="sm" color="ui.text" fontWeight={700}>
@@ -73,7 +83,7 @@ export function CurrentMovieRaffleCard({
                   colorPalette="green"
                   onClick={() => onUpdateCurrentMovieStatus("accept")}
                   loading={endingViewing}
-                  disabled={endingViewing || raffling}
+                  disabled={endingViewing || raffling || raffleSpinning}
                 >
                   Accept movie
                 </Button>
@@ -84,7 +94,7 @@ export function CurrentMovieRaffleCard({
                   colorPalette="green"
                   onClick={() => onUpdateCurrentMovieStatus("start")}
                   loading={endingViewing}
-                  disabled={endingViewing || raffling}
+                  disabled={endingViewing || raffling || raffleSpinning}
                 >
                   Start viewing
                 </Button>
@@ -95,7 +105,7 @@ export function CurrentMovieRaffleCard({
                   colorPalette="green"
                   onClick={() => onUpdateCurrentMovieStatus("end")}
                   loading={endingViewing}
-                  disabled={endingViewing || raffling}
+                  disabled={endingViewing || raffling || raffleSpinning}
                 >
                   Mark viewing ended
                 </Button>
@@ -107,7 +117,7 @@ export function CurrentMovieRaffleCard({
                   colorPalette="red"
                   onClick={onReRaffleMovie}
                   loading={raffling}
-                  disabled={endingViewing || raffling}
+                  disabled={endingViewing || raffling || raffleSpinning}
                 >
                   Re-raffle
                 </Button>
