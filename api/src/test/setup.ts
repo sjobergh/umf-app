@@ -10,6 +10,7 @@ const dbPath = path.join(testDir, "test.sqlite");
 process.env.NODE_ENV = "test";
 process.env.JWT_SECRET = "test-jwt-secret";
 process.env.UMF_DB_PATH = dbPath;
+process.env.UMF_UPLOAD_PATH = path.join(testDir, "uploads");
 process.env.CORS_ALLOWED_ORIGINS = "";
 
 beforeAll(async () => {

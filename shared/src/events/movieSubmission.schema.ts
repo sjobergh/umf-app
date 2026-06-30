@@ -15,6 +15,11 @@ export const movieSubmissionOutputSchema = z.object({
   title: z.string(),
   imdbId: z.string().nullable(),
   format: z.string().nullable(),
+  thumbnailUrl: z.string().nullable().optional(),
+  thumbnailMimeType: z.string().nullable().optional(),
+  thumbnailSizeBytes: z.number().nullable().optional(),
+  thumbnailSource: z.string().nullable().optional(),
+  thumbnailUpdatedAt: z.string().nullable().optional(),
 });
 
 export type MovieSubmissionOutput = z.infer<typeof movieSubmissionOutputSchema>;

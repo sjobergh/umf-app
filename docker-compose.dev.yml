@@ -12,6 +12,7 @@ services:
       JWT_EXPIRARY: ${JWT_EXPIRARY:-15m}
       JWT_REFRESH_EXPIRARY: ${JWT_REFRESH_EXPIRARY:-7}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      UMF_UPLOAD_PATH: /app/api/data/uploads
     volumes:
       - umf-db:/app/api/data
       - umf-logs:/app/api/logs

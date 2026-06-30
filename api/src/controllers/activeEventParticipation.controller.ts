@@ -70,6 +70,11 @@ function toEventAttendantOutput(attendant: {
   };
 }
 
+function serializeNullableDate(value: Date | string | null | undefined): string | null {
+  if (value === null || value === undefined) return null;
+  return value instanceof Date ? value.toISOString() : value;
+}
+
 function toMovieSubmissionOutput(submission: {
   id: number;
   event_id: number;
@@ -77,6 +82,11 @@ function toMovieSubmissionOutput(submission: {
   title: string;
   imdb_id: string | null;
   format: string | null;
+  thumbnail_path?: string | null;
+  thumbnail_mime_type?: string | null;
+  thumbnail_size_bytes?: number | null;
+  thumbnail_source?: string | null;
+  thumbnail_updated_at?: Date | string | null;
 }): MovieSubmissionOutput {
   return {
     id: submission.id,
@@ -85,6 +95,13 @@ function toMovieSubmissionOutput(submission: {
     title: submission.title,
     imdbId: submission.imdb_id,
     format: submission.format,
+    thumbnailUrl: submission.thumbnail_path
+      ? `/api/events/${submission.event_id}/movie-submissions/${submission.id}/thumbnail`
+      : null,
+    thumbnailMimeType: submission.thumbnail_mime_type ?? null,
+    thumbnailSizeBytes: submission.thumbnail_size_bytes ?? null,
+    thumbnailSource: submission.thumbnail_source ?? null,
+    thumbnailUpdatedAt: serializeNullableDate(submission.thumbnail_updated_at),
   };
 }
 

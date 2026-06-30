@@ -15,6 +15,7 @@ import {
   startPresentedMovieViewing,
   updateEventAttendee,
   updateMovieSubmission,
+  uploadMovieSubmissionThumbnail,
   type ActiveEvent,
   type ManagedAttendee,
   type ManagedPresentedMovie,
@@ -54,6 +55,7 @@ export function ActiveEventAdminPage() {
   const [submitting, setSubmitting] = useState(false);
   const [raffling, setRaffling] = useState(false);
   const [endingViewing, setEndingViewing] = useState(false);
+  const [uploadingThumbnailId, setUploadingThumbnailId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -242,6 +244,25 @@ export function ActiveEventAdminPage() {
     }
   };
 
+  const uploadSubmissionThumbnail = async (submission: ManagedSubmission, file: File) => {
+    if (!activeEvent) return;
+
+    setUploadingThumbnailId(submission.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await uploadMovieSubmissionThumbnail(activeEvent.id, submission.id, file);
+      setSubmissions((current) =>
+        current.map((item) => (item.id === result.data.id ? result.data : item)),
+      );
+      setNotice(`Thumbnail uploaded for ${result.data.title}.`);
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to upload movie thumbnail"));
+    } finally {
+      setUploadingThumbnailId(null);
+    }
+  };
+
   const raffleMovie = async () => {
     if (!activeEvent) return;
 
@@ -396,6 +417,8 @@ export function ActiveEventAdminPage() {
             onCreateSubmission={openCreateSubmission}
             onEditSubmission={openEditSubmission}
             onRemoveSubmission={(submission) => void removeSubmission(submission)}
+            onUploadSubmissionThumbnail={(submission, file) => void uploadSubmissionThumbnail(submission, file)}
+            uploadingThumbnailId={uploadingThumbnailId}
           />
         </Stack>
       )}

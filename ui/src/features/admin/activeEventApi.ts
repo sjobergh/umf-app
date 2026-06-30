@@ -102,6 +102,19 @@ export async function deleteMovieSubmission(
     .json<MovieSubmissionResponse>();
 }
 
+export async function uploadMovieSubmissionThumbnail(
+  eventId: number,
+  submissionId: number,
+  file: File,
+): Promise<MovieSubmissionResponse> {
+  return apiClient
+    .put(`events/${eventId}/movie-submissions/${submissionId}/thumbnail`, {
+      body: file,
+      headers: { "Content-Type": file.type },
+    })
+    .json<MovieSubmissionResponse>();
+}
+
 export async function fetchPresentedMovies(eventId: number): Promise<ManagedPresentedMovie[]> {
   const result = await apiClient
     .get(`events/${eventId}/presented-movies`)

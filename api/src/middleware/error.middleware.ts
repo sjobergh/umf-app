@@ -12,6 +12,10 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
   };
 
+  if (typeof err.status === 'number' && err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json(errorResponse);
+  }
+
   // Send appropriate status code
   if (err.name === 'ValidationError') {
     return res.status(400).json(errorResponse);

@@ -50,3 +50,34 @@ export async function deleteMovieSubmission(
     .delete(`events/${eventId}/movie-submissions/${submissionId}`)
     .json<MovieSubmissionResponse>();
 }
+
+export async function uploadMovieSubmissionThumbnail(
+  eventId: number,
+  submissionId: number,
+  file: Blob,
+): Promise<MovieSubmissionResponse> {
+  return apiClient
+    .put(`events/${eventId}/movie-submissions/${submissionId}/thumbnail`, {
+      body: file,
+      headers: { "Content-Type": file.type },
+    })
+    .json<MovieSubmissionResponse>();
+}
+
+export async function fetchMovieSubmissionThumbnail(
+  eventId: number,
+  submissionId: number,
+): Promise<Blob> {
+  return apiClient
+    .get(`events/${eventId}/movie-submissions/${submissionId}/thumbnail`)
+    .blob();
+}
+
+export async function deleteMovieSubmissionThumbnail(
+  eventId: number,
+  submissionId: number,
+): Promise<MovieSubmissionResponse> {
+  return apiClient
+    .delete(`events/${eventId}/movie-submissions/${submissionId}/thumbnail`)
+    .json<MovieSubmissionResponse>();
+}

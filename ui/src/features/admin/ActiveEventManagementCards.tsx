@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import type { ChangeEvent, ReactNode } from "react";
+import { useRef } from "react";
 import { Box, Button, Card, Flex, Heading, SimpleGrid, Stack, Table, Text, useBreakpointValue } from "@chakra-ui/react";
 import type { ManagedAttendee, ManagedSubmission, ManagedUser } from "./activeEventApi";
 import { formatDays, userLabel } from "./activeEventHelpers";
@@ -15,6 +16,8 @@ export function ActiveEventManagementCards({
   onCreateSubmission,
   onEditSubmission,
   onRemoveSubmission,
+  onUploadSubmissionThumbnail,
+  uploadingThumbnailId,
 }: {
   attendees: ManagedAttendee[];
   submissions: ManagedSubmission[];
@@ -27,6 +30,8 @@ export function ActiveEventManagementCards({
   onCreateSubmission: () => void;
   onEditSubmission: (submission: ManagedSubmission) => void;
   onRemoveSubmission: (submission: ManagedSubmission) => void;
+  onUploadSubmissionThumbnail: (submission: ManagedSubmission, file: File) => void;
+  uploadingThumbnailId: number | null;
 }) {
   const showTable = useBreakpointValue({ base: false, md: true }) ?? false;
 
@@ -113,9 +118,17 @@ export function ActiveEventManagementCards({
                       <InfoRow label="User" value={userLabel(usersById.get(submission.userId))} />
                       <InfoRow label="Title" value={submission.title} />
                       <InfoRow label="Format" value={submission.format || "—"} />
+                      <InfoRow label="Thumbnail" value={thumbnailLabel(submission)} />
                       <InfoRow label="Raffle tickets" value={(usersById.get(submission.userId)?.raffleTickets ?? 0).toString()} />
                     </Stack>
                     <Stack direction={{ base: "column", sm: "row" }} gap={2}>
+                      <ThumbnailUploadButton
+                        submission={submission}
+                        loading={uploadingThumbnailId === submission.id}
+                        disabled={uploadingThumbnailId !== null}
+                        onUpload={onUploadSubmissionThumbnail}
+                        size="sm"
+                      />
                       <Button size="sm" variant="subtle" onClick={() => onEditSubmission(submission)} flex={1} w="full">Edit</Button>
                       <Button size="sm" variant="subtle" colorPalette="red" onClick={() => onRemoveSubmission(submission)} flex={1} w="full">Remove</Button>
                     </Stack>
@@ -126,12 +139,13 @@ export function ActiveEventManagementCards({
 
             {showTable && <Box>
               <Table.ScrollArea w="full" maxW="full" overflowX="auto">
-                <Table.Root size="sm" minW="720px">
+                <Table.Root size="sm" minW="860px">
                   <Table.Header>
                     <Table.Row>
                       <Table.ColumnHeader>User</Table.ColumnHeader>
                       <Table.ColumnHeader>Title</Table.ColumnHeader>
                       <Table.ColumnHeader>Format</Table.ColumnHeader>
+                      <Table.ColumnHeader>Thumbnail</Table.ColumnHeader>
                       <Table.ColumnHeader>Raffle tickets</Table.ColumnHeader>
                       <Table.ColumnHeader textAlign="end">Actions</Table.ColumnHeader>
                     </Table.Row>
@@ -142,9 +156,17 @@ export function ActiveEventManagementCards({
                         <Table.Cell fontWeight={600} maxW="220px" overflowWrap="anywhere">{userLabel(usersById.get(submission.userId))}</Table.Cell>
                         <Table.Cell maxW="240px" overflowWrap="anywhere">{submission.title}</Table.Cell>
                         <Table.Cell maxW="160px" overflowWrap="anywhere">{submission.format || "—"}</Table.Cell>
+                        <Table.Cell maxW="160px" overflowWrap="anywhere">{thumbnailLabel(submission)}</Table.Cell>
                         <Table.Cell>{usersById.get(submission.userId)?.raffleTickets ?? 0}</Table.Cell>
                         <Table.Cell textAlign="end">
                           <Stack direction="row" justify="end" gap={2}>
+                            <ThumbnailUploadButton
+                              submission={submission}
+                              loading={uploadingThumbnailId === submission.id}
+                              disabled={uploadingThumbnailId !== null}
+                              onUpload={onUploadSubmissionThumbnail}
+                              size="xs"
+                            />
                             <Button size="xs" variant="subtle" onClick={() => onEditSubmission(submission)}>Edit</Button>
                             <Button size="xs" variant="subtle" colorPalette="red" onClick={() => onRemoveSubmission(submission)}>Remove</Button>
                           </Stack>
@@ -192,6 +214,64 @@ function ManagementCard({
       </Card.Header>
       <Card.Body pt={0} px={{ base: 4, md: 6 }}>{children}</Card.Body>
     </Card.Root>
+  );
+}
+
+function thumbnailLabel(submission: ManagedSubmission): string {
+  if (!submission.thumbnailUrl) return "Not uploaded";
+
+  const size = submission.thumbnailSizeBytes
+    ? ` · ${Math.round(submission.thumbnailSizeBytes / 1024)} KB`
+    : "";
+
+  return `Uploaded${size}`;
+}
+
+function ThumbnailUploadButton({
+  submission,
+  loading,
+  disabled,
+  size,
+  onUpload,
+}: {
+  submission: ManagedSubmission;
+  loading: boolean;
+  disabled: boolean;
+  size: "xs" | "sm";
+  onUpload: (submission: ManagedSubmission, file: File) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+
+    if (file) {
+      onUpload(submission, file);
+    }
+  };
+
+  return (
+    <>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        hidden
+        onChange={handleChange}
+      />
+      <Button
+        size={size}
+        variant="subtle"
+        loading={loading}
+        disabled={disabled}
+        onClick={() => inputRef.current?.click()}
+        flex={size === "sm" ? 1 : undefined}
+        w={size === "sm" ? "full" : undefined}
+      >
+        {submission.thumbnailUrl ? "Replace thumbnail" : "Upload thumbnail"}
+      </Button>
+    </>
   );
 }
 

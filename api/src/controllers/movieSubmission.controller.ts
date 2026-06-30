@@ -3,6 +3,7 @@ import { Role } from "@umf/shared/users";
 import type { Response } from "express";
 
 import { db } from "../db/db.js";
+import { config } from "../config.js";
 import {
   eventColumns,
   eventTable,
@@ -13,6 +14,13 @@ import {
 } from "../db/schema.js";
 import type { NewMovieSubmission, UpdateMovieSubmission } from "../db/types.js";
 import type { AuthRequest } from "../middleware/authenticate.js";
+import {
+  deleteMovieThumbnail,
+  movieThumbnailExists,
+  normalizeMovieThumbnailMimeType,
+  resolveMovieThumbnailPath,
+  saveMovieThumbnail,
+} from "../services/movieThumbnailStorage.js";
 import { logger } from "../utils/logger.js";
 
 function parseId(value: unknown): number | null {
@@ -40,6 +48,17 @@ function nullableString(value: unknown): string | null {
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
 }
 
+function serializeNullableDate(value: Date | string | null | undefined): string | null {
+  if (value === null || value === undefined) return null;
+  return value instanceof Date ? value.toISOString() : value;
+}
+
+function thumbnailUrl(submission: { id: number; event_id: number; thumbnail_path?: string | null }): string | null {
+  return submission.thumbnail_path
+    ? `/api/events/${submission.event_id}/movie-submissions/${submission.id}/thumbnail`
+    : null;
+}
+
 function toMovieSubmissionOutput(submission: {
   id: number;
   event_id: number;
@@ -47,6 +66,11 @@ function toMovieSubmissionOutput(submission: {
   title: string;
   imdb_id: string | null;
   format: string | null;
+  thumbnail_path?: string | null;
+  thumbnail_mime_type?: string | null;
+  thumbnail_size_bytes?: number | null;
+  thumbnail_source?: string | null;
+  thumbnail_updated_at?: Date | string | null;
 }): MovieSubmissionOutput {
   return {
     id: submission.id,
@@ -55,6 +79,11 @@ function toMovieSubmissionOutput(submission: {
     title: submission.title,
     imdbId: submission.imdb_id,
     format: submission.format,
+    thumbnailUrl: thumbnailUrl(submission),
+    thumbnailMimeType: submission.thumbnail_mime_type ?? null,
+    thumbnailSizeBytes: submission.thumbnail_size_bytes ?? null,
+    thumbnailSource: submission.thumbnail_source ?? null,
+    thumbnailUpdatedAt: serializeNullableDate(submission.thumbnail_updated_at),
   };
 }
 
@@ -76,6 +105,11 @@ async function userExists(userId: number): Promise<boolean> {
     .executeTakeFirst();
 
   return Boolean(user);
+}
+
+function canManageSubmission(req: AuthRequest, submission: { user_id: number }): boolean {
+  const authenticatedUserId = getAuthenticatedUserId(req);
+  return Boolean(authenticatedUserId && (isAdmin(req) || submission.user_id === authenticatedUserId));
 }
 
 export async function getAllMovieSubmissions(
@@ -357,6 +391,224 @@ export async function updateMovieSubmission(
   }
 }
 
+export async function getMovieSubmissionThumbnail(
+  req: AuthRequest,
+  res: Response,
+): Promise<void> {
+  const eventId = parseId(req.params.eventId);
+  const id = parseId(req.params.id);
+
+  if (!eventId) {
+    res.status(400).json({ success: false, error: "Invalid event id" });
+    return;
+  }
+
+  if (!id) {
+    res.status(400).json({ success: false, error: "Invalid movie submission id" });
+    return;
+  }
+
+  const submission = await db
+    .selectFrom(movieSubmissionTable)
+    .selectAll()
+    .where(movieSubmissionColumns.eventId, "=", eventId)
+    .where(movieSubmissionColumns.id, "=", id)
+    .executeTakeFirst();
+
+  if (!submission) {
+    res.status(404).json({ success: false, error: "Movie submission not found" });
+    return;
+  }
+
+  if (!submission.thumbnail_path) {
+    res.status(404).json({ success: false, error: "Movie submission thumbnail not found" });
+    return;
+  }
+
+  const absolutePath = resolveMovieThumbnailPath(submission.thumbnail_path);
+  if (!absolutePath || !(await movieThumbnailExists(submission.thumbnail_path))) {
+    res.status(404).json({ success: false, error: "Movie submission thumbnail not found" });
+    return;
+  }
+
+  res.setHeader("Content-Type", submission.thumbnail_mime_type ?? "application/octet-stream");
+  res.setHeader("Cache-Control", "private, max-age=3600");
+  res.sendFile(absolutePath, (error) => {
+    if (error) {
+      logger.warn(`Failed to send movie submission thumbnail id=${id}: ${error.message}`);
+      if (!res.headersSent) {
+        res.status(500).json({ success: false, error: "Failed to read movie submission thumbnail" });
+      }
+    }
+  });
+}
+
+export async function uploadMovieSubmissionThumbnail(
+  req: AuthRequest,
+  res: Response,
+): Promise<void> {
+  const eventId = parseId(req.params.eventId);
+  const id = parseId(req.params.id);
+
+  if (!eventId) {
+    res.status(400).json({ success: false, error: "Invalid event id" });
+    return;
+  }
+
+  if (!id) {
+    res.status(400).json({ success: false, error: "Invalid movie submission id" });
+    return;
+  }
+
+  const authenticatedUserId = getAuthenticatedUserId(req);
+  if (!authenticatedUserId) {
+    res.status(401).json({ success: false, error: "Authentication required" });
+    return;
+  }
+
+  const submission = await db
+    .selectFrom(movieSubmissionTable)
+    .selectAll()
+    .where(movieSubmissionColumns.eventId, "=", eventId)
+    .where(movieSubmissionColumns.id, "=", id)
+    .executeTakeFirst();
+
+  if (!submission) {
+    res.status(404).json({ success: false, error: "Movie submission not found" });
+    return;
+  }
+
+  if (!isAdmin(req)) {
+    res.status(403).json({ success: false, error: "Only admins can upload thumbnails" });
+    return;
+  }
+
+  const mimeType = normalizeMovieThumbnailMimeType(req.headers["content-type"]);
+  if (!mimeType) {
+    res.status(415).json({ success: false, error: "Unsupported thumbnail content type" });
+    return;
+  }
+
+  if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+    res.status(400).json({ success: false, error: "Thumbnail image body is required" });
+    return;
+  }
+
+  if (req.body.length > config.maxMovieThumbnailBytes) {
+    res.status(413).json({ success: false, error: "Thumbnail image is too large" });
+    return;
+  }
+
+  const saved = await saveMovieThumbnail(req.body, mimeType);
+
+  try {
+    const updated = await db
+      .updateTable(movieSubmissionTable)
+      .set({
+        thumbnail_path: saved.path,
+        thumbnail_mime_type: mimeType,
+        thumbnail_size_bytes: saved.sizeBytes,
+        thumbnail_source: "upload",
+        thumbnail_updated_at: new Date().toISOString(),
+      })
+      .where(movieSubmissionColumns.eventId, "=", eventId)
+      .where(movieSubmissionColumns.id, "=", id)
+      .returningAll()
+      .executeTakeFirst();
+
+    if (!updated) {
+      await deleteMovieThumbnail(saved.path);
+      res.status(500).json({ success: false, error: "Failed to save movie submission thumbnail" });
+      return;
+    }
+
+    await deleteMovieThumbnail(submission.thumbnail_path).catch((error: unknown) => {
+      logger.warn(`Failed to delete replaced movie submission thumbnail id=${id}: ${String(error)}`);
+    });
+
+    logger.info(`Uploaded movie submission thumbnail id=${id} for event=${eventId}`);
+
+    res.status(200).json({
+      success: true,
+      data: toMovieSubmissionOutput(updated),
+    });
+  } catch (error) {
+    await deleteMovieThumbnail(saved.path).catch(() => undefined);
+    throw error;
+  }
+}
+
+export async function deleteMovieSubmissionThumbnail(
+  req: AuthRequest,
+  res: Response,
+): Promise<void> {
+  const eventId = parseId(req.params.eventId);
+  const id = parseId(req.params.id);
+
+  if (!eventId) {
+    res.status(400).json({ success: false, error: "Invalid event id" });
+    return;
+  }
+
+  if (!id) {
+    res.status(400).json({ success: false, error: "Invalid movie submission id" });
+    return;
+  }
+
+  const authenticatedUserId = getAuthenticatedUserId(req);
+  if (!authenticatedUserId) {
+    res.status(401).json({ success: false, error: "Authentication required" });
+    return;
+  }
+
+  const submission = await db
+    .selectFrom(movieSubmissionTable)
+    .selectAll()
+    .where(movieSubmissionColumns.eventId, "=", eventId)
+    .where(movieSubmissionColumns.id, "=", id)
+    .executeTakeFirst();
+
+  if (!submission) {
+    res.status(404).json({ success: false, error: "Movie submission not found" });
+    return;
+  }
+
+  if (!canManageSubmission(req, submission)) {
+    res.status(403).json({ success: false, error: "Forbidden" });
+    return;
+  }
+
+  const updated = await db
+    .updateTable(movieSubmissionTable)
+    .set({
+      thumbnail_path: null,
+      thumbnail_mime_type: null,
+      thumbnail_size_bytes: null,
+      thumbnail_source: null,
+      thumbnail_updated_at: null,
+    })
+    .where(movieSubmissionColumns.eventId, "=", eventId)
+    .where(movieSubmissionColumns.id, "=", id)
+    .returningAll()
+    .executeTakeFirst();
+
+  if (!updated) {
+    res.status(500).json({ success: false, error: "Failed to delete movie submission thumbnail" });
+    return;
+  }
+
+  await deleteMovieThumbnail(submission.thumbnail_path).catch((error: unknown) => {
+    logger.warn(`Failed to delete movie submission thumbnail id=${id}: ${String(error)}`);
+  });
+
+  logger.info(`Deleted movie submission thumbnail id=${id} for event=${eventId}`);
+
+  res.status(200).json({
+    success: true,
+    data: toMovieSubmissionOutput(updated),
+  });
+}
+
 export async function deleteMovieSubmission(
   req: AuthRequest,
   res: Response,
@@ -402,6 +654,10 @@ export async function deleteMovieSubmission(
     .where(movieSubmissionColumns.eventId, "=", eventId)
     .where(movieSubmissionColumns.id, "=", id)
     .execute();
+
+  await deleteMovieThumbnail(existing.thumbnail_path).catch((error: unknown) => {
+    logger.warn(`Failed to delete movie submission thumbnail id=${id}: ${String(error)}`);
+  });
 
   logger.info(`Deleted movie submission id=${id} for event=${eventId}`);
 

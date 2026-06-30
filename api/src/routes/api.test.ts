@@ -254,6 +254,61 @@ describe("movie submissions with mock data", () => {
       .send({ title: "Not allowed" })
       .expect(403);
   });
+
+  it("stores and serves a movie submission thumbnail through authenticated routes", async () => {
+    const scenario = await seedActiveEventScenario();
+    const thumbnail = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+    const uploadResponse = await request(app)
+      .put(`/api/events/${scenario.activeEvent.id}/movie-submissions/${scenario.movieSubmission.id}/thumbnail`)
+      .set("Authorization", authHeader(scenario.admin))
+      .set("Content-Type", "image/png")
+      .send(thumbnail)
+      .expect(200);
+
+    expect(uploadResponse.body.data).toMatchObject({
+      id: scenario.movieSubmission.id,
+      thumbnailUrl: `/api/events/${scenario.activeEvent.id}/movie-submissions/${scenario.movieSubmission.id}/thumbnail`,
+      thumbnailMimeType: "image/png",
+      thumbnailSizeBytes: thumbnail.length,
+      thumbnailSource: "upload",
+    });
+
+    await request(app)
+      .get(`/api/events/${scenario.activeEvent.id}/movie-submissions/${scenario.movieSubmission.id}/thumbnail`)
+      .expect(401);
+
+    const thumbnailResponse = await request(app)
+      .get(`/api/events/${scenario.activeEvent.id}/movie-submissions/${scenario.movieSubmission.id}/thumbnail`)
+      .set("Authorization", authHeader(scenario.otherUser))
+      .expect(200);
+
+    expect(thumbnailResponse.headers["content-type"]).toBe("image/png");
+    expect(Buffer.from(thumbnailResponse.body)).toEqual(thumbnail);
+
+    const deleteResponse = await request(app)
+      .delete(`/api/events/${scenario.activeEvent.id}/movie-submissions/${scenario.movieSubmission.id}/thumbnail`)
+      .set("Authorization", authHeader(scenario.user))
+      .expect(200);
+
+    expect(deleteResponse.body.data.thumbnailUrl).toBeNull();
+
+    await request(app)
+      .get(`/api/events/${scenario.activeEvent.id}/movie-submissions/${scenario.movieSubmission.id}/thumbnail`)
+      .set("Authorization", authHeader(scenario.user))
+      .expect(404);
+  });
+
+  it("forbids non-admin users from uploading thumbnails", async () => {
+    const scenario = await seedActiveEventScenario();
+
+    await request(app)
+      .put(`/api/events/${scenario.activeEvent.id}/movie-submissions/${scenario.movieSubmission.id}/thumbnail`)
+      .set("Authorization", authHeader(scenario.user))
+      .set("Content-Type", "image/png")
+      .send(Buffer.from([1, 2, 3]))
+      .expect(403);
+  });
 });
 
 describe("live raffle state movie visibility", () => {

@@ -48,7 +48,12 @@ export const movieSubmissionColumns = {
     userId: "user_id",
     title: "title",
     imdbId: "imdb_id",
-    format: "format"
+    format: "format",
+    thumbnailPath: "thumbnail_path",
+    thumbnailMimeType: "thumbnail_mime_type",
+    thumbnailSizeBytes: "thumbnail_size_bytes",
+    thumbnailSource: "thumbnail_source",
+    thumbnailUpdatedAt: "thumbnail_updated_at",
 } as const;
 
 export const presentedMovieTable = "presented_movies";
