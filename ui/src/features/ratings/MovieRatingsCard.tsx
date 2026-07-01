@@ -51,8 +51,8 @@ function MovieThumbnail({ movie }: { movie: RateableMovie }) {
 
   return (
     <Box
-      w={{ base: "96px", sm: "104px" }}
-      h={{ base: "144px", sm: "156px" }}
+      w={{ base: "72px", sm: "80px" }}
+      h={{ base: "108px", sm: "120px" }}
       flexShrink={0}
       borderRadius="lg"
       overflow="hidden"
@@ -120,14 +120,14 @@ export function MovieRatingsCard({
 }) {
   return (
     <Card.Root minW={0}>
-      <Card.Header px={{ base: 4, md: 6 }}>
-        <Heading size="lg" overflowWrap="anywhere">Movie ratings</Heading>
-        <Text color="ui.text.muted" overflowWrap="anywhere">
+      <Card.Header px={{ base: 4, md: 5 }} py={{ base: 3, md: 4 }}>
+        <Heading size="md" overflowWrap="anywhere">Movie ratings</Heading>
+        <Text color="ui.text.muted" fontSize="sm" overflowWrap="anywhere">
           Ratings use 0.25 increments from 0 to 5. Movies become available after they have been presented.
         </Text>
       </Card.Header>
 
-      <Card.Body px={{ base: 4, md: 6 }}>
+      <Card.Body px={{ base: 4, md: 5 }} pt={0} pb={{ base: 4, md: 5 }}>
         {loading ? (
           <Text color="ui.text.muted" overflowWrap="anywhere">Loading ratings…</Text>
         ) : !hasStatus ? (
@@ -137,7 +137,7 @@ export function MovieRatingsCard({
         ) : !hasMovies ? (
           <Text color="ui.text.muted" overflowWrap="anywhere">No presented movies are ready for ratings yet.</Text>
         ) : (
-          <Stack gap={5}>
+          <Stack gap={3}>
             {movies.map((item) => {
               const movie = item.presentedMovie.movie;
               const presentedMovieId = item.presentedMovie.id;
@@ -153,13 +153,13 @@ export function MovieRatingsCard({
 
               return (
                 <Card.Root key={presentedMovieId} variant="outline" minW={0}>
-                  <Card.Body p={{ base: 3, sm: 4, md: 6 }}>
-                    <Stack gap={4} minW={0}>
-                      <Flex gap={4} align="flex-start" direction={{ base: "column", sm: "row" }} minW={0}>
+                  <Card.Body p={{ base: 3, md: 4 }}>
+                    <Stack gap={3} minW={0}>
+                      <Flex gap={3} align="flex-start" direction={{ base: "column", sm: "row" }} minW={0}>
                         <MovieThumbnail movie={movie} />
                         <Box minW={0} flex="1">
-                          <Heading size="md" overflowWrap="anywhere">{movie.title}</Heading>
-                          <Text color="ui.text.muted" fontSize="sm" overflowWrap="anywhere">
+                          <Heading size="sm" overflowWrap="anywhere">{movie.title}</Heading>
+                          <Text color="ui.text.muted" fontSize="xs" overflowWrap="anywhere">
                             Presented #{item.presentedMovie.presentedOrder}
                             {item.presentedMovie.endedAt ? ` · Ended ${formatDateTime(item.presentedMovie.endedAt)}` : null}
                             {item.submitterName ? ` · Submitted by ${item.submitterName}` : null}
@@ -167,7 +167,7 @@ export function MovieRatingsCard({
                         </Box>
                       </Flex>
 
-                      <Stack gap={4} minW={0}>
+                      <Stack gap={2} minW={0}>
                         {ratingCategoryOptions.map((category) => {
                           const isEditing = isRatingEditing(presentedMovieId, category.key);
                           const isSaving = isRatingSaving(presentedMovieId, category.key);
@@ -177,18 +177,30 @@ export function MovieRatingsCard({
                           const trackDisabled = ratingActionInProgress || value.refrained || (canEditSavedRating && !isEditing);
 
                           return (
-                            <Box key={category.key} minW={0}>
-                              <Text fontWeight="semibold" mb={2} overflowWrap="anywhere">
+                            <Flex
+                              key={category.key}
+                              minW={0}
+                              gap={{ base: 1, md: 3 }}
+                              direction={{ base: "column", md: "row" }}
+                              align={{ base: "stretch", md: "flex-start" }}
+                            >
+                              <Text
+                                fontWeight="semibold"
+                                fontSize="sm"
+                                lineHeight="short"
+                                minW={{ md: "9.5rem" }}
+                                pt={{ md: "42px" }}
+                                overflowWrap="anywhere"
+                              >
                                 {category.label}
                               </Text>
                               <Flex
-                                w="full"
                                 maxW="full"
                                 minW={0}
                                 gap={2}
-                                align="center"
-                                justify={{ base: "center", sm: "flex-start" }}
-                                wrap="wrap"
+                                align="flex-start"
+                                justify="flex-start"
+                                wrap="nowrap"
                               >
                                 <Box minW={0} overflowX="hidden">
                                   <MovieRatingTrack
@@ -197,10 +209,11 @@ export function MovieRatingsCard({
                                     name={`movie-${presentedMovieId}-${category.key}`}
                                     ariaLabel={`${category.ariaLabelPrefix} ${movie.title}`}
                                     disabled={trackDisabled}
+                                    className="movie-rating-track--compact"
                                   />
                                 </Box>
                                 {(showSaveButton || (canEditSavedRating && isEditing)) ? (
-                                  <Flex gap={1} align="center">
+                                  <Flex gap={1} align="center" pt="42px" flexShrink={0}>
                                     {showSaveButton && (
                                       <Button
                                         aria-label={`Save ${category.label.toLowerCase()} rating for ${movie.title}`}
@@ -229,19 +242,21 @@ export function MovieRatingsCard({
                                     )}
                                   </Flex>
                                 ) : canEditSavedRating ? (
-                                  <Button
-                                    aria-label={`Edit ${category.label.toLowerCase()} rating for ${movie.title}`}
-                                    title="Edit rating"
-                                    size="xs"
-                                    variant="ghost"
-                                    disabled={ratingActionInProgress || hasRatingEditInProgress}
-                                    onClick={() => onEditRating(presentedMovieId, category.key)}
-                                  >
-                                    ✎
-                                  </Button>
+                                  <Box pt="42px" flexShrink={0}>
+                                    <Button
+                                      aria-label={`Edit ${category.label.toLowerCase()} rating for ${movie.title}`}
+                                      title="Edit rating"
+                                      size="xs"
+                                      variant="ghost"
+                                      disabled={ratingActionInProgress || hasRatingEditInProgress}
+                                      onClick={() => onEditRating(presentedMovieId, category.key)}
+                                    >
+                                      ✎
+                                    </Button>
+                                  </Box>
                                 ) : null}
                               </Flex>
-                            </Box>
+                            </Flex>
                           );
                         })}
                       </Stack>

@@ -38,6 +38,27 @@
   opacity: 0.58;
 }
 
+.movie-rating-track--compact {
+  --movie-rating-slice: 8px;
+  --movie-rating-reel: 32px;
+  --movie-rating-gap: 7px;
+  --movie-rating-pad-x: 8px;
+  --movie-rating-pad-y: 8px;
+  --movie-rating-track-height: 42px;
+
+  margin-top: 34px;
+}
+
+.movie-rating-track--compact .movie-rating-track__display-strip {
+  top: -34px;
+  width: 50px;
+  height: 24px;
+}
+
+.movie-rating-track--compact .movie-rating-track__value {
+  font-size: 0.8rem;
+}
+
 .movie-rating-track__input {
   display: none;
 }
@@ -221,5 +242,19 @@
 
   .movie-rating-track__display-strip {
     top: -42px;
+  }
+
+  .movie-rating-track--compact {
+    --movie-rating-slice: 7px;
+    --movie-rating-reel: 28px;
+    --movie-rating-gap: 5px;
+    --movie-rating-pad-x: 6px;
+    --movie-rating-pad-y: 8px;
+    --movie-rating-track-height: 38px;
+    margin-top: 32px;
+  }
+
+  .movie-rating-track--compact .movie-rating-track__display-strip {
+    top: -32px;
   }
 }
