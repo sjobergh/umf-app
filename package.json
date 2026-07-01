@@ -6,7 +6,8 @@
     "build": "pnpm -r run build",
     "dev": "pnpm --filter shared run build && pnpm -r --parallel run dev",
     "test": "pnpm -r run test",
-    "test:watch": "pnpm -r --parallel run test:watch"
+    "test:watch": "pnpm -r --parallel run test:watch",
+    "db:seed:test": "pnpm --filter @umf/api run db:seed:test"
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.4",

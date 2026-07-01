@@ -16,7 +16,8 @@
     "lint": "eslint src/**/*.ts",
     "lint:fix": "eslint src/**/*.ts --fix",
     "db:migrate": "tsx scripts/checkDbPath.ts && tsx scripts/migrate.ts",
-    "db:bootstrap": "tsx scripts/bootstrap.ts"
+    "db:bootstrap": "tsx scripts/bootstrap.ts",
+    "db:seed:test": "tsx scripts/checkDbPath.ts && tsx scripts/seedTestData.ts"
   },
   "dependencies": {
     "@umf/shared": "workspace:*",

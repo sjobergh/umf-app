@@ -1,4 +1,4 @@
-import { config } from "../src/config";
+import { config } from "../src/config.js";
 import { existsSync, mkdirSync } from 'fs'
 import path from "path";
 
