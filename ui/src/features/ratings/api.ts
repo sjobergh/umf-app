@@ -1,4 +1,6 @@
 import type {
+  CalculatedMovieRatingListOutput,
+  CalculatedMovieRatingListResponse,
   MovieRatingBatchInput,
   RateableMovieRatingListOutput,
   RateableMovieRatingListResponse,
@@ -19,6 +21,13 @@ export async function saveMyMovieRatings(
   const result = await apiClient
     .put(`events/${eventId}/movie-ratings/me`, { json: data })
     .json<RateableMovieRatingListResponse>();
+  return result.data;
+}
+
+export async function fetchCalculatedMovieRatings(eventId: number): Promise<CalculatedMovieRatingListOutput> {
+  const result = await apiClient
+    .get(`events/${eventId}/movie-ratings/summary`)
+    .json<CalculatedMovieRatingListResponse>();
   return result.data;
 }
 

@@ -1,10 +1,12 @@
 import {
   PresentedMovieStatus,
   movieRatingBatchInputSchema,
+  type CalculatedMovieRatingOutput,
   type MovieRatingOutput,
   type RateableMovieRatingOutput,
 } from "@umf/shared/events";
 import type { Response } from "express";
+import { sql } from "kysely";
 
 import { db } from "../db/db.js";
 import {
@@ -100,6 +102,34 @@ type RateableMovieRow = {
   rating_updated_at: Date | string | null;
 };
 
+type CalculatedMovieRatingRow = {
+  presented_movie_id: number;
+  presented_event_id: number;
+  presented_movie_submission_id: number;
+  presented_order: number;
+  presented_at: Date | string;
+  ended_at: Date | string | null;
+  status: string;
+  movie_id: number;
+  movie_event_id: number;
+  movie_user_id: number;
+  movie_title: string;
+  movie_imdb_id: string | null;
+  movie_format: string | null;
+  movie_thumbnail_path: string | null;
+  movie_thumbnail_mime_type: string | null;
+  movie_thumbnail_size_bytes: number | null;
+  movie_thumbnail_source: string | null;
+  movie_thumbnail_updated_at: Date | string | null;
+  submitter_name: string | null;
+  rating_count: number | string | bigint | null;
+  refrained_count: number | string | bigint | null;
+  best_movie_average: number | string | null;
+  best_movie_count: number | string | bigint | null;
+  best_atmosphere_average: number | string | null;
+  best_atmosphere_count: number | string | bigint | null;
+};
+
 type PresentedMovieForRating = {
   id: number;
 };
@@ -118,6 +148,16 @@ function toMovieRatingOutput(row: RatingRow): MovieRatingOutput {
     createdAt: serializeDate(row.created_at),
     updatedAt: serializeDate(row.updated_at),
   };
+}
+
+function toCount(value: number | string | bigint | null): number {
+  if (value === null) return 0;
+  return Number(value);
+}
+
+function toAverage(value: number | string | null): number | null {
+  if (value === null) return null;
+  return Math.round(Number(value) * 100) / 100;
 }
 
 function toRateableMovieRatingOutput(
@@ -168,6 +208,46 @@ function toRateableMovieRatingOutput(
     },
     submitterName: row.submitter_name,
     rating,
+  };
+}
+
+function toCalculatedMovieRatingOutput(row: CalculatedMovieRatingRow): CalculatedMovieRatingOutput {
+  return {
+    presentedMovie: {
+      id: row.presented_movie_id,
+      eventId: row.presented_event_id,
+      movieSubmissionId: row.presented_movie_submission_id,
+      presentedOrder: row.presented_order,
+      presentedAt: serializeDate(row.presented_at),
+      endedAt: serializeNullableDate(row.ended_at),
+      status: normalizeStatus(row.status),
+      movie: {
+        id: row.movie_id,
+        eventId: row.movie_event_id,
+        userId: row.movie_user_id,
+        title: row.movie_title,
+        imdbId: row.movie_imdb_id,
+        format: row.movie_format,
+        thumbnailUrl: row.movie_thumbnail_path
+          ? `/api/events/${row.movie_event_id}/movie-submissions/${row.movie_id}/thumbnail`
+          : null,
+        thumbnailMimeType: row.movie_thumbnail_mime_type,
+        thumbnailSizeBytes: row.movie_thumbnail_size_bytes,
+        thumbnailSource: row.movie_thumbnail_source,
+        thumbnailUpdatedAt: serializeNullableDate(row.movie_thumbnail_updated_at),
+      },
+    },
+    submitterName: row.submitter_name,
+    ratingCount: toCount(row.rating_count),
+    refrainedCount: toCount(row.refrained_count),
+    bestMovieRating: {
+      average: toAverage(row.best_movie_average),
+      count: toCount(row.best_movie_count),
+    },
+    bestAtmosphereRating: {
+      average: toAverage(row.best_atmosphere_average),
+      count: toCount(row.best_atmosphere_count),
+    },
   };
 }
 
@@ -297,6 +377,79 @@ async function loadRateableMovieRatings(
   return rows.map((row) => toRateableMovieRatingOutput(row, attendantId, userId));
 }
 
+async function loadCalculatedMovieRatings(eventId: number): Promise<CalculatedMovieRatingOutput[]> {
+  const rows = await db
+    .selectFrom(presentedMovieTable)
+    .innerJoin(
+      movieSubmissionTable,
+      `${presentedMovieTable}.${presentedMovieColumns.movieSubmissionId}`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.id}`,
+    )
+    .leftJoin(
+      userTable,
+      `${userTable}.${userCols.id}`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.userId}`,
+    )
+    .leftJoin(
+      movieRatingTable,
+      `${movieRatingTable}.${movieRatingColumns.presentedMovieId}`,
+      `${presentedMovieTable}.${presentedMovieColumns.id}`,
+    )
+    .select([
+      `${presentedMovieTable}.${presentedMovieColumns.id} as presented_movie_id`,
+      `${presentedMovieTable}.${presentedMovieColumns.eventId} as presented_event_id`,
+      `${presentedMovieTable}.${presentedMovieColumns.movieSubmissionId} as presented_movie_submission_id`,
+      `${presentedMovieTable}.${presentedMovieColumns.presentedOrder} as presented_order`,
+      `${presentedMovieTable}.${presentedMovieColumns.presentedAt} as presented_at`,
+      `${presentedMovieTable}.${presentedMovieColumns.endedAt} as ended_at`,
+      `${presentedMovieTable}.${presentedMovieColumns.status} as status`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.id} as movie_id`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.eventId} as movie_event_id`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.userId} as movie_user_id`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.title} as movie_title`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.imdbId} as movie_imdb_id`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.format} as movie_format`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailPath} as movie_thumbnail_path`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailMimeType} as movie_thumbnail_mime_type`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailSizeBytes} as movie_thumbnail_size_bytes`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailSource} as movie_thumbnail_source`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailUpdatedAt} as movie_thumbnail_updated_at`,
+      `${userTable}.${userCols.realname} as submitter_name`,
+      sql<number>`count(${sql.ref(`${movieRatingTable}.${movieRatingColumns.id}`)})`.as("rating_count"),
+      sql<number>`sum(case when ${sql.ref(`${movieRatingTable}.${movieRatingColumns.refrained}`)} = 1 then 1 else 0 end)`.as("refrained_count"),
+      sql<number>`avg(${sql.ref(`${movieRatingTable}.${movieRatingColumns.bestMovieRating}`)})`.as("best_movie_average"),
+      sql<number>`count(${sql.ref(`${movieRatingTable}.${movieRatingColumns.bestMovieRating}`)})`.as("best_movie_count"),
+      sql<number>`avg(${sql.ref(`${movieRatingTable}.${movieRatingColumns.bestAtmosphereRating}`)})`.as("best_atmosphere_average"),
+      sql<number>`count(${sql.ref(`${movieRatingTable}.${movieRatingColumns.bestAtmosphereRating}`)})`.as("best_atmosphere_count"),
+    ])
+    .where(`${presentedMovieTable}.${presentedMovieColumns.eventId}`, "=", eventId)
+    .groupBy([
+      `${presentedMovieTable}.${presentedMovieColumns.id}`,
+      `${presentedMovieTable}.${presentedMovieColumns.eventId}`,
+      `${presentedMovieTable}.${presentedMovieColumns.movieSubmissionId}`,
+      `${presentedMovieTable}.${presentedMovieColumns.presentedOrder}`,
+      `${presentedMovieTable}.${presentedMovieColumns.presentedAt}`,
+      `${presentedMovieTable}.${presentedMovieColumns.endedAt}`,
+      `${presentedMovieTable}.${presentedMovieColumns.status}`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.id}`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.eventId}`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.userId}`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.title}`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.imdbId}`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.format}`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailPath}`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailMimeType}`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailSizeBytes}`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailSource}`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailUpdatedAt}`,
+      `${userTable}.${userCols.realname}`,
+    ])
+    .orderBy(`${presentedMovieTable}.${presentedMovieColumns.presentedOrder}`, "asc")
+    .execute() as CalculatedMovieRatingRow[];
+
+  return rows.map(toCalculatedMovieRatingOutput);
+}
+
 async function loadPresentedMoviesForRating(
   eventId: number,
   presentedMovieIds: number[],
@@ -316,6 +469,33 @@ async function loadPresentedMoviesForRating(
     .where(`${presentedMovieTable}.${presentedMovieColumns.eventId}`, "=", eventId)
     .where(`${presentedMovieTable}.${presentedMovieColumns.id}`, "in", presentedMovieIds)
     .execute() as Promise<PresentedMovieForRating[]>;
+}
+
+export async function getCalculatedMovieRatingsForEvent(
+  req: AuthRequest,
+  res: Response,
+): Promise<void> {
+  const eventId = parseId(req.params.eventId);
+  if (!eventId) {
+    res.status(400).json({ success: false, error: "Invalid event id" });
+    return;
+  }
+
+  const event = await db
+    .selectFrom(eventTable)
+    .select(eventColumns.id)
+    .where(eventColumns.id, "=", eventId)
+    .executeTakeFirst();
+
+  if (!event) {
+    res.status(404).json({ success: false, error: "Event not found" });
+    return;
+  }
+
+  res.status(200).json({
+    success: true,
+    data: await loadCalculatedMovieRatings(eventId),
+  });
 }
 
 export async function getMyMovieRatingsForEvent(

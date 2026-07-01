@@ -75,3 +75,28 @@ export const rateableMovieRatingListResponseSchema = z.object({
   data: rateableMovieRatingListOutputSchema,
 });
 export type RateableMovieRatingListResponse = z.infer<typeof rateableMovieRatingListResponseSchema>;
+
+export const calculatedMovieRatingCategorySchema = z.object({
+  average: z.number().nullable(),
+  count: z.number().int().nonnegative(),
+});
+export type CalculatedMovieRatingCategory = z.infer<typeof calculatedMovieRatingCategorySchema>;
+
+export const calculatedMovieRatingOutputSchema = z.object({
+  presentedMovie: presentedMovieOutputSchema,
+  submitterName: z.string().nullable(),
+  ratingCount: z.number().int().nonnegative(),
+  refrainedCount: z.number().int().nonnegative(),
+  bestMovieRating: calculatedMovieRatingCategorySchema,
+  bestAtmosphereRating: calculatedMovieRatingCategorySchema,
+});
+export type CalculatedMovieRatingOutput = z.infer<typeof calculatedMovieRatingOutputSchema>;
+
+export const calculatedMovieRatingListOutputSchema = z.array(calculatedMovieRatingOutputSchema);
+export type CalculatedMovieRatingListOutput = z.infer<typeof calculatedMovieRatingListOutputSchema>;
+
+export const calculatedMovieRatingListResponseSchema = z.object({
+  success: z.literal(true),
+  data: calculatedMovieRatingListOutputSchema,
+});
+export type CalculatedMovieRatingListResponse = z.infer<typeof calculatedMovieRatingListResponseSchema>;

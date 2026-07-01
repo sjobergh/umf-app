@@ -123,6 +123,12 @@ pnpm run dev
 pnpm run build
 ```
 
+### Database Safety
+
+- Never delete `api/data/`, `api/data/sqlite.db`, or any other SQLite database files unless the user explicitly asks for it.
+- Treat untracked database files as user data, not disposable build/test artifacts.
+- Do not run cleanup commands such as `rm -rf api/data` without explicit user confirmation.
+
 Database setup from `api/`:
 
 ```bash

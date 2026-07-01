@@ -311,6 +311,70 @@ describe("movie submissions with mock data", () => {
   });
 });
 
+describe("admin movie rating summaries", () => {
+  it("calculates category averages and restricts summaries to admins", async () => {
+    const scenario = await seedActiveEventScenario();
+    await seedCompletedRaffle(scenario, PresentedMovieStatus.ENDED);
+
+    const otherAttendant = await db
+      .insertInto("event_attendants")
+      .values({
+        id: 2,
+        event_id: scenario.activeEvent.id,
+        user_id: scenario.otherUser.id,
+        attendance: "attending",
+        participating_days: JSON.stringify(["friday"]),
+        food_participation: null,
+      })
+      .returning("id")
+      .executeTakeFirstOrThrow();
+
+    await db
+      .insertInto("movie_ratings")
+      .values([
+        {
+          event_attendant_id: scenario.participation.id,
+          presented_movie_id: 1,
+          best_movie_rating: 4.5,
+          best_atmosphere_rating: 4,
+          refrained: 0,
+        },
+        {
+          event_attendant_id: otherAttendant.id,
+          presented_movie_id: 1,
+          best_movie_rating: null,
+          best_atmosphere_rating: null,
+          refrained: 1,
+        },
+      ])
+      .execute();
+
+    await request(app)
+      .get(`/api/events/${scenario.activeEvent.id}/movie-ratings/summary`)
+      .set("Authorization", authHeader(scenario.user))
+      .expect(403);
+
+    const response = await request(app)
+      .get(`/api/events/${scenario.activeEvent.id}/movie-ratings/summary`)
+      .set("Authorization", authHeader(scenario.admin))
+      .expect(200);
+
+    expect(response.body.data).toHaveLength(1);
+    expect(response.body.data[0]).toMatchObject({
+      ratingCount: 2,
+      refrainedCount: 1,
+      bestMovieRating: { average: 4.5, count: 1 },
+      bestAtmosphereRating: { average: 4, count: 1 },
+      presentedMovie: {
+        id: 1,
+        movie: {
+          title: scenario.movieSubmission.title,
+        },
+      },
+    });
+  });
+});
+
 describe("live raffle state movie visibility", () => {
   it("hides raffled movie names from regular users before acceptance", async () => {
     const scenario = await seedActiveEventScenario();
