@@ -1,0 +1,57 @@
+import { Badge, Button, Card, Flex, Heading, Stack, Text } from "@chakra-ui/react";
+import type { FoodMenuOutput } from "@umf/shared/events";
+import { Link as RouterLink } from "react-router";
+import { formatMenuDate, mealTypeLabel } from "./helpers";
+
+export function ActiveFoodMenuCard({
+  menu,
+  compact = false,
+  showLink = false,
+}: {
+  menu: FoodMenuOutput | null;
+  compact?: boolean;
+  showLink?: boolean;
+}) {
+  return (
+    <Card.Root
+      bg={menu ? "orange.50" : "whiteAlpha.800"}
+      borderColor={menu ? "orange.200" : "blackAlpha.100"}
+      overflow="hidden"
+      minW={0}
+    >
+      <Card.Body p={{ base: 4, md: compact ? 4 : 6 }}>
+        <Stack gap={compact ? 3 : 4} minW={0}>
+          <Flex justify="space-between" align="flex-start" gap={3} flexWrap="wrap" minW={0}>
+            <Stack gap={1} minW={0}>
+              <Badge colorPalette="orange" alignSelf="flex-start">Active meal</Badge>
+              <Heading size={compact ? "sm" : "md"} overflowWrap="anywhere">
+                {menu ? mealTypeLabel(menu.mealType) : "No active meal"}
+              </Heading>
+            </Stack>
+            {showLink && (
+              <Button asChild size="sm" variant="subtle" flexShrink={0}>
+                <RouterLink to="/food-menu">View full menu</RouterLink>
+              </Button>
+            )}
+          </Flex>
+
+          {menu ? (
+            <Stack gap={1} minW={0}>
+              <Text color="ui.text.muted" fontSize="sm">{formatMenuDate(menu.date)}</Text>
+              <Text fontWeight={800} fontSize={compact ? "md" : "xl"} overflowWrap="anywhere">
+                {menu.title}
+              </Text>
+              {menu.description && (
+                <Text whiteSpace="pre-wrap" overflowWrap="anywhere" color="ui.text">
+                  {menu.description}
+                </Text>
+              )}
+            </Stack>
+          ) : (
+            <Text color="ui.text.muted">No meal has been marked active yet.</Text>
+          )}
+        </Stack>
+      </Card.Body>
+    </Card.Root>
+  );
+}

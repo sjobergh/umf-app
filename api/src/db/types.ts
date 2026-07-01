@@ -17,6 +17,8 @@ import {
   eventAttendantColumns,
   movieSubmissionTable,
   movieSubmissionColumns,
+  foodMenuTable,
+  foodMenuColumns,
   presentedMovieTable,
   presentedMovieColumns,
   movieRatingTable,
@@ -31,6 +33,7 @@ export interface Database {
   [eventTable]: EventTable;
   [eventAttendantTable]: EventAttendantTable;
   [movieSubmissionTable]: MovieSubmissionTable;
+  [foodMenuTable]: FoodMenuTable;
   [presentedMovieTable]: PresentedMovieTable;
   [movieRatingTable]: MovieRatingTable;
   [raffleSessionTable]: RaffleSessionTable;
@@ -104,6 +107,22 @@ export interface MovieSubmissionTable {
 export type MovieSubmission = Selectable<MovieSubmissionTable>;
 export type NewMovieSubmission = Insertable<MovieSubmissionTable>;
 export type UpdateMovieSubmission = Updateable<MovieSubmissionTable>;
+
+export interface FoodMenuTable {
+  [foodMenuColumns.id]: Generated<number>;
+  [foodMenuColumns.eventId]: number;
+  [foodMenuColumns.date]: string;
+  [foodMenuColumns.mealType]: string;
+  [foodMenuColumns.title]: string;
+  [foodMenuColumns.description]: string | null;
+  [foodMenuColumns.active]: ColumnType<0 | 1, 0 | 1 | undefined, 0 | 1>;
+  [foodMenuColumns.createdAt]: ColumnType<Date, string | undefined, string>;
+  [foodMenuColumns.updatedAt]: ColumnType<Date, string | undefined, string>;
+}
+
+export type FoodMenu = Selectable<FoodMenuTable>;
+export type NewFoodMenu = Insertable<FoodMenuTable>;
+export type UpdateFoodMenu = Updateable<FoodMenuTable>;
 
 export interface PresentedMovieTable {
   [presentedMovieColumns.id]: Generated<number>;

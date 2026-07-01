@@ -10,6 +10,7 @@ import { router as movieSubmissionRouter } from "./movieSubmission.routes.js";
 import { router as presentedMovieRouter } from "./presentedMovie.routes.js";
 import { router as movieRatingRouter } from "./movieRating.routes.js";
 import { router as liveRaffleRouter } from "./liveRaffle.routes.js";
+import { router as foodMenuRouter } from "./foodMenu.routes.js";
 import { autheticate } from "../middleware/authenticate.js";
 import { requireRole } from "../middleware/requireRole.js";
 import { Role } from "@umf/shared/users";
@@ -20,6 +21,7 @@ router.use("/:eventId/movie-submissions", movieSubmissionRouter);
 router.use("/:eventId/presented-movies", presentedMovieRouter);
 router.use("/:eventId/movie-ratings", movieRatingRouter);
 router.use("/:eventId/raffle", liveRaffleRouter);
+router.use("/:eventId/food-menus", foodMenuRouter);
 
 // GET /api/events - Get all events
 router.get("/", autheticate, getAllEvents);

@@ -18,6 +18,9 @@ describe("DashboardPage", () => {
       http.get("*/api/active-event-participation", () =>
         HttpResponse.json({ success: true, data: status }),
       ),
+      http.get("*/api/events/:eventId/food-menus/active", () =>
+        HttpResponse.json({ success: true, data: null }),
+      ),
     );
 
     renderWithProviders(<DashboardPage />);
@@ -38,6 +41,9 @@ describe("DashboardPage", () => {
     server.use(
       http.get("*/api/active-event-participation", () =>
         HttpResponse.json({ success: true, data: status }),
+      ),
+      http.get("*/api/events/:eventId/food-menus/active", () =>
+        HttpResponse.json({ success: true, data: null }),
       ),
       http.put("*/api/active-event-participation/participation", async ({ request }) => {
         receivedBody = await request.json();

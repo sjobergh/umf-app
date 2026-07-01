@@ -1,4 +1,4 @@
-import type { ActiveEventParticipationStatus } from "@umf/shared/events";
+import type { ActiveEventParticipationStatus, FoodMenuOutput } from "@umf/shared/events";
 import { Button, Card, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../auth/useAuth";
@@ -13,11 +13,14 @@ import {
   updateMovieSubmission,
 } from "./api";
 import { buildEventDays, getErrorMessage } from "./dashboardHelpers";
+import { ActiveFoodMenuCard } from "../food-menu/ActiveFoodMenuCard";
+import { fetchActiveFoodMenu } from "../food-menu/api";
 import { emptyMovieForm, emptyParticipationForm, type MovieForm, type ParticipationForm } from "./types";
 
 export function DashboardPage() {
   const { user } = useAuth();
   const [status, setStatus] = useState<ActiveEventParticipationStatus | null>(null);
+  const [activeFoodMenu, setActiveFoodMenu] = useState<FoodMenuOutput | null>(null);
   const [participationForm, setParticipationForm] = useState<ParticipationForm>(emptyParticipationForm);
   const [movieForm, setMovieForm] = useState<MovieForm>(emptyMovieForm);
   const [loading, setLoading] = useState(true);
@@ -32,6 +35,7 @@ export function DashboardPage() {
     try {
       const result = await fetchActiveEventParticipation();
       setStatus(result);
+      setActiveFoodMenu(result ? await fetchActiveFoodMenu(result.event.id) : null);
       setParticipationForm(
         result?.participation
           ? {
@@ -178,6 +182,8 @@ export function DashboardPage() {
           </Stack>
         </Card.Root>
       )}
+
+      {status && <ActiveFoodMenuCard menu={activeFoodMenu} compact showLink />}
 
       {status && (
         <SimpleGrid columns={{ base: 1, lg: 2 }} gap={6} alignItems="start">

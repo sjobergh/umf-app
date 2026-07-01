@@ -12,12 +12,14 @@ const navGroups: NavGroup[] = [
       { id: "dashboard", label: "Dashboard", icon: "dashboard", path: "/dashboard", comingSoon: false },
       { id: "ratings", label: "Ratings", icon: "ratings", path: "/ratings", comingSoon: false },
       { id: "raffle", label: "Live Raffle", icon: "activeEvent", path: "/raffle", comingSoon: false },
+      { id: "food-menu", label: "Food Menu", icon: "food", path: "/food-menu", comingSoon: false },
     ],
   },
   {
     label: "Admin",
     items: [
       { id: "events", label: "Events", icon: "events", path: "/admin/events", comingSoon: false },
+      { id: "admin-food-menu", label: "Food Menu", icon: "food", path: "/admin/food-menu", comingSoon: false },
       { id: "active-event", label: "Active Event", icon: "activeEvent", path: "/admin/active-event", comingSoon: false },
       { id: "admin-ratings", label: "Movie Ratings", icon: "ratings", path: "/admin/movie-ratings", comingSoon: false },
       { id: "users", label: "User Management", icon: "users", path: "/admin/users", comingSoon: false },

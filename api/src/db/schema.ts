@@ -56,6 +56,19 @@ export const movieSubmissionColumns = {
     thumbnailUpdatedAt: "thumbnail_updated_at",
 } as const;
 
+export const foodMenuTable = "food_menus";
+export const foodMenuColumns = {
+    id: "id",
+    eventId: "event_id",
+    date: "date",
+    mealType: "meal_type",
+    title: "title",
+    description: "description",
+    active: "active",
+    createdAt: "created_at",
+    updatedAt: "updated_at",
+} as const;
+
 export const presentedMovieTable = "presented_movies";
 export const presentedMovieColumns = {
     id: "id",
