@@ -23,6 +23,8 @@ import {
   presentedMovieColumns,
   movieRatingTable,
   movieRatingColumns,
+  pushSubscriptionTable,
+  pushSubscriptionColumns,
   raffleSessionTable,
   raffleSessionColumns,
 } from "./schema.js";
@@ -36,6 +38,7 @@ export interface Database {
   [foodMenuTable]: FoodMenuTable;
   [presentedMovieTable]: PresentedMovieTable;
   [movieRatingTable]: MovieRatingTable;
+  [pushSubscriptionTable]: PushSubscriptionTable;
   [raffleSessionTable]: RaffleSessionTable;
 }
 
@@ -152,6 +155,23 @@ export interface MovieRatingTable {
 export type MovieRating = Selectable<MovieRatingTable>;
 export type NewMovieRating = Insertable<MovieRatingTable>;
 export type UpdateMovieRating = Updateable<MovieRatingTable>;
+
+export interface PushSubscriptionTable {
+  [pushSubscriptionColumns.id]: Generated<number>;
+  [pushSubscriptionColumns.userId]: number;
+  [pushSubscriptionColumns.endpoint]: string;
+  [pushSubscriptionColumns.p256dh]: string;
+  [pushSubscriptionColumns.auth]: string;
+  [pushSubscriptionColumns.userAgent]: string | null;
+  [pushSubscriptionColumns.createdAt]: ColumnType<Date, string | undefined, string>;
+  [pushSubscriptionColumns.updatedAt]: ColumnType<Date, string | undefined, string>;
+  [pushSubscriptionColumns.lastUsedAt]: ColumnType<Date | null, string | null | undefined, string | null>;
+  [pushSubscriptionColumns.disabledAt]: ColumnType<Date | null, string | null | undefined, string | null>;
+}
+
+export type PushSubscription = Selectable<PushSubscriptionTable>;
+export type NewPushSubscription = Insertable<PushSubscriptionTable>;
+export type UpdatePushSubscription = Updateable<PushSubscriptionTable>;
 
 export interface RaffleSessionTable {
   [raffleSessionColumns.id]: string;

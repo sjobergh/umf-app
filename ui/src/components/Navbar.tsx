@@ -1,5 +1,6 @@
 import { Avatar, Box, Button, Flex, Image, Menu, Text } from "@chakra-ui/react";
 import { useAuth } from "../features/auth/useAuth";
+import { NotificationMenuToggle } from "../features/notifications/NotificationMenuToggle";
 import flagIcon from "../assets/flag_26.png";
 
 export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
@@ -106,6 +107,7 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
                 </Text>
               </Box>
             )}
+            <NotificationMenuToggle />
             <Menu.Item value="logout" onClick={logout} color="ui.text" minH="44px">
               Sign out
             </Menu.Item>

@@ -92,6 +92,20 @@ export const movieRatingColumns = {
     updatedAt: "updated_at",
 } as const;
 
+export const pushSubscriptionTable = "push_subscriptions";
+export const pushSubscriptionColumns = {
+    id: "id",
+    userId: "user_id",
+    endpoint: "endpoint",
+    p256dh: "p256dh",
+    auth: "auth",
+    userAgent: "user_agent",
+    createdAt: "created_at",
+    updatedAt: "updated_at",
+    lastUsedAt: "last_used_at",
+    disabledAt: "disabled_at",
+} as const;
+
 export const raffleSessionTable = "raffle_sessions";
 export const raffleSessionColumns = {
     id: "id",

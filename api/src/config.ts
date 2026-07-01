@@ -18,4 +18,7 @@ export const config = {
   corsAllowedOrigins: process.env.CORS_ALLOWED_ORIGINS?.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean) || [],
+  vapidPublicKey: process.env.VAPID_PUBLIC_KEY || '',
+  vapidPrivateKey: process.env.VAPID_PRIVATE_KEY || '',
+  vapidSubject: process.env.VAPID_SUBJECT || 'mailto:admin@example.com',
 };

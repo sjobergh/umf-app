@@ -5,6 +5,17 @@ import App from "./app/App.tsx";
 import { ChakraProvider } from "@chakra-ui/react";
 import { system } from "./app/theme";
 import { AuthPovider } from "./features/auth/AuthProvider";
+import { registerSW } from "virtual:pwa-register";
+
+registerSW({ immediate: true });
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    if (event.data?.type === "UMF_NAVIGATE" && typeof event.data.url === "string") {
+      window.location.assign(event.data.url);
+    }
+  });
+}
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -16,6 +16,7 @@ import {
   userTable,
 } from "../db/schema.js";
 import type { NewPresentedMovie, NewRaffleSession, RaffleSession } from "../db/types.js";
+import { sendNotificationToEventParticipants } from "./pushNotification.service.js";
 import { logger } from "../utils/logger.js";
 
 type DbExecutor = typeof db;
@@ -415,6 +416,16 @@ export async function completeDueRaffleSession(eventId: number): Promise<LiveRaf
     completionTimers.delete(completed.id);
     logger.info(`Completed live raffle session id=${completed.id} for event=${eventId}`);
     await broadcastRaffleEvent(eventId, LiveRaffleStreamEvent.COMPLETED, await getLiveRaffleState(eventId));
+    try {
+      await sendNotificationToEventParticipants(eventId, {
+        title: "Movie raffle completed",
+        body: "The next movie has been selected.",
+        url: "/raffle",
+        tag: `raffle-completed-${eventId}`,
+      });
+    } catch (err) {
+      logger.warn(`Failed to send raffle completion push notifications for event=${eventId}: ${(err as Error).message}`);
+    }
   }
 
   return completed;
