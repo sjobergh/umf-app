@@ -86,10 +86,18 @@ export function MovieRatingsCard({
   hasMovies,
   movies,
   ratings,
-  saving,
+  ratingActionInProgress,
+  hasRatingEditInProgress,
+  isRatingEditing,
+  isRatingSaving,
+  isRatingChanged,
+  isMovieRefrainedSaving,
   onSetMovieRating,
   onSetMovieRefrained,
-  onSave,
+  onMarkMovieRefrained,
+  onEditRating,
+  onSaveRating,
+  onDiscardRating,
 }: {
   loading: boolean;
   hasStatus: boolean;
@@ -97,10 +105,18 @@ export function MovieRatingsCard({
   hasMovies: boolean;
   movies: RateableMovieRatingOutput[];
   ratings: Record<number, RatingFormValue>;
-  saving: boolean;
+  ratingActionInProgress: boolean;
+  hasRatingEditInProgress: boolean;
+  isRatingEditing: (presentedMovieId: number, category: RatingCategory) => boolean;
+  isRatingSaving: (presentedMovieId: number, category: RatingCategory) => boolean;
+  isRatingChanged: (presentedMovieId: number, category: RatingCategory) => boolean;
+  isMovieRefrainedSaving: (presentedMovieId: number) => boolean;
   onSetMovieRating: (presentedMovieId: number, category: RatingCategory, rating: number) => void;
   onSetMovieRefrained: (presentedMovieId: number, refrained: boolean) => void;
-  onSave: () => void;
+  onMarkMovieRefrained: (presentedMovieId: number) => void;
+  onEditRating: (presentedMovieId: number, category: RatingCategory) => void;
+  onSaveRating: (presentedMovieId: number, category: RatingCategory) => void;
+  onDiscardRating: (presentedMovieId: number, category: RatingCategory) => void;
 }) {
   return (
     <Card.Root minW={0}>
@@ -124,14 +140,19 @@ export function MovieRatingsCard({
           <Stack gap={5}>
             {movies.map((item) => {
               const movie = item.presentedMovie.movie;
-              const value = ratings[item.presentedMovie.id] ?? {
+              const presentedMovieId = item.presentedMovie.id;
+              const value = ratings[presentedMovieId] ?? {
                 bestMovieRating: 0,
                 bestAtmosphereRating: 0,
                 refrained: false,
               };
+              const hasSavedRating = item.rating !== null;
+              const savedIsRefrained = item.rating?.refrained ?? false;
+              const isUnrefrainedDraft = savedIsRefrained && !value.refrained;
+              const isRefrainedSaving = isMovieRefrainedSaving(presentedMovieId);
 
               return (
-                <Card.Root key={item.presentedMovie.id} variant="outline" minW={0}>
+                <Card.Root key={presentedMovieId} variant="outline" minW={0}>
                   <Card.Body p={{ base: 3, sm: 4, md: 6 }}>
                     <Stack gap={4} minW={0}>
                       <Flex gap={4} align="flex-start" direction={{ base: "column", sm: "row" }} minW={0}>
@@ -147,37 +168,96 @@ export function MovieRatingsCard({
                       </Flex>
 
                       <Stack gap={4} minW={0}>
-                        {ratingCategoryOptions.map((category) => (
-                          <Box key={category.key} minW={0}>
-                            <Text fontWeight="semibold" mb={2} overflowWrap="anywhere">
-                              {category.label}
-                            </Text>
-                            <Box
-                              w="full"
-                              maxW="full"
-                              minW={0}
-                              overflowX="hidden"
-                              display="flex"
-                              justifyContent={{ base: "center", sm: "flex-start" }}
-                            >
-                              <MovieRatingTrack
-                                value={value[category.key]}
-                                onChange={(nextValue) => onSetMovieRating(item.presentedMovie.id, category.key, nextValue)}
-                                name={`movie-${item.presentedMovie.id}-${category.key}`}
-                                ariaLabel={`${category.ariaLabelPrefix} ${movie.title}`}
-                                disabled={saving || value.refrained}
-                              />
+                        {ratingCategoryOptions.map((category) => {
+                          const isEditing = isRatingEditing(presentedMovieId, category.key);
+                          const isSaving = isRatingSaving(presentedMovieId, category.key);
+                          const isChanged = isRatingChanged(presentedMovieId, category.key);
+                          const canEditSavedRating = hasSavedRating && !value.refrained && !isUnrefrainedDraft;
+                          const showSaveButton = !value.refrained && isChanged;
+                          const trackDisabled = ratingActionInProgress || value.refrained || (canEditSavedRating && !isEditing);
+
+                          return (
+                            <Box key={category.key} minW={0}>
+                              <Text fontWeight="semibold" mb={2} overflowWrap="anywhere">
+                                {category.label}
+                              </Text>
+                              <Flex
+                                w="full"
+                                maxW="full"
+                                minW={0}
+                                gap={2}
+                                align="center"
+                                justify={{ base: "center", sm: "flex-start" }}
+                                wrap="wrap"
+                              >
+                                <Box minW={0} overflowX="hidden">
+                                  <MovieRatingTrack
+                                    value={value[category.key]}
+                                    onChange={(nextValue) => onSetMovieRating(presentedMovieId, category.key, nextValue)}
+                                    name={`movie-${presentedMovieId}-${category.key}`}
+                                    ariaLabel={`${category.ariaLabelPrefix} ${movie.title}`}
+                                    disabled={trackDisabled}
+                                  />
+                                </Box>
+                                {(showSaveButton || (canEditSavedRating && isEditing)) ? (
+                                  <Flex gap={1} align="center">
+                                    {showSaveButton && (
+                                      <Button
+                                        aria-label={`Save ${category.label.toLowerCase()} rating for ${movie.title}`}
+                                        title="Save rating"
+                                        size="xs"
+                                        colorPalette="green"
+                                        loading={isSaving}
+                                        disabled={ratingActionInProgress && !isSaving}
+                                        onClick={() => onSaveRating(presentedMovieId, category.key)}
+                                      >
+                                        ✓
+                                      </Button>
+                                    )}
+                                    {canEditSavedRating && isEditing && (
+                                      <Button
+                                        aria-label={`Discard ${category.label.toLowerCase()} rating changes for ${movie.title}`}
+                                        title="Discard changes"
+                                        size="xs"
+                                        colorPalette="red"
+                                        variant="outline"
+                                        disabled={ratingActionInProgress}
+                                        onClick={() => onDiscardRating(presentedMovieId, category.key)}
+                                      >
+                                        ×
+                                      </Button>
+                                    )}
+                                  </Flex>
+                                ) : canEditSavedRating ? (
+                                  <Button
+                                    aria-label={`Edit ${category.label.toLowerCase()} rating for ${movie.title}`}
+                                    title="Edit rating"
+                                    size="xs"
+                                    variant="ghost"
+                                    disabled={ratingActionInProgress || hasRatingEditInProgress}
+                                    onClick={() => onEditRating(presentedMovieId, category.key)}
+                                  >
+                                    ✎
+                                  </Button>
+                                ) : null}
+                              </Flex>
                             </Box>
-                          </Box>
-                        ))}
+                          );
+                        })}
                       </Stack>
 
                       <Box minW={0} maxW="full">
                         <FilmCheckbox
                           checked={value.refrained}
-                          disabled={saving}
-                          onChange={(event) => onSetMovieRefrained(item.presentedMovie.id, event.currentTarget.checked)}
-                          label="I did not see this movie"
+                          disabled={ratingActionInProgress || hasRatingEditInProgress}
+                          onChange={(event) => {
+                            if (event.currentTarget.checked) {
+                              onMarkMovieRefrained(presentedMovieId);
+                            } else {
+                              onSetMovieRefrained(presentedMovieId, false);
+                            }
+                          }}
+                          label={isRefrainedSaving ? "Saving…" : "I did not see this movie"}
                         />
                       </Box>
                     </Stack>
@@ -188,18 +268,6 @@ export function MovieRatingsCard({
           </Stack>
         )}
       </Card.Body>
-
-      <Card.Footer justifyContent="flex-end" px={{ base: 4, md: 6 }} flexWrap="wrap">
-        <Button
-          colorPalette="umf"
-          loading={saving}
-          disabled={loading || saving || !canRate || !hasMovies}
-          onClick={onSave}
-          w={{ base: "full", sm: "auto" }}
-        >
-          Save ratings
-        </Button>
-      </Card.Footer>
     </Card.Root>
   );
 }

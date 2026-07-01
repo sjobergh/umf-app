@@ -13,12 +13,17 @@ export function RatingsPage() {
   const [movies, setMovies] = useState<RateableMovieRatingOutput[]>([]);
   const [ratings, setRatings] = useState<Record<number, RatingFormValue>>({});
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [editingRatingKey, setEditingRatingKey] = useState<string | null>(null);
+  const [savingRatingKey, setSavingRatingKey] = useState<string | null>(null);
+  const [savingRefrainedMovieId, setSavingRefrainedMovieId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const loadRatings = useCallback(async () => {
     setLoading(true);
+    setEditingRatingKey(null);
+    setSavingRatingKey(null);
+    setSavingRefrainedMovieId(null);
     setError(null);
     setNotice(null);
 
@@ -49,6 +54,8 @@ export function RatingsPage() {
   const canRate = Boolean(status?.participation);
   const hasMovies = movies.length > 0;
   const badgeLabel = status?.event.name ?? "No active event";
+
+  const savedRatings = useMemo(() => buildRatingForm(movies), [movies]);
 
   const ratingInputs = useMemo(
     () => movies.map((item) => {
@@ -97,28 +104,130 @@ export function RatingsPage() {
         ...current,
         [presentedMovieId]: {
           ...existing,
+          bestMovieRating: refrained ? 0 : existing.bestMovieRating,
+          bestAtmosphereRating: refrained ? 0 : existing.bestAtmosphereRating,
           refrained,
         },
       };
     });
   };
 
-  const handleSave = async () => {
-    if (!status || !canRate || !hasMovies) return;
+  const getRatingEditKey = (presentedMovieId: number, category: RatingCategory) => `${presentedMovieId}:${category}`;
 
-    setSaving(true);
+  const isRatingEditing = (presentedMovieId: number, category: RatingCategory) => (
+    editingRatingKey === getRatingEditKey(presentedMovieId, category)
+  );
+
+  const isRatingSaving = (presentedMovieId: number, category: RatingCategory) => (
+    savingRatingKey === getRatingEditKey(presentedMovieId, category)
+  );
+
+  const isMovieRefrainedSaving = (presentedMovieId: number) => savingRefrainedMovieId === presentedMovieId;
+
+  const isRatingChanged = (presentedMovieId: number, category: RatingCategory) => {
+    const current = ratings[presentedMovieId] ?? {
+      bestMovieRating: 0,
+      bestAtmosphereRating: 0,
+      refrained: false,
+    };
+    const saved = savedRatings[presentedMovieId] ?? {
+      bestMovieRating: 0,
+      bestAtmosphereRating: 0,
+      refrained: false,
+    };
+
+    return !current.refrained && current[category] !== saved[category];
+  };
+
+  const handleEditRating = (presentedMovieId: number, category: RatingCategory) => {
+    setEditingRatingKey(getRatingEditKey(presentedMovieId, category));
+    setError(null);
+    setNotice(null);
+  };
+
+  const handleDiscardRating = (presentedMovieId: number, category: RatingCategory) => {
+    const saved = savedRatings[presentedMovieId];
+    if (saved) {
+      setRatings((current) => {
+        const existing = current[presentedMovieId] ?? saved;
+        return {
+          ...current,
+          [presentedMovieId]: {
+            ...existing,
+            [category]: saved[category],
+          },
+        };
+      });
+    }
+    setEditingRatingKey(null);
+  };
+
+  const handleSaveRating = async (presentedMovieId: number, category: RatingCategory) => {
+    if (!status || !canRate || !hasMovies || savingRatingKey || savingRefrainedMovieId) return;
+
+    const input = ratingInputs.find((rating) => rating.presentedMovieId === presentedMovieId);
+    if (!input) return;
+
+    const key = getRatingEditKey(presentedMovieId, category);
+    setSavingRatingKey(key);
     setError(null);
     setNotice(null);
 
     try {
-      const updated = await saveMyMovieRatings(status.event.id, { ratings: ratingInputs });
+      const updated = await saveMyMovieRatings(status.event.id, { ratings: [input] });
+      const updatedRatings = buildRatingForm(updated);
       setMovies(updated);
-      setRatings(buildRatingForm(updated));
-      setNotice("Movie ratings saved.");
+      setRatings((current) => ({
+        ...current,
+        [presentedMovieId]: updatedRatings[presentedMovieId] ?? current[presentedMovieId],
+      }));
+      setEditingRatingKey(null);
+      setNotice("Movie rating saved.");
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to save movie ratings"));
+      setError(getErrorMessage(err, "Failed to save movie rating"));
     } finally {
-      setSaving(false);
+      setSavingRatingKey(null);
+    }
+  };
+
+  const handleMarkMovieRefrained = async (presentedMovieId: number) => {
+    if (!status || !canRate || !hasMovies || editingRatingKey || savingRatingKey || savingRefrainedMovieId) return;
+
+    const previous = ratings[presentedMovieId] ?? savedRatings[presentedMovieId] ?? {
+      bestMovieRating: 0,
+      bestAtmosphereRating: 0,
+      refrained: false,
+    };
+
+    setSavingRefrainedMovieId(presentedMovieId);
+    setMovieRefrained(presentedMovieId, true);
+    setError(null);
+    setNotice(null);
+
+    try {
+      const updated = await saveMyMovieRatings(status.event.id, {
+        ratings: [{
+          presentedMovieId,
+          bestMovieRating: null,
+          bestAtmosphereRating: null,
+          refrained: true,
+        }],
+      });
+      const updatedRatings = buildRatingForm(updated);
+      setMovies(updated);
+      setRatings((current) => ({
+        ...current,
+        [presentedMovieId]: updatedRatings[presentedMovieId] ?? current[presentedMovieId],
+      }));
+      setNotice("Movie marked as not seen.");
+    } catch (err) {
+      setRatings((current) => ({
+        ...current,
+        [presentedMovieId]: previous,
+      }));
+      setError(getErrorMessage(err, "Failed to save movie rating"));
+    } finally {
+      setSavingRefrainedMovieId(null);
     }
   };
 
@@ -150,10 +259,18 @@ export function RatingsPage() {
         hasMovies={hasMovies}
         movies={movies}
         ratings={ratings}
-        saving={saving}
+        ratingActionInProgress={savingRatingKey !== null || savingRefrainedMovieId !== null}
+        hasRatingEditInProgress={editingRatingKey !== null}
+        isRatingEditing={isRatingEditing}
+        isRatingSaving={isRatingSaving}
+        isRatingChanged={isRatingChanged}
+        isMovieRefrainedSaving={isMovieRefrainedSaving}
         onSetMovieRating={setMovieRating}
         onSetMovieRefrained={setMovieRefrained}
-        onSave={handleSave}
+        onMarkMovieRefrained={handleMarkMovieRefrained}
+        onEditRating={handleEditRating}
+        onSaveRating={handleSaveRating}
+        onDiscardRating={handleDiscardRating}
       />
     </Stack>
   );
