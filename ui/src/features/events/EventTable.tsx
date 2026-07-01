@@ -24,7 +24,7 @@ export function EventTable({
                 <InfoRow label="Description" value={event.description || "—"} />
                 <InfoRow label="Start" value={formatDateTime(event.startDate)} />
                 <InfoRow label="End" value={formatDateTime(event.endDate)} />
-                <StatusRow active={event.active} />
+                <StatusRow active={event.active} ongoing={event.ongoing} />
               </Stack>
 
               <Stack direction={{ base: "column", sm: "row" }} gap={2} justify="stretch">
@@ -72,10 +72,10 @@ export function EventTable({
                     as="span"
                     size="xs"
                     variant="subtle"
-                    colorPalette={event.active ? "green" : "gray"}
+                    colorPalette={event.ongoing ? "orange" : event.active ? "green" : "gray"}
                     borderRadius="full"
                   >
-                    {event.active ? "Active" : "Inactive"}
+                    {event.ongoing ? "Ongoing" : event.active ? "Active" : "Inactive"}
                   </Button>
                 </Table.Cell>
                 <Table.Cell textAlign="end">
@@ -115,7 +115,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function StatusRow({ active }: { active: boolean }) {
+function StatusRow({ active, ongoing }: { active: boolean; ongoing: boolean }) {
   return (
     <Flex direction={{ base: "column", sm: "row" }} justify="space-between" align={{ base: "flex-start", sm: "center" }} gap={{ base: 1, sm: 3 }} minW={0}>
       <Text color="ui.text.muted" fontWeight={700} flexShrink={0}>
@@ -125,11 +125,11 @@ function StatusRow({ active }: { active: boolean }) {
         as="span"
         size="xs"
         variant="subtle"
-        colorPalette={active ? "green" : "gray"}
+        colorPalette={ongoing ? "orange" : active ? "green" : "gray"}
         borderRadius="full"
         flexShrink={0}
       >
-        {active ? "Active" : "Inactive"}
+        {ongoing ? "Ongoing" : active ? "Active" : "Inactive"}
       </Button>
     </Flex>
   );

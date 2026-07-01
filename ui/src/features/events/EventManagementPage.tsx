@@ -121,6 +121,7 @@ export function EventManagementPage() {
       startDate: toDateTimeInputValue(event.startDate),
       endDate: toDateTimeInputValue(event.endDate),
       active: event.active,
+      ongoing: event.ongoing,
     });
     setEditOpen(true);
   };

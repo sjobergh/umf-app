@@ -14,6 +14,7 @@ export interface EventFormInput {
   startDate: string;
   endDate: string;
   active: boolean;
+  ongoing: boolean;
 }
 
 export async function fetchEvents(): Promise<ManagedEvent[]> {

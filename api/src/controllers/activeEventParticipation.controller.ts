@@ -5,6 +5,7 @@ import type {
   EventParticipationInput,
   MovieSubmissionOutput,
 } from "@umf/shared/events";
+import { Role } from "@umf/shared/users";
 import type { Response } from "express";
 
 import { db } from "../db/db.js";
@@ -30,6 +31,7 @@ function toEventOutput(event: {
   start_date: Date | string;
   end_date: Date | string;
   active: 0 | 1;
+  ongoing: 0 | 1;
 }): EventOutput {
   return {
     id: event.id,
@@ -38,6 +40,7 @@ function toEventOutput(event: {
     startDate: serializeDate(event.start_date),
     endDate: serializeDate(event.end_date),
     active: Boolean(event.active),
+    ongoing: Boolean(event.ongoing),
   };
 }
 
@@ -144,6 +147,10 @@ function getAuthenticatedUserId(req: AuthRequest): number | null {
   return req.auth?.userId ?? null;
 }
 
+function isAdmin(req: AuthRequest): boolean {
+  return req.auth?.role === Role.ADMIN;
+}
+
 function normalizeNullableString(value: unknown): string | null {
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
 }
@@ -196,6 +203,11 @@ export async function upsertActiveEventParticipation(
   const event = await getActiveEvent();
   if (!event) {
     res.status(404).json({ success: false, error: "No active event" });
+    return;
+  }
+
+  if (event.ongoing === 1 && !isAdmin(req)) {
+    res.status(403).json({ success: false, error: "Active event is ongoing; participation changes are closed" });
     return;
   }
 

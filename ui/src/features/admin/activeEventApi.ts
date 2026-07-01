@@ -3,6 +3,7 @@ import type {
   EventAttendantResponse,
   EventListResponse,
   EventOutput,
+  EventResponse,
   MovieSubmissionInput,
   MovieSubmissionListResponse,
   MovieSubmissionOutput,
@@ -36,6 +37,10 @@ export interface SubmissionFormInput extends MovieSubmissionInput {
 export async function fetchActiveEvent(): Promise<ActiveEvent | null> {
   const result = await apiClient.get("events").json<EventListResponse>();
   return result.data.find((event) => event.active) ?? null;
+}
+
+export async function updateActiveEventOngoing(eventId: number, ongoing: boolean): Promise<EventResponse> {
+  return apiClient.patch(`events/${eventId}`, { json: { ongoing } }).json<EventResponse>();
 }
 
 export async function fetchUsers(): Promise<ManagedUser[]> {

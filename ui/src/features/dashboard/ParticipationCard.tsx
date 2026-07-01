@@ -11,6 +11,7 @@ export function ParticipationCard({
   onFormChange,
   onDayChecked,
   onSave,
+  locked,
 }: {
   eventDays: string[];
   form: ParticipationForm;
@@ -20,6 +21,7 @@ export function ParticipationCard({
   onFormChange: (form: ParticipationForm) => void;
   onDayChecked: (day: string, checked: boolean) => void;
   onSave: () => void;
+  locked: boolean;
 }) {
   return (
     <Card.Root p={{ base: 4, md: 6 }} borderRadius="2xl" bg="ui.surface" borderColor="ui.border" boxShadow="soft" minW={0}>
@@ -27,10 +29,36 @@ export function ParticipationCard({
         <Box minW={0}>
           <Heading size="lg" overflowWrap="anywhere">Participation details</Heading>
           <Text color="ui.text.muted" mt={1} overflowWrap="anywhere">
-            Fill this first. You can return later to edit your details and selected days.
+            {locked
+              ? "The event is ongoing, so participation details are locked."
+              : "Fill this first. You can return later to edit your details and selected days."}
           </Text>
         </Box>
 
+        {locked ? (
+          <Stack gap={4}>
+            <Card.Root p={4} bg="orange.50" borderColor="orange.200">
+              <Text color="orange.900" overflowWrap="anywhere">Participation editing is closed while the event is ongoing.</Text>
+            </Card.Root>
+            <Box>
+              <Text fontWeight={700}>Participating days</Text>
+              <Text color="ui.text.muted" mt={1} overflowWrap="anywhere">
+                {form.participatingDays.length > 0
+                  ? form.participatingDays.map(formatDate).join(", ")
+                  : "No participation saved."}
+              </Text>
+            </Box>
+            <Box>
+              <Text fontWeight={700}>Participation details</Text>
+              <Text color="ui.text.muted" mt={1} whiteSpace="pre-wrap" overflowWrap="anywhere">{form.attendance || "—"}</Text>
+            </Box>
+            <Box>
+              <Text fontWeight={700}>Food details</Text>
+              <Text color="ui.text.muted" mt={1} whiteSpace="pre-wrap" overflowWrap="anywhere">{form.foodParticipation || "—"}</Text>
+            </Box>
+          </Stack>
+        ) : (
+          <>
         <Fieldset.Root invalid={!isValid}>
           <Fieldset.Legend>Participating days</Fieldset.Legend>
           <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
@@ -76,6 +104,8 @@ export function ParticipationCard({
         <Button colorPalette="umf" onClick={onSave} loading={saving} disabled={!isValid} w={{ base: "full", sm: "auto" }}>
           {hasParticipation ? "Update participation" : "Save participation"}
         </Button>
+          </>
+        )}
       </Stack>
     </Card.Root>
   );

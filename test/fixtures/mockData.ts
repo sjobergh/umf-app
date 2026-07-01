@@ -55,6 +55,7 @@ export function createMockEvent(overrides: Partial<{
   startDate: string;
   endDate: string;
   active: boolean;
+  ongoing: boolean;
 }> = {}) {
   return {
     id: overrides.id ?? 1,
@@ -63,6 +64,7 @@ export function createMockEvent(overrides: Partial<{
     startDate: overrides.startDate ?? "2026-08-07T12:00:00.000Z",
     endDate: overrides.endDate ?? "2026-08-09T20:00:00.000Z",
     active: overrides.active ?? true,
+    ongoing: overrides.ongoing ?? false,
   };
 }
 

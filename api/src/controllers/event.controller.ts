@@ -34,6 +34,7 @@ function toEventOutput(event: {
   start_date: Date | string;
   end_date: Date | string;
   active: 0 | 1;
+  ongoing: 0 | 1;
 }): EventOutput {
   return {
     id: event.id,
@@ -42,6 +43,7 @@ function toEventOutput(event: {
     startDate: serializeDate(event.start_date),
     endDate: serializeDate(event.end_date),
     active: Boolean(event.active),
+    ongoing: Boolean(event.ongoing),
   };
 }
 
@@ -84,7 +86,7 @@ export async function getEventById(req: Request, res: Response): Promise<void> {
 }
 
 export async function createEvent(req: Request, res: Response): Promise<void> {
-  const { name, description, startDate, endDate, active } = req.body;
+  const { name, description, startDate, endDate, active, ongoing } = req.body;
 
   if (typeof name !== "string" || name.trim().length === 0) {
     res.status(400).json({ success: false, error: "Event name is required" });
@@ -99,12 +101,18 @@ export async function createEvent(req: Request, res: Response): Promise<void> {
     return;
   }
 
+  if (ongoing === true && active !== true) {
+    res.status(400).json({ success: false, error: "Only active events can be ongoing" });
+    return;
+  }
+
   const eventData: NewEvent = {
     name: name.trim(),
     description: typeof description === "string" ? description : null,
     start_date: startDate,
     end_date: endDate,
     active: active === true ? 1 : 0,
+    ongoing: active === true && ongoing === true ? 1 : 0,
   };
 
   try {
@@ -148,7 +156,7 @@ export async function updateEvent(req: Request, res: Response): Promise<void> {
 
   const existing = await db
     .selectFrom(eventTable)
-    .select(eventColumns.id)
+    .select([eventColumns.id, eventColumns.active, eventColumns.ongoing])
     .where(eventColumns.id, "=", id)
     .executeTakeFirst();
 
@@ -157,7 +165,14 @@ export async function updateEvent(req: Request, res: Response): Promise<void> {
     return;
   }
 
-  const { name, description, startDate, endDate, active } = req.body;
+  const { name, description, startDate, endDate, active, ongoing } = req.body;
+  const nextActive = typeof active === "boolean" ? active : Boolean(existing.active);
+
+  if (ongoing === true && !nextActive) {
+    res.status(400).json({ success: false, error: "Only active events can be ongoing" });
+    return;
+  }
+
   const eventData: UpdateEvent = {
     ...(typeof name === "string" && { name: name.trim() }),
     ...(description === null || typeof description === "string"
@@ -166,6 +181,8 @@ export async function updateEvent(req: Request, res: Response): Promise<void> {
     ...(typeof startDate === "string" && { start_date: startDate }),
     ...(typeof endDate === "string" && { end_date: endDate }),
     ...(typeof active === "boolean" && { active: active ? 1 : 0 }),
+    ...(typeof ongoing === "boolean" && { ongoing: ongoing ? 1 : 0 }),
+    ...(active === false && { ongoing: 0 }),
   };
 
   if (Object.keys(eventData).length === 0) {

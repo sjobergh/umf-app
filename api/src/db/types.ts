@@ -74,6 +74,7 @@ export interface EventTable {
   [eventColumns.startDate]: ColumnType<Date, string, string>;
   [eventColumns.endDate]: ColumnType<Date, string, string>;
   [eventColumns.active]: ColumnType<0 | 1, 0 | 1, 0 | 1>;
+  [eventColumns.ongoing]: ColumnType<0 | 1, 0 | 1 | undefined, 0 | 1>;
 }
 
 export type Event = Selectable<EventTable>;

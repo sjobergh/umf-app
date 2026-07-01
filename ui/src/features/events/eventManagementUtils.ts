@@ -6,6 +6,7 @@ export const emptyForm: EventFormInput = {
   startDate: "",
   endDate: "",
   active: false,
+  ongoing: false,
 };
 
 export function getErrorMessage(error: unknown, fallback: string) {

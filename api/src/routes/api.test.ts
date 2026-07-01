@@ -212,6 +212,52 @@ describe("active event participation with mock data", () => {
   });
 });
 
+describe("ongoing active events", () => {
+  it("blocks regular user edits while allowing admin edits", async () => {
+    const scenario = await seedActiveEventScenario();
+
+    await request(app)
+      .patch(`/api/events/${scenario.activeEvent.id}`)
+      .set("Authorization", authHeader(scenario.admin))
+      .send({ ongoing: true })
+      .expect(200);
+
+    await request(app)
+      .put("/api/active-event-participation/participation")
+      .set("Authorization", authHeader(scenario.user))
+      .send({
+        attendance: "Trying to change",
+        participatingDays: ["2026-08-08"],
+        foodParticipation: null,
+      })
+      .expect(403);
+
+    await request(app)
+      .put("/api/active-event-participation/participation")
+      .set("Authorization", authHeader(scenario.admin))
+      .send({
+        attendance: "Admin can still edit",
+        participatingDays: ["2026-08-08"],
+        foodParticipation: null,
+      })
+      .expect(201);
+
+    await request(app)
+      .patch(`/api/events/${scenario.activeEvent.id}/movie-submissions/${scenario.movieSubmission.id}`)
+      .set("Authorization", authHeader(scenario.user))
+      .send({ title: "User edit blocked" })
+      .expect(403);
+
+    const adminResponse = await request(app)
+      .patch(`/api/events/${scenario.activeEvent.id}/movie-submissions/${scenario.movieSubmission.id}`)
+      .set("Authorization", authHeader(scenario.admin))
+      .send({ title: "Admin edit allowed" })
+      .expect(200);
+
+    expect(adminResponse.body.data.title).toBe("Admin edit allowed");
+  });
+});
+
 describe("movie submissions with mock data", () => {
   it("allows a user to create, update, and delete their own submission", async () => {
     const scenario = await seedActiveEventScenario();

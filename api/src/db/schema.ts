@@ -29,6 +29,7 @@ export const eventColumns = {
     startDate: "start_date",
     endDate: "end_date",
     active: "active",
+    ongoing: "ongoing",
 } as const;
 
 export const eventAttendantTable = "event_attendants";

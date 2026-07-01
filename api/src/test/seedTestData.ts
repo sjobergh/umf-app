@@ -41,6 +41,7 @@ export async function seedActiveEventScenario(): Promise<ActiveEventScenario> {
         start_date: event.startDate,
         end_date: event.endDate,
         active: event.active ? 1 : 0,
+        ongoing: event.ongoing ? 1 : 0,
       })
       .execute();
   }

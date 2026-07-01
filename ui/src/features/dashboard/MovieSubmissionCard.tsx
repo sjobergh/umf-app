@@ -14,6 +14,7 @@ export function MovieSubmissionCard({
   onMovieFormChange,
   onSaveMovie,
   onDeleteMovie,
+  locked,
 }: {
   submissions: MovieSubmissionOutput[];
   canSubmitMovies: boolean;
@@ -24,6 +25,7 @@ export function MovieSubmissionCard({
   onMovieFormChange: (form: MovieForm) => void;
   onSaveMovie: () => void;
   onDeleteMovie: (submissionId: number) => void;
+  locked: boolean;
 }) {
   return (
     <Card.Root p={{ base: 4, md: 6 }} borderRadius="2xl" bg="ui.surface" borderColor="ui.border" boxShadow="soft" opacity={canSubmitMovies ? 1 : 0.62} minW={0}>
@@ -36,24 +38,33 @@ export function MovieSubmissionCard({
             <Box minW={0}>
               <Heading size="lg" overflowWrap="anywhere">Movie submission</Heading>
               <Text color="ui.text.muted" mt={1} overflowWrap="anywhere">
-                Submit one movie per event after saving participation. You can update your submission any time.
+                {locked
+                  ? "The event is ongoing, so movie submissions are locked."
+                  : "Submit one movie per event after saving participation. You can update your submission any time."}
               </Text>
             </Box>
           </Flex>
         </Box>
 
-        {canSubmitMovies && hasMovieSubmission && !movieForm.id && (
+        {locked && (
+          <Card.Root p={4} bg="orange.50" borderColor="orange.200">
+            <Text color="orange.900" overflowWrap="anywhere">Movie submission editing is closed while the event is ongoing.</Text>
+          </Card.Root>
+        )}
+
+        {!locked && canSubmitMovies && hasMovieSubmission && !movieForm.id && (
           <Card.Root p={4} bg="blue.50" borderColor="blue.200">
             <Text color="blue.900" overflowWrap="anywhere">You already submitted a movie for this event. Saving the form will update it.</Text>
           </Card.Root>
         )}
 
-        {!canSubmitMovies && (
+        {!locked && !canSubmitMovies && (
           <Card.Root p={4} bg="orange.50" borderColor="orange.200">
             <Text color="orange.900" overflowWrap="anywhere">Save participation details before submitting movies.</Text>
           </Card.Root>
         )}
 
+        {!locked && (
         <Stack gap={4} pointerEvents={canSubmitMovies ? "auto" : "none"}>
           <Field.Root required invalid={canSubmitMovies && !isMovieFormValid}>
             <Field.Label>Movie title</Field.Label>
@@ -94,6 +105,7 @@ export function MovieSubmissionCard({
             )}
           </Flex>
         </Stack>
+        )}
 
         <Stack gap={3}>
           <Heading size="md">Your submitted movies</Heading>
@@ -110,14 +122,16 @@ export function MovieSubmissionCard({
                       {movie.format ? ` · ${movie.format}` : ""}
                     </Text>
                   </Box>
-                  <Flex gap={2} flexWrap="wrap" w={{ base: "full", sm: "auto" }}>
-                    <Button size="xs" variant="subtle" onClick={() => onMovieFormChange(movieToForm(movie))} flex={{ base: 1, sm: "initial" }}>
-                      Edit
-                    </Button>
-                    <Button size="xs" colorPalette="red" variant="subtle" onClick={() => onDeleteMovie(movie.id)} flex={{ base: 1, sm: "initial" }}>
-                      Delete
-                    </Button>
-                  </Flex>
+                  {!locked && (
+                    <Flex gap={2} flexWrap="wrap" w={{ base: "full", sm: "auto" }}>
+                      <Button size="xs" variant="subtle" onClick={() => onMovieFormChange(movieToForm(movie))} flex={{ base: 1, sm: "initial" }}>
+                        Edit
+                      </Button>
+                      <Button size="xs" colorPalette="red" variant="subtle" onClick={() => onDeleteMovie(movie.id)} flex={{ base: 1, sm: "initial" }}>
+                        Delete
+                      </Button>
+                    </Flex>
+                  )}
                 </Flex>
               </Card.Root>
             ))

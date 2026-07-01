@@ -67,6 +67,35 @@ describe("DashboardPage", () => {
     expect(await screen.findByText(/participation details saved/i)).toBeInTheDocument();
   });
 
+  it("hides dashboard edit fields when the active event is ongoing", async () => {
+    const status = createMockActiveEventParticipationStatus({
+      event: {
+        ...createMockActiveEventParticipationStatus().event,
+        ongoing: true,
+      },
+    });
+
+    server.use(
+      http.get("*/api/active-event-participation", () =>
+        HttpResponse.json({ success: true, data: status }),
+      ),
+      http.get("*/api/events/:eventId/food-menus/active", () =>
+        HttpResponse.json({ success: true, data: null }),
+      ),
+    );
+
+    renderWithProviders(<DashboardPage />);
+
+    await screen.findByRole("heading", { name: status.event.name });
+
+    expect(screen.getByText(/participation editing is closed/i)).toBeInTheDocument();
+    expect(screen.getByText(/movie submission editing is closed/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /update participation/i })).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText(/movie title/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /edit/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /delete/i })).not.toBeInTheDocument();
+  });
+
   it("shows an empty-state message when there is no active event", async () => {
     server.use(
       http.get("*/api/active-event-participation", () =>

@@ -97,6 +97,20 @@ async function eventExists(eventId: number): Promise<boolean> {
   return Boolean(event);
 }
 
+async function getEventEditState(eventId: number): Promise<{ id: number; ongoing: 0 | 1 } | null> {
+  const event = await db
+    .selectFrom(eventTable)
+    .select([eventColumns.id, eventColumns.ongoing])
+    .where(eventColumns.id, "=", eventId)
+    .executeTakeFirst();
+
+  return event ?? null;
+}
+
+function isEventLockedForUser(req: AuthRequest, event: { ongoing: 0 | 1 }): boolean {
+  return event.ongoing === 1 && !isAdmin(req);
+}
+
 async function userExists(userId: number): Promise<boolean> {
   const user = await db
     .selectFrom(userTable)
@@ -218,8 +232,14 @@ export async function createMovieSubmission(
     return;
   }
 
-  if (!(await eventExists(eventId))) {
+  const event = await getEventEditState(eventId);
+  if (!event) {
     res.status(404).json({ success: false, error: "Event not found" });
+    return;
+  }
+
+  if (isEventLockedForUser(req, event)) {
+    res.status(403).json({ success: false, error: "Event is ongoing; movie submission changes are closed" });
     return;
   }
 
@@ -320,6 +340,17 @@ export async function updateMovieSubmission(
 
   if (!isAdmin(req) && existing.user_id !== authenticatedUserId) {
     res.status(403).json({ success: false, error: "Forbidden" });
+    return;
+  }
+
+  const event = await getEventEditState(eventId);
+  if (!event) {
+    res.status(404).json({ success: false, error: "Event not found" });
+    return;
+  }
+
+  if (isEventLockedForUser(req, event)) {
+    res.status(403).json({ success: false, error: "Event is ongoing; movie submission changes are closed" });
     return;
   }
 
@@ -578,6 +609,17 @@ export async function deleteMovieSubmissionThumbnail(
     return;
   }
 
+  const event = await getEventEditState(eventId);
+  if (!event) {
+    res.status(404).json({ success: false, error: "Event not found" });
+    return;
+  }
+
+  if (isEventLockedForUser(req, event)) {
+    res.status(403).json({ success: false, error: "Event is ongoing; movie submission changes are closed" });
+    return;
+  }
+
   const updated = await db
     .updateTable(movieSubmissionTable)
     .set({
@@ -646,6 +688,17 @@ export async function deleteMovieSubmission(
 
   if (!isAdmin(req) && existing.user_id !== authenticatedUserId) {
     res.status(403).json({ success: false, error: "Forbidden" });
+    return;
+  }
+
+  const event = await getEventEditState(eventId);
+  if (!event) {
+    res.status(404).json({ success: false, error: "Event not found" });
+    return;
+  }
+
+  if (isEventLockedForUser(req, event)) {
+    res.status(403).json({ success: false, error: "Event is ongoing; movie submission changes are closed" });
     return;
   }
 

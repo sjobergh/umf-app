@@ -74,12 +74,32 @@ export function EventDialog({
                     <input
                       type="checkbox"
                       checked={form.active}
-                      onChange={(event) => onFormChange({ ...form, active: event.target.checked })}
+                      onChange={(event) =>
+                        onFormChange({
+                          ...form,
+                          active: event.target.checked,
+                          ongoing: event.target.checked ? form.ongoing : false,
+                        })
+                      }
                       style={{ width: "44px", height: "44px", flexShrink: 0 }}
                     />
                     <Text>Active event</Text>
                   </Box>
                   <Field.HelperText>Only one event can be active at a time.</Field.HelperText>
+                </Field.Root>
+
+                <Field.Root>
+                  <Box as="label" display="inline-flex" alignItems="center" gap={2} minH="44px" cursor={form.active ? "pointer" : "not-allowed"} opacity={form.active ? 1 : 0.6}>
+                    <input
+                      type="checkbox"
+                      checked={form.active && form.ongoing}
+                      disabled={!form.active}
+                      onChange={(event) => onFormChange({ ...form, ongoing: event.target.checked })}
+                      style={{ width: "44px", height: "44px", flexShrink: 0 }}
+                    />
+                    <Text>Ongoing</Text>
+                  </Box>
+                  <Field.HelperText>When ongoing, regular users cannot edit participation or movie submissions.</Field.HelperText>
                 </Field.Root>
               </Stack>
             </Dialog.Body>

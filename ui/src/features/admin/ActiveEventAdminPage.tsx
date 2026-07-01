@@ -13,6 +13,7 @@ import {
   fetchMovieSubmissions,
   fetchUsers,
   startPresentedMovieViewing,
+  updateActiveEventOngoing,
   updateEventAttendee,
   updateMovieSubmission,
   uploadMovieSubmissionThumbnail,
@@ -55,6 +56,7 @@ export function ActiveEventAdminPage() {
   const [submitting, setSubmitting] = useState(false);
   const [raffling, setRaffling] = useState(false);
   const [endingViewing, setEndingViewing] = useState(false);
+  const [togglingOngoing, setTogglingOngoing] = useState(false);
   const [uploadingThumbnailId, setUploadingThumbnailId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -299,6 +301,23 @@ export function ActiveEventAdminPage() {
     }
   };
 
+  const toggleOngoing = async () => {
+    if (!activeEvent) return;
+
+    setTogglingOngoing(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await updateActiveEventOngoing(activeEvent.id, !activeEvent.ongoing);
+      setActiveEvent(result.data);
+      setNotice(result.data.ongoing ? "Event marked ongoing. User edits are closed." : "Event reopened for user edits.");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to update event ongoing status"));
+    } finally {
+      setTogglingOngoing(false);
+    }
+  };
+
   const updateCurrentMovieStatus = async (
     action: "accept" | "start" | "end",
   ) => {
@@ -360,9 +379,22 @@ export function ActiveEventAdminPage() {
               : "No active event is configured."}
           </Text>
         </Box>
-        <Button variant="subtle" onClick={loadData} w={{ base: "full", sm: "auto" }}>
-          Refresh
-        </Button>
+        <Stack direction={{ base: "column", sm: "row" }} gap={2} w={{ base: "full", sm: "auto" }}>
+          {activeEvent && (
+            <Button
+              colorPalette={activeEvent.ongoing ? "orange" : "umf"}
+              variant={activeEvent.ongoing ? "solid" : "subtle"}
+              onClick={() => void toggleOngoing()}
+              loading={togglingOngoing}
+              w={{ base: "full", sm: "auto" }}
+            >
+              {activeEvent.ongoing ? "Mark not ongoing" : "Mark ongoing"}
+            </Button>
+          )}
+          <Button variant="subtle" onClick={loadData} w={{ base: "full", sm: "auto" }}>
+            Refresh
+          </Button>
+        </Stack>
       </Flex>
 
       {notice && (

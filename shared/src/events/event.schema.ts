@@ -9,6 +9,7 @@ export const eventOutputSchema = z.object({
   startDate: z.string(),
   endDate: z.string(),
   active: z.boolean(),
+  ongoing: z.boolean(),
 });
 
 export type EventOutput = z.infer<typeof eventOutputSchema>;

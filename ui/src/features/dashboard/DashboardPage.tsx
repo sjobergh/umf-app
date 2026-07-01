@@ -62,7 +62,8 @@ export function DashboardPage() {
   );
 
   const hasParticipation = Boolean(status?.participation);
-  const canSubmitMovies = Boolean(status && hasParticipation);
+  const isOngoing = Boolean(status?.event.ongoing);
+  const canSubmitMovies = Boolean(status && hasParticipation && !isOngoing);
   const existingMovieSubmission = status?.movieSubmissions[0] ?? null;
   const hasMovieSubmission = Boolean(existingMovieSubmission);
   const movieFormValid = movieForm.title.trim().length > 0;
@@ -80,7 +81,7 @@ export function DashboardPage() {
   };
 
   const handleSaveParticipation = async () => {
-    if (!participationFormValid || !status) return;
+    if (!participationFormValid || !status || isOngoing) return;
 
     setSavingParticipation(true);
     setError(null);
@@ -103,7 +104,7 @@ export function DashboardPage() {
   };
 
   const handleSaveMovie = async () => {
-    if (!status || !movieFormValid) return;
+    if (!status || !movieFormValid || isOngoing) return;
 
     setSavingMovie(true);
     setError(null);
@@ -139,7 +140,7 @@ export function DashboardPage() {
   };
 
   const handleDeleteMovie = async (submissionId: number) => {
-    if (!status) return;
+    if (!status || isOngoing) return;
 
     setError(null);
     setNotice(null);
@@ -196,6 +197,7 @@ export function DashboardPage() {
             onFormChange={setParticipationForm}
             onDayChecked={setDayChecked}
             onSave={handleSaveParticipation}
+            locked={isOngoing}
           />
 
           <MovieSubmissionCard
@@ -208,6 +210,7 @@ export function DashboardPage() {
             onMovieFormChange={setMovieForm}
             onSaveMovie={handleSaveMovie}
             onDeleteMovie={(submissionId) => void handleDeleteMovie(submissionId)}
+            locked={isOngoing}
           />
         </SimpleGrid>
       )}
