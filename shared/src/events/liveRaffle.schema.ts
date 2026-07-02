@@ -14,6 +14,7 @@ export const liveRaffleCandidateSchema = z.object({
   movieSubmissionId: z.number(),
   title: z.string(),
   format: z.string().nullable(),
+  durationMinutes: z.number().int().positive().nullable().optional(),
   userId: z.number(),
   submitterName: z.string(),
   raffleTickets: z.number().int().positive(),

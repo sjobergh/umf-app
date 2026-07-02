@@ -30,6 +30,10 @@ function formatCandidate(candidate: LiveRaffleCandidate): string {
   return `${candidate.title} · ${candidate.submitterName}`;
 }
 
+function formatDurationMinutes(value: number | null | undefined): string | null {
+  return value ? `${value} min` : null;
+}
+
 function buildGradient(candidates: LiveRaffleCandidate[]): string {
   const totalTickets = candidates.reduce((sum, candidate) => sum + candidate.raffleTickets, 0);
   if (totalTickets <= 0) return "conic-gradient(#d4d4d8 0deg 360deg)";
@@ -114,7 +118,9 @@ export function RaffleWheel({ session }: { session: LiveRaffleSession }) {
             </Text>
             <Heading size="md" mt={1} overflowWrap="anywhere">{winner.title}</Heading>
             <Text color="ui.text" mt={1} overflowWrap="anywhere">
-              Submitted by {winner.submitterName}{winner.format ? ` · ${winner.format}` : ""}
+              Submitted by {winner.submitterName}
+              {formatDurationMinutes(winner.durationMinutes) ? ` · ${formatDurationMinutes(winner.durationMinutes)}` : ""}
+              {winner.format ? ` · ${winner.format}` : ""}
             </Text>
           </Card.Root>
         )}

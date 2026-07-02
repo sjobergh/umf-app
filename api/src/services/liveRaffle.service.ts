@@ -47,6 +47,7 @@ type CandidateRow = {
   movie_submission_id: number;
   title: string;
   format: string | null;
+  duration_minutes: number | null;
   user_id: number;
   realname: string;
   username: string;
@@ -222,6 +223,7 @@ export function redactLiveRaffleState(state: LiveRaffleState): LiveRaffleState {
               movieSubmissionId: index + 1,
               title: visibleMovie?.title ?? `Movie #${index + 1}`,
               format: visibleMovie?.format ?? null,
+              durationMinutes: visibleMovie?.durationMinutes ?? null,
             };
           }),
         }
@@ -308,6 +310,7 @@ async function loadCandidates(
       `${movieSubmissionTable}.${movieSubmissionColumns.id} as movie_submission_id`,
       `${movieSubmissionTable}.${movieSubmissionColumns.title} as title`,
       `${movieSubmissionTable}.${movieSubmissionColumns.format} as format`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.durationMinutes} as duration_minutes`,
       `${movieSubmissionTable}.${movieSubmissionColumns.userId} as user_id`,
       `${userTable}.${userCols.realname} as realname`,
       `${userTable}.${userCols.username} as username`,
@@ -326,6 +329,7 @@ async function loadCandidates(
     movieSubmissionId: row.movie_submission_id,
     title: row.title,
     format: row.format,
+    durationMinutes: row.duration_minutes,
     userId: row.user_id,
     submitterName: row.realname || row.username,
     raffleTickets: row.raffle_tickets,
