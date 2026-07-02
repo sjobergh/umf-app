@@ -153,7 +153,7 @@ export function SideNav({
             {group.items.map((item) => {
               const isActive = activeItem === item.id;
               return (
-                <Tooltip.Root key={item.id} open={isCollapsed} positioning={{ placement: "right" }}>
+                <Tooltip.Root key={item.id} disabled={!isCollapsed} positioning={{ placement: "right" }}>
                   <Tooltip.Trigger asChild>
                     <Box w="full">
                       <Button
