@@ -137,14 +137,11 @@ export function UserManagementPage() {
     }
   };
 
-  const handleTicketOperation = async (
-    user: ManagedUser,
-    operation: "increase" | "decrease" | "set",
-  ) => {
+  const handleTicketOperation = async (user: ManagedUser, operation: "set") => {
     const amount = Number(ticketAmounts[user.id]);
 
-    if (!Number.isInteger(amount) || (operation === "set" ? amount < 0 : amount <= 0)) {
-      setError(operation === "set" ? "Set amount must be zero or greater." : "Increase/decrease amount must be positive.");
+    if (!Number.isInteger(amount) || amount < 0) {
+      setError("Set amount must be zero or greater.");
       return;
     }
 

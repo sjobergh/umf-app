@@ -1,8 +1,17 @@
-import { Button, Card, Flex, Input, Stack, Table, Text, useBreakpointValue } from "@chakra-ui/react";
+import {
+  Button,
+  Card,
+  Flex,
+  Input,
+  Stack,
+  Table,
+  Text,
+  useBreakpointValue,
+} from "@chakra-ui/react";
 import type { ManagedUser } from "./api";
 import { createFirstLoginLink, roleColor } from "./userManagementUtils";
 
-type TicketOperation = "increase" | "decrease" | "set";
+type TicketOperation = "set";
 
 export function UserTable({
   users,
@@ -41,26 +50,31 @@ export function UserTable({
 
               <Stack gap={2}>
                 <Text fontSize="sm" color="ui.text.muted" fontWeight={700}>
-                  Raffle tickets: <Text as="span" color="ui.text.heading">{user.raffleTickets}</Text>
+                  Raffle tickets:{" "}
+                  <Text as="span" color="ui.text.heading">
+                    {user.raffleTickets}
+                  </Text>
                 </Text>
-                <Input
-                  aria-label={`Raffle ticket amount for ${user.username}`}
-                  type="number"
-                  min={0}
-                  step={1}
-                  value={ticketAmounts[user.id] ?? ""}
-                  placeholder="Amount"
-                  onChange={(event) => onTicketAmountChange(user.id, event.target.value)}
-                />
-                <Stack direction="row" gap={2} flexWrap="wrap">
-                  <Button size="sm" variant="subtle" onClick={() => onTicketOperation(user, "set")} loading={submitting} flex="1 1 80px">
+                <Stack direction="row" gap={2} align="center">
+                  <Input
+                    aria-label={`Raffle ticket amount for ${user.username}`}
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={ticketAmounts[user.id] ?? ""}
+                    placeholder="Amount"
+                    onChange={(event) =>
+                      onTicketAmountChange(user.id, event.target.value)
+                    }
+                    maxW="7rem"
+                  />
+                  <Button
+                    size="sm"
+                    variant="subtle"
+                    onClick={() => onTicketOperation(user, "set")}
+                    loading={submitting}
+                  >
                     Set
-                  </Button>
-                  <Button size="sm" variant="subtle" onClick={() => onTicketOperation(user, "increase")} loading={submitting} flex="1 1 110px">
-                    Increase
-                  </Button>
-                  <Button size="sm" variant="subtle" onClick={() => onTicketOperation(user, "decrease")} loading={submitting} flex="1 1 110px">
-                    Decrease
                   </Button>
                 </Stack>
               </Stack>
@@ -75,7 +89,13 @@ export function UserTable({
                       {createFirstLoginLink(user.signInToken)}
                     </Text>
                     <Stack direction={{ base: "column", sm: "row" }} gap={2}>
-                      <Button size="sm" variant="subtle" onClick={() => onCopyFirstLoginLink(user)} flex={1} w="full">
+                      <Button
+                        size="sm"
+                        variant="subtle"
+                        onClick={() => onCopyFirstLoginLink(user)}
+                        flex={1}
+                        w="full"
+                      >
                         Copy
                       </Button>
                       <Button
@@ -103,11 +123,28 @@ export function UserTable({
                 )}
               </Stack>
 
-              <Stack direction={{ base: "column", sm: "row" }} gap={2} justify="stretch">
-                <Button size="sm" variant="subtle" onClick={() => onEdit(user)} flex={1} w="full">
+              <Stack
+                direction={{ base: "column", sm: "row" }}
+                gap={2}
+                justify="stretch"
+              >
+                <Button
+                  size="sm"
+                  variant="subtle"
+                  onClick={() => onEdit(user)}
+                  flex={1}
+                  w="full"
+                >
                   Edit
                 </Button>
-                <Button size="sm" variant="subtle" colorPalette="red" onClick={() => onDelete(user)} flex={1} w="full">
+                <Button
+                  size="sm"
+                  variant="subtle"
+                  colorPalette="red"
+                  onClick={() => onDelete(user)}
+                  flex={1}
+                  w="full"
+                >
                   Delete
                 </Button>
               </Stack>
@@ -119,121 +156,154 @@ export function UserTable({
   }
 
   return (
-      <Card.Root overflow="hidden" minW={0} maxW="full">
-        <Table.ScrollArea w="full" maxW="full" overflowX="auto">
-          <Table.Root size="md" minW="980px">
-            <Table.Header>
-              <Table.Row>
-                <Table.ColumnHeader>Username</Table.ColumnHeader>
-                <Table.ColumnHeader>Real name</Table.ColumnHeader>
-                <Table.ColumnHeader>Role</Table.ColumnHeader>
-                <Table.ColumnHeader>Raffle tickets</Table.ColumnHeader>
-                <Table.ColumnHeader>First-login link</Table.ColumnHeader>
-                <Table.ColumnHeader textAlign="end">Actions</Table.ColumnHeader>
-              </Table.Row>
-            </Table.Header>
-            <Table.Body>
-              {users.map((user) => (
-                <Table.Row key={user.id}>
-                  <Table.Cell fontWeight={600} maxW="220px" overflowWrap="anywhere">{user.username}</Table.Cell>
-                  <Table.Cell maxW="220px" overflowWrap="anywhere">{user.realname}</Table.Cell>
-                  <Table.Cell>
-                    <Button
-                      as="span"
-                      size="xs"
-                      variant="subtle"
-                      colorPalette={roleColor(user.role)}
-                      borderRadius="full"
-                    >
-                      {user.role}
-                    </Button>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <Stack gap={2} minW="260px">
+    <Card.Root overflow="hidden" minW={0} maxW="full">
+      <Table.ScrollArea w="full" maxW="full" overflowX="auto">
+        <Table.Root size="md" minW="860px">
+          <Table.Header>
+            <Table.Row>
+              <Table.ColumnHeader>Username</Table.ColumnHeader>
+              <Table.ColumnHeader>Real name</Table.ColumnHeader>
+              <Table.ColumnHeader>Role</Table.ColumnHeader>
+              <Table.ColumnHeader>Raffle tickets</Table.ColumnHeader>
+              <Table.ColumnHeader>First-login link</Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="end">Actions</Table.ColumnHeader>
+            </Table.Row>
+          </Table.Header>
+          <Table.Body>
+            {users.map((user) => (
+              <Table.Row key={user.id}>
+                <Table.Cell
+                  fontWeight={600}
+                  maxW="220px"
+                  overflowWrap="anywhere"
+                >
+                  {user.username}
+                </Table.Cell>
+                <Table.Cell maxW="220px" overflowWrap="anywhere">
+                  {user.realname}
+                </Table.Cell>
+                <Table.Cell>
+                  <Button
+                    as="span"
+                    size="xs"
+                    variant="subtle"
+                    colorPalette={roleColor(user.role)}
+                    borderRadius="full"
+                  >
+                    {user.role}
+                  </Button>
+                </Table.Cell>
+                <Table.Cell>
+                  <Stack gap={2} minW="130px">
+                    <Stack direction="row" gap={2} align="center">
                       <Text fontWeight={700}>{user.raffleTickets}</Text>
-                      <Stack direction="row" gap={2} align="center" flexWrap="wrap">
-                        <Input
-                          aria-label={`Raffle ticket amount for ${user.username}`}
-                          type="number"
-                          min={0}
-                          step={1}
-                          size="xs"
-                          value={ticketAmounts[user.id] ?? ""}
-                          placeholder="Amount"
-                          onChange={(event) => onTicketAmountChange(user.id, event.target.value)}
-                        />
-                        <Button size="xs" variant="subtle" onClick={() => onTicketOperation(user, "set")} loading={submitting}>
-                          Set
-                        </Button>
-                        <Button size="xs" variant="subtle" onClick={() => onTicketOperation(user, "increase")} loading={submitting}>
-                          Increase
-                        </Button>
-                        <Button size="xs" variant="subtle" onClick={() => onTicketOperation(user, "decrease")} loading={submitting}>
-                          Decrease
-                        </Button>
-                      </Stack>
+                      <Input
+                        aria-label={`Raffle ticket amount for ${user.username}`}
+                        type="number"
+                        min={0}
+                        step={1}
+                        size="xs"
+                        value={ticketAmounts[user.id] ?? ""}
+                        placeholder="Amount"
+                        onChange={(event) =>
+                          onTicketAmountChange(user.id, event.target.value)
+                        }
+                        w="4.75rem"
+                      />
+                      <Button
+                        size="xs"
+                        variant="subtle"
+                        onClick={() => onTicketOperation(user, "set")}
+                        loading={submitting}
+                      >
+                        Set
+                      </Button>
                     </Stack>
-                  </Table.Cell>
-                  <Table.Cell>
-                    {user.signInToken ? (
-                      <Stack direction="row" align="center" gap={2} maxW="360px">
-                        <Text truncate title={createFirstLoginLink(user.signInToken)} minW={0}>
-                          {createFirstLoginLink(user.signInToken)}
-                        </Text>
-                        <Button size="xs" variant="subtle" onClick={() => onCopyFirstLoginLink(user)}>
-                          Copy
-                        </Button>
-                        <Button
-                          size="xs"
-                          variant="subtle"
-                          onClick={() => onRegenerateSignInToken(user)}
-                          loading={submitting}
-                        >
-                          Regenerate
-                        </Button>
-                      </Stack>
-                    ) : (
+                  </Stack>
+                </Table.Cell>
+                <Table.Cell>
+                  {user.signInToken ? (
+                    <Stack direction="row" align="center" gap={2} maxW="360px">
+                      <Text
+                        truncate
+                        title={createFirstLoginLink(user.signInToken)}
+                        minW={0}
+                      >
+                        {createFirstLoginLink(user.signInToken)}
+                      </Text>
+                      <Button
+                        size="xs"
+                        variant="subtle"
+                        onClick={() => onCopyFirstLoginLink(user)}
+                      >
+                        Copy
+                      </Button>
                       <Button
                         size="xs"
                         variant="subtle"
                         onClick={() => onRegenerateSignInToken(user)}
                         loading={submitting}
                       >
-                        Generate
-                      </Button>
-                    )}
-                  </Table.Cell>
-                  <Table.Cell textAlign="end">
-                    <Stack direction="row" justify="end" gap={2}>
-                      <Button size="xs" variant="subtle" onClick={() => onEdit(user)}>
-                        Edit
-                      </Button>
-                      <Button
-                        size="xs"
-                        variant="subtle"
-                        colorPalette="red"
-                        onClick={() => onDelete(user)}
-                      >
-                        Delete
+                        Regenerate
                       </Button>
                     </Stack>
-                  </Table.Cell>
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table.Root>
-        </Table.ScrollArea>
-      </Card.Root>
+                  ) : (
+                    <Button
+                      size="xs"
+                      variant="subtle"
+                      onClick={() => onRegenerateSignInToken(user)}
+                      loading={submitting}
+                    >
+                      Generate
+                    </Button>
+                  )}
+                </Table.Cell>
+                <Table.Cell textAlign="end">
+                  <Stack direction="row" justify="end" gap={2}>
+                    <Button
+                      size="xs"
+                      variant="subtle"
+                      onClick={() => onEdit(user)}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      size="xs"
+                      variant="subtle"
+                      colorPalette="red"
+                      onClick={() => onDelete(user)}
+                    >
+                      Delete
+                    </Button>
+                  </Stack>
+                </Table.Cell>
+              </Table.Row>
+            ))}
+          </Table.Body>
+        </Table.Root>
+      </Table.ScrollArea>
+    </Card.Root>
   );
 }
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <Flex direction={{ base: "column", sm: "row" }} justify="space-between" align={{ base: "stretch", sm: "flex-start" }} gap={{ base: 1, sm: 3 }} minW={0}>
+    <Flex
+      direction={{ base: "column", sm: "row" }}
+      justify="space-between"
+      align={{ base: "stretch", sm: "flex-start" }}
+      gap={{ base: 1, sm: 3 }}
+      minW={0}
+    >
       <Text color="ui.text.muted" fontWeight={700} flexShrink={0}>
         {label}
       </Text>
-      <Text color="ui.text" textAlign={{ base: "start", sm: "end" }} overflowWrap="anywhere" minW={0}>
+      <Text
+        color="ui.text"
+        textAlign={{ base: "start", sm: "end" }}
+        overflowWrap="anywhere"
+        minW={0}
+      >
         {value}
       </Text>
     </Flex>
@@ -242,7 +312,13 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 
 function RoleRow({ role }: { role: ManagedUser["role"] }) {
   return (
-    <Flex direction={{ base: "column", sm: "row" }} justify="space-between" align={{ base: "flex-start", sm: "center" }} gap={{ base: 1, sm: 3 }} minW={0}>
+    <Flex
+      direction={{ base: "column", sm: "row" }}
+      justify="space-between"
+      align={{ base: "flex-start", sm: "center" }}
+      gap={{ base: 1, sm: 3 }}
+      minW={0}
+    >
       <Text color="ui.text.muted" fontWeight={700} flexShrink={0}>
         Role
       </Text>
