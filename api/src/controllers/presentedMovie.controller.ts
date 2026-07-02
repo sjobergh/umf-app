@@ -18,6 +18,7 @@ import type { NewPresentedMovie } from "../db/types.js";
 import type { AuthRequest } from "../middleware/authenticate.js";
 import { logger } from "../utils/logger.js";
 import { broadcastRaffleEvent, getLiveRaffleState, hasSpinningRaffle } from "../services/liveRaffle.service.js";
+import { sendNotificationToEventParticipants } from "../services/pushNotification.service.js";
 
 type DbExecutor = typeof db;
 
@@ -506,6 +507,18 @@ export async function acceptPresentedMovie(
   }
 
   await broadcastRaffleEvent(eventId, LiveRaffleStreamEvent.PRESENTED_MOVIE_UPDATED, await getLiveRaffleState(eventId));
+
+  try {
+    await sendNotificationToEventParticipants(eventId, {
+      title: "Movie accepted",
+      body: `The next movie has been accepted: ${result.data.movie.title}.`,
+      url: "/raffle",
+      tag: `movie-accepted-${eventId}`,
+    });
+  } catch (err) {
+    logger.warn(`Failed to send movie acceptance push notifications for event=${eventId}: ${(err as Error).message}`);
+  }
+
   res.status(200).json({ success: true, data: result.data });
 }
 
