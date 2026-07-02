@@ -126,9 +126,9 @@ export function MobileMenu({
                       onItemSelect(item.id);
                       onClose();
                     }}
-                    _hover={{ bg: isActive ? "ui.accent.hover" : "ui.sidebar.hover", color: "white" }}
+                    _hover={{ bg: isActive ? "ui.accent.hover" : "ui.sidebar.hover", color: isActive ? "ui.accent.text" : "white" }}
                     disabled={item.comingSoon}
-                    _disabled={{ opacity: 0.56, cursor: "not-allowed" }}
+                    _disabled={{ opacity: 0.68, cursor: "not-allowed" }}
                   >
                     <Text
                       fontSize="sm"

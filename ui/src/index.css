@@ -2,8 +2,8 @@
   font-family: Inter, ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color: var(--chakra-colors-ui-text, #393240);
-  background: var(--chakra-colors-ui-bg, #fbfaf9);
+  color: var(--chakra-colors-ui\.text, #393240);
+  background: var(--chakra-colors-ui\.bg, #fbfaf9);
   color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -60,10 +60,25 @@ body {
 }
 
 h1,
-h2 {
+h2,
+h3,
+h4,
+h5,
+h6,
+.chakra-heading {
   font-family: Inter, ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
   font-weight: 700;
-  color: var(--chakra-colors-ui-text-heading, #08060d);
+  color: var(--chakra-colors-ui\.text\.heading, #08060d);
+}
+
+:root.dark h1,
+:root.dark h2,
+:root.dark h3,
+:root.dark h4,
+:root.dark h5,
+:root.dark h6,
+:root.dark .chakra-heading {
+  color: #ffffff;
 }
 
 h1 {
@@ -87,12 +102,12 @@ code {
   font-size: 0.9em;
   padding: 0.25em 0.5em;
   border-radius: 6px;
-  background: var(--chakra-colors-ui-surface-muted, #f4f3ec);
-  color: var(--chakra-colors-ui-text-heading, #08060d);
+  background: var(--chakra-colors-ui\.surface\.muted, #f4f3ec);
+  color: var(--chakra-colors-ui\.text\.heading, #08060d);
 }
 
 a {
-  color: var(--chakra-colors-ui-accent, #8c52ff);
+  color: var(--chakra-colors-ui\.accent, #8c52ff);
   text-decoration: none;
   transition: opacity 0.2s;
 }

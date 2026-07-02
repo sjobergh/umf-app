@@ -171,9 +171,9 @@ export function SideNav({
                         py={2}
                         my={0.5}
                         onClick={() => onItemSelect(item.id)}
-                        _hover={{ bg: isActive ? "ui.accent.hover" : "ui.sidebar.hover", color: "white" }}
+                        _hover={{ bg: isActive ? "ui.accent.hover" : "ui.sidebar.hover", color: isActive ? "ui.accent.text" : "white" }}
                         disabled={item.comingSoon}
-                        _disabled={{ opacity: 0.56, cursor: "not-allowed" }}
+                        _disabled={{ opacity: 0.68, cursor: "not-allowed" }}
                         position="relative"
                       >
                         <Icon name={item.icon} />
@@ -212,8 +212,8 @@ export function SideNav({
                   </Tooltip.Trigger>
                   <Tooltip.Positioner>
                     <Tooltip.Content
-                      bg="ui.text.heading"
-                      color="white"
+                      bg="ui.tooltip.bg"
+                      color="ui.tooltip.text"
                       px={2}
                       py={1}
                       borderRadius="md"
@@ -243,7 +243,7 @@ export function SideNav({
               display="flex"
               alignItems="center"
               justifyContent="center"
-              color="white"
+              color="ui.accent.text"
               fontSize="xs"
               fontWeight={800}
               flexShrink={0}
