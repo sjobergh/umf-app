@@ -93,6 +93,7 @@ export function createMockMovieSubmission(overrides: Partial<{
   title: string;
   imdbId: string | null;
   format: string | null;
+  durationMinutes: number | null;
 }> = {}) {
   return {
     id: overrides.id ?? 1,
@@ -101,6 +102,7 @@ export function createMockMovieSubmission(overrides: Partial<{
     title: overrides.title ?? "The Matrix",
     imdbId: overrides.imdbId ?? "tt0133093",
     format: overrides.format ?? "Blu-ray",
+    durationMinutes: overrides.durationMinutes ?? 136,
   };
 }
 
@@ -137,6 +139,7 @@ export function createActiveEventScenario() {
     title: "Alien",
     imdbId: "tt0078748",
     format: "DVD",
+    durationMinutes: 117,
   });
 
   return {

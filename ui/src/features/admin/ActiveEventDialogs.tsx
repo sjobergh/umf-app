@@ -128,6 +128,11 @@ export function SubmissionDialog({
                 <Field.Label>IMDb ID</Field.Label>
                 <Input value={form.imdbId} placeholder="tt1234567" onChange={(event) => onFormChange({ ...form, imdbId: event.target.value })} />
               </Field.Root>
+              <Field.Root invalid={form.durationMinutes.trim().length > 0 && (!Number.isInteger(Number(form.durationMinutes)) || Number(form.durationMinutes) <= 0)}>
+                <Field.Label>Duration (minutes)</Field.Label>
+                <Input type="number" min={1} step={1} value={form.durationMinutes} placeholder="136" onChange={(event) => onFormChange({ ...form, durationMinutes: event.target.value })} />
+                <Field.ErrorText>Duration must be a positive whole number.</Field.ErrorText>
+              </Field.Root>
               <Field.Root>
                 <Field.Label>Format</Field.Label>
                 <Input value={form.format} placeholder="Blu-ray, file, 35mm…" onChange={(event) => onFormChange({ ...form, format: event.target.value })} />

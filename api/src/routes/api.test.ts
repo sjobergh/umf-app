@@ -284,6 +284,7 @@ describe("movie submissions with mock data", () => {
         title: "Blade Runner",
         imdbId: "tt0083658",
         format: "4K UHD",
+        durationMinutes: 117,
       })
       .expect(201);
 
@@ -292,10 +293,11 @@ describe("movie submissions with mock data", () => {
     const updateResponse = await request(app)
       .patch(`/api/events/${scenario.activeEvent.id}/movie-submissions/${submissionId}`)
       .set("Authorization", authHeader(scenario.admin))
-      .send({ title: "Blade Runner Final Cut", imdbId: "tt0083658", format: "4K UHD" })
+      .send({ title: "Blade Runner Final Cut", imdbId: "tt0083658", format: "4K UHD", durationMinutes: 118 })
       .expect(200);
 
     expect(updateResponse.body.data.title).toBe("Blade Runner Final Cut");
+    expect(updateResponse.body.data.durationMinutes).toBe(118);
 
     const deleteResponse = await request(app)
       .delete(`/api/events/${scenario.activeEvent.id}/movie-submissions/${submissionId}`)

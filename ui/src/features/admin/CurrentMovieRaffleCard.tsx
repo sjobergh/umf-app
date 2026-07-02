@@ -1,7 +1,7 @@
 import { LiveRaffleStatus, PresentedMovieStatus, type LiveRaffleSession } from "@umf/shared/events";
 import { Box, Button, Card, Flex, Heading, Stack, Table, Text, useBreakpointValue } from "@chakra-ui/react";
 import type { ManagedPresentedMovie, ManagedUser } from "./activeEventApi";
-import { formatDate, userLabel } from "./activeEventHelpers";
+import { formatDate, formatDurationMinutes, userLabel } from "./activeEventHelpers";
 import { RaffleWheel } from "../raffle/RaffleWheel";
 
 export function CurrentMovieRaffleCard({
@@ -76,6 +76,7 @@ export function CurrentMovieRaffleCard({
             <Heading size="lg" color="ui.text.heading" mt={2} overflowWrap="anywhere">{currentMovie.movie.title}</Heading>
             <Text color="ui.text" mt={2} overflowWrap="anywhere">
               Submitted by {userLabel(usersById.get(currentMovie.movie.userId))}
+              {` · ${formatDurationMinutes(currentMovie.movie.durationMinutes)}`}
               {currentMovie.movie.format ? ` · ${currentMovie.movie.format}` : ""}
             </Text>
             <Text color="ui.text" mt={2} fontWeight={700}>

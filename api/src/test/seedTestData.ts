@@ -68,6 +68,7 @@ export async function seedActiveEventScenario(): Promise<ActiveEventScenario> {
         title: submission.title,
         imdb_id: submission.imdbId,
         format: submission.format,
+        duration_minutes: submission.durationMinutes,
       })
       .execute();
   }

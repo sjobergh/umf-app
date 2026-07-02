@@ -136,7 +136,8 @@ function RatingsTable({ items }: { items: CalculatedMovieRatingListOutput }) {
                 <Table.Cell maxW="280px">
                   <Text fontWeight={700} overflowWrap="anywhere">{item.presentedMovie.movie.title}</Text>
                   <Text color="ui.text.muted" fontSize="sm" overflowWrap="anywhere">
-                    {item.presentedMovie.movie.format || "No format"}
+                    {item.presentedMovie.movie.durationMinutes ? `${item.presentedMovie.movie.durationMinutes} min` : "Duration unknown"}
+                    {item.presentedMovie.movie.format ? ` · ${item.presentedMovie.movie.format}` : " · No format"}
                   </Text>
                 </Table.Cell>
                 <Table.Cell maxW="220px" overflowWrap="anywhere">{submittedBy(item)}</Table.Cell>

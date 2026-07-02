@@ -50,6 +50,7 @@ export const movieSubmissionColumns = {
     title: "title",
     imdbId: "imdb_id",
     format: "format",
+    durationMinutes: "duration_minutes",
     thumbnailPath: "thumbnail_path",
     thumbnailMimeType: "thumbnail_mime_type",
     thumbnailSizeBytes: "thumbnail_size_bytes",

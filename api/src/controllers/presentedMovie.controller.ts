@@ -50,6 +50,7 @@ type PresentedMovieRow = {
   movie_title: string;
   movie_imdb_id: string | null;
   movie_format: string | null;
+  movie_duration_minutes: number | null;
   movie_thumbnail_path: string | null;
   movie_thumbnail_mime_type: string | null;
   movie_thumbnail_size_bytes: number | null;
@@ -90,6 +91,7 @@ function toPresentedMovieOutput(row: PresentedMovieRow): PresentedMovieOutput {
       title: row.movie_title,
       imdbId: row.movie_imdb_id,
       format: row.movie_format,
+      durationMinutes: row.movie_duration_minutes,
       thumbnailUrl: movieThumbnailUrl(row),
       thumbnailMimeType: row.movie_thumbnail_mime_type,
       thumbnailSizeBytes: row.movie_thumbnail_size_bytes,
@@ -141,6 +143,7 @@ function presentedMovieSelectQuery(executor: DbExecutor, eventId: number) {
       `${movieSubmissionTable}.${movieSubmissionColumns.title} as movie_title`,
       `${movieSubmissionTable}.${movieSubmissionColumns.imdbId} as movie_imdb_id`,
       `${movieSubmissionTable}.${movieSubmissionColumns.format} as movie_format`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.durationMinutes} as movie_duration_minutes`,
       `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailPath} as movie_thumbnail_path`,
       `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailMimeType} as movie_thumbnail_mime_type`,
       `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailSizeBytes} as movie_thumbnail_size_bytes`,

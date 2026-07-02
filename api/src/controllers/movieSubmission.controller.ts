@@ -48,6 +48,12 @@ function nullableString(value: unknown): string | null {
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
 }
 
+function nullablePositiveInteger(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const numericValue = typeof value === "string" ? Number(value.trim()) : Number(value);
+  return Number.isInteger(numericValue) && numericValue > 0 ? numericValue : null;
+}
+
 function serializeNullableDate(value: Date | string | null | undefined): string | null {
   if (value === null || value === undefined) return null;
   return value instanceof Date ? value.toISOString() : value;
@@ -66,6 +72,7 @@ function toMovieSubmissionOutput(submission: {
   title: string;
   imdb_id: string | null;
   format: string | null;
+  duration_minutes: number | null;
   thumbnail_path?: string | null;
   thumbnail_mime_type?: string | null;
   thumbnail_size_bytes?: number | null;
@@ -79,6 +86,7 @@ function toMovieSubmissionOutput(submission: {
     title: submission.title,
     imdbId: submission.imdb_id,
     format: submission.format,
+    durationMinutes: submission.duration_minutes,
     thumbnailUrl: thumbnailUrl(submission),
     thumbnailMimeType: submission.thumbnail_mime_type ?? null,
     thumbnailSizeBytes: submission.thumbnail_size_bytes ?? null,
@@ -224,6 +232,18 @@ export async function createMovieSubmission(
     return;
   }
 
+  const durationMinutes = nullablePositiveInteger(req.body.durationMinutes);
+  if (
+    Object.hasOwn(req.body, "durationMinutes") &&
+    req.body.durationMinutes !== null &&
+    req.body.durationMinutes !== undefined &&
+    req.body.durationMinutes !== "" &&
+    !durationMinutes
+  ) {
+    res.status(400).json({ success: false, error: "Duration minutes must be a positive integer" });
+    return;
+  }
+
   const requestedUserId =
     isAdmin(req) && req.body.userId ? parseId(String(req.body.userId)) : authenticatedUserId;
 
@@ -254,6 +274,7 @@ export async function createMovieSubmission(
     title,
     imdb_id: nullableString(req.body.imdbId),
     format: nullableString(req.body.format),
+    duration_minutes: durationMinutes,
   };
 
   try {
@@ -372,11 +393,24 @@ export async function updateMovieSubmission(
     return;
   }
 
+  const durationMinutes = nullablePositiveInteger(req.body.durationMinutes);
+  if (
+    Object.hasOwn(req.body, "durationMinutes") &&
+    req.body.durationMinutes !== null &&
+    req.body.durationMinutes !== undefined &&
+    req.body.durationMinutes !== "" &&
+    !durationMinutes
+  ) {
+    res.status(400).json({ success: false, error: "Duration minutes must be a positive integer" });
+    return;
+  }
+
   const submissionData: UpdateMovieSubmission = {
     ...(userId && { user_id: userId }),
     ...(title && { title }),
     ...(Object.hasOwn(req.body, "imdbId") && { imdb_id: nullableString(req.body.imdbId) }),
     ...(Object.hasOwn(req.body, "format") && { format: nullableString(req.body.format) }),
+    ...(Object.hasOwn(req.body, "durationMinutes") && { duration_minutes: durationMinutes }),
   };
 
   if (Object.keys(submissionData).length === 0) {

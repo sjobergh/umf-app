@@ -66,7 +66,8 @@ export function DashboardPage() {
   const canSubmitMovies = Boolean(status && hasParticipation && !isOngoing);
   const existingMovieSubmission = status?.movieSubmissions[0] ?? null;
   const hasMovieSubmission = Boolean(existingMovieSubmission);
-  const movieFormValid = movieForm.title.trim().length > 0;
+  const movieDurationMinutes = movieForm.durationMinutes.trim() ? Number(movieForm.durationMinutes) : null;
+  const movieFormValid = movieForm.title.trim().length > 0 && (movieDurationMinutes === null || (Number.isInteger(movieDurationMinutes) && movieDurationMinutes > 0));
   const participationFormValid = participationForm.participatingDays.length > 0;
 
   const setDayChecked = (day: string, checked: boolean) => {
@@ -114,6 +115,7 @@ export function DashboardPage() {
         title: movieForm.title.trim(),
         imdbId: movieForm.imdbId.trim() || null,
         format: movieForm.format.trim() || null,
+        durationMinutes: movieDurationMinutes,
       };
       const submissionId = movieForm.id ?? existingMovieSubmission?.id;
       const result = submissionId

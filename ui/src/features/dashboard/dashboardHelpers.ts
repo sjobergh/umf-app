@@ -40,5 +40,10 @@ export function movieToForm(movie: MovieSubmissionOutput): MovieForm {
     title: movie.title,
     imdbId: movie.imdbId ?? "",
     format: movie.format ?? "",
+    durationMinutes: movie.durationMinutes?.toString() ?? "",
   };
+}
+
+export function formatDurationMinutes(value: number | null): string {
+  return value ? `${value} min` : "Duration unknown";
 }

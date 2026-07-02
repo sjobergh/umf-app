@@ -86,6 +86,7 @@ type RateableMovieRow = {
   movie_title: string;
   movie_imdb_id: string | null;
   movie_format: string | null;
+  movie_duration_minutes: number | null;
   movie_thumbnail_path: string | null;
   movie_thumbnail_mime_type: string | null;
   movie_thumbnail_size_bytes: number | null;
@@ -116,6 +117,7 @@ type CalculatedMovieRatingRow = {
   movie_title: string;
   movie_imdb_id: string | null;
   movie_format: string | null;
+  movie_duration_minutes: number | null;
   movie_thumbnail_path: string | null;
   movie_thumbnail_mime_type: string | null;
   movie_thumbnail_size_bytes: number | null;
@@ -197,6 +199,7 @@ function toRateableMovieRatingOutput(
         title: row.movie_title,
         imdbId: row.movie_imdb_id,
         format: row.movie_format,
+        durationMinutes: row.movie_duration_minutes,
         thumbnailUrl: row.movie_thumbnail_path
           ? `/api/events/${row.movie_event_id}/movie-submissions/${row.movie_id}/thumbnail`
           : null,
@@ -228,6 +231,7 @@ function toCalculatedMovieRatingOutput(row: CalculatedMovieRatingRow): Calculate
         title: row.movie_title,
         imdbId: row.movie_imdb_id,
         format: row.movie_format,
+        durationMinutes: row.movie_duration_minutes,
         thumbnailUrl: row.movie_thumbnail_path
           ? `/api/events/${row.movie_event_id}/movie-submissions/${row.movie_id}/thumbnail`
           : null,
@@ -355,6 +359,7 @@ async function loadRateableMovieRatings(
       `${movieSubmissionTable}.${movieSubmissionColumns.title} as movie_title`,
       `${movieSubmissionTable}.${movieSubmissionColumns.imdbId} as movie_imdb_id`,
       `${movieSubmissionTable}.${movieSubmissionColumns.format} as movie_format`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.durationMinutes} as movie_duration_minutes`,
       `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailPath} as movie_thumbnail_path`,
       `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailMimeType} as movie_thumbnail_mime_type`,
       `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailSizeBytes} as movie_thumbnail_size_bytes`,
@@ -409,6 +414,7 @@ async function loadCalculatedMovieRatings(eventId: number): Promise<CalculatedMo
       `${movieSubmissionTable}.${movieSubmissionColumns.title} as movie_title`,
       `${movieSubmissionTable}.${movieSubmissionColumns.imdbId} as movie_imdb_id`,
       `${movieSubmissionTable}.${movieSubmissionColumns.format} as movie_format`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.durationMinutes} as movie_duration_minutes`,
       `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailPath} as movie_thumbnail_path`,
       `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailMimeType} as movie_thumbnail_mime_type`,
       `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailSizeBytes} as movie_thumbnail_size_bytes`,
@@ -437,6 +443,7 @@ async function loadCalculatedMovieRatings(eventId: number): Promise<CalculatedMo
       `${movieSubmissionTable}.${movieSubmissionColumns.title}`,
       `${movieSubmissionTable}.${movieSubmissionColumns.imdbId}`,
       `${movieSubmissionTable}.${movieSubmissionColumns.format}`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.durationMinutes}`,
       `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailPath}`,
       `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailMimeType}`,
       `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailSizeBytes}`,

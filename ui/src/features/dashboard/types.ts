@@ -9,6 +9,7 @@ export type MovieForm = {
   title: string;
   imdbId: string;
   format: string;
+  durationMinutes: string;
 };
 
 export const emptyParticipationForm: ParticipationForm = {
@@ -21,4 +22,5 @@ export const emptyMovieForm: MovieForm = {
   title: "",
   imdbId: "",
   format: "",
+  durationMinutes: "",
 };

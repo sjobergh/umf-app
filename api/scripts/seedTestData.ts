@@ -33,6 +33,7 @@ type ParticipantSeed = {
     title: string;
     imdbId: string;
     format: string;
+    durationMinutes: number;
   };
 };
 
@@ -58,7 +59,7 @@ const participants: ParticipantSeed[] = [
     attendance: "Koko viikonloppu mukana, saavun perjantaina iltapäivällä.",
     participatingDays: ["2026-07-03", "2026-07-04", "2026-07-05"],
     foodParticipation: "Kasvisruokavalio, mukana yhteisissä ruokailuissa.",
-    movie: { title: "The Vast of Night", imdbId: "tt6803046", format: "Blu-ray" },
+    movie: { title: "The Vast of Night", imdbId: "tt6803046", format: "Blu-ray", durationMinutes: 91 },
   },
   {
     username: "seed-mikko",
@@ -67,7 +68,7 @@ const participants: ParticipantSeed[] = [
     attendance: "Mukana perjantai-illasta sunnuntaihin.",
     participatingDays: ["2026-07-03", "2026-07-04", "2026-07-05"],
     foodParticipation: "Syö kaikkea, tuo aamupalatarvikkeita.",
-    movie: { title: "Moon", imdbId: "tt1182345", format: "4K UHD" },
+    movie: { title: "Moon", imdbId: "tt1182345", format: "4K UHD", durationMinutes: 97 },
   },
   {
     username: "seed-sara",
@@ -76,7 +77,7 @@ const participants: ParticipantSeed[] = [
     attendance: "Lauantai ja sunnuntai, yöpyy paikan päällä.",
     participatingDays: ["2026-07-04", "2026-07-05"],
     foodParticipation: "Gluteeniton, osallistuu ruokakassaan.",
-    movie: { title: "Tampopo", imdbId: "tt0092048", format: "DVD" },
+    movie: { title: "Tampopo", imdbId: "tt0092048", format: "DVD", durationMinutes: 114 },
   },
   {
     username: "seed-jussi",
@@ -85,7 +86,7 @@ const participants: ParticipantSeed[] = [
     attendance: "Saapuu lauantaina aamupäivällä ja on mukana loppuun asti.",
     participatingDays: ["2026-07-04", "2026-07-05"],
     foodParticipation: "Vegaani, tuo naposteltavaa.",
-    movie: { title: "Coherence", imdbId: "tt2866360", format: "Digital file" },
+    movie: { title: "Coherence", imdbId: "tt2866360", format: "Digital file", durationMinutes: 89 },
   },
   {
     username: "seed-emma",
@@ -94,7 +95,7 @@ const participants: ParticipantSeed[] = [
     attendance: "Koko tapahtuma, auttaa aikataulujen kanssa.",
     participatingDays: ["2026-07-03", "2026-07-04", "2026-07-05"],
     foodParticipation: "Ei rajoitteita, mukana kaikissa ruokailuissa.",
-    movie: { title: "Hunt for the Wilderpeople", imdbId: "tt4698684", format: "Blu-ray" },
+    movie: { title: "Hunt for the Wilderpeople", imdbId: "tt4698684", format: "Blu-ray", durationMinutes: 101 },
   },
   {
     username: "seed-otto",
@@ -103,7 +104,7 @@ const participants: ParticipantSeed[] = [
     attendance: "Perjantai ja lauantai, poistuu sunnuntaina aamulla.",
     participatingDays: ["2026-07-03", "2026-07-04"],
     foodParticipation: "Syö kaikkea, ei osallistu sunnuntain ruokailuun.",
-    movie: { title: "One Cut of the Dead", imdbId: "tt7914416", format: "Blu-ray" },
+    movie: { title: "One Cut of the Dead", imdbId: "tt7914416", format: "Blu-ray", durationMinutes: 96 },
   },
   {
     username: "seed-liisa",
@@ -112,7 +113,7 @@ const participants: ParticipantSeed[] = [
     attendance: "Mukana lauantain pääpäivässä.",
     participatingDays: ["2026-07-04"],
     foodParticipation: "Kasvis, vain lauantain yhteisruokailu.",
-    movie: { title: "The Fall", imdbId: "tt0460791", format: "DVD" },
+    movie: { title: "The Fall", imdbId: "tt0460791", format: "DVD", durationMinutes: 117 },
   },
   {
     username: "seed-pekka",
@@ -121,7 +122,7 @@ const participants: ParticipantSeed[] = [
     attendance: "Koko viikonloppu, tuo projektorin varakaapelit.",
     participatingDays: ["2026-07-03", "2026-07-04", "2026-07-05"],
     foodParticipation: "Ei rajoitteita.",
-    movie: { title: "Kiki's Delivery Service", imdbId: "tt0097814", format: "Blu-ray" },
+    movie: { title: "Kiki's Delivery Service", imdbId: "tt0097814", format: "Blu-ray", durationMinutes: 103 },
   },
 ];
 
@@ -347,6 +348,7 @@ async function ensureMovieSubmission(executor: DbExecutor, eventId: number, user
     [movieSubmissionColumns.title]: participant.movie.title,
     [movieSubmissionColumns.imdbId]: participant.movie.imdbId,
     [movieSubmissionColumns.format]: participant.movie.format,
+    [movieSubmissionColumns.durationMinutes]: participant.movie.durationMinutes,
   };
 
   if (existing) {

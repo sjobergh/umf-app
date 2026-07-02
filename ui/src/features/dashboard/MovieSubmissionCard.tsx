@@ -1,7 +1,7 @@
 import type { MovieSubmissionOutput } from "@umf/shared/events";
 import { Box, Button, Card, Field, Flex, Heading, Input, Stack, Text } from "@chakra-ui/react";
 import filmIcon from "../../assets/film_26.png";
-import { movieToForm } from "./dashboardHelpers";
+import { formatDurationMinutes, movieToForm } from "./dashboardHelpers";
 import { emptyMovieForm, type MovieForm } from "./types";
 
 export function MovieSubmissionCard({
@@ -85,6 +85,19 @@ export function MovieSubmissionCard({
             />
           </Field.Root>
 
+          <Field.Root invalid={movieForm.durationMinutes.trim().length > 0 && (!Number.isInteger(Number(movieForm.durationMinutes)) || Number(movieForm.durationMinutes) <= 0)}>
+            <Field.Label>Duration (minutes)</Field.Label>
+            <Input
+              type="number"
+              min={1}
+              step={1}
+              value={movieForm.durationMinutes}
+              onChange={(event) => onMovieFormChange({ ...movieForm, durationMinutes: event.target.value })}
+              placeholder="136"
+            />
+            <Field.ErrorText>Duration must be a positive whole number.</Field.ErrorText>
+          </Field.Root>
+
           <Field.Root>
             <Field.Label>Format</Field.Label>
             <Input
@@ -119,6 +132,7 @@ export function MovieSubmissionCard({
                     <Heading size="sm" overflowWrap="anywhere">{movie.title}</Heading>
                     <Text color="ui.text.muted" fontSize="sm" mt={1} overflowWrap="anywhere">
                       {movie.imdbId ? `IMDb: ${movie.imdbId}` : "No IMDb ID"}
+                      {` · ${formatDurationMinutes(movie.durationMinutes)}`}
                       {movie.format ? ` · ${movie.format}` : ""}
                     </Text>
                   </Box>

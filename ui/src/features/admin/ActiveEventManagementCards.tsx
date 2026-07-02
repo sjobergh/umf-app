@@ -2,7 +2,7 @@ import type { ChangeEvent, ReactNode } from "react";
 import { useRef } from "react";
 import { Box, Button, Card, Flex, Heading, SimpleGrid, Stack, Table, Text, useBreakpointValue } from "@chakra-ui/react";
 import type { ManagedAttendee, ManagedSubmission, ManagedUser } from "./activeEventApi";
-import { formatDays, userLabel } from "./activeEventHelpers";
+import { formatDays, formatDurationMinutes, userLabel } from "./activeEventHelpers";
 
 export function ActiveEventManagementCards({
   attendees,
@@ -117,6 +117,7 @@ export function ActiveEventManagementCards({
                     <Stack gap={2}>
                       <InfoRow label="User" value={userLabel(usersById.get(submission.userId))} />
                       <InfoRow label="Title" value={submission.title} />
+                      <InfoRow label="Duration" value={formatDurationMinutes(submission.durationMinutes)} />
                       <InfoRow label="Format" value={submission.format || "—"} />
                       <InfoRow label="Thumbnail" value={thumbnailLabel(submission)} />
                       <InfoRow label="Raffle tickets" value={(usersById.get(submission.userId)?.raffleTickets ?? 0).toString()} />
@@ -139,11 +140,12 @@ export function ActiveEventManagementCards({
 
             {showTable && <Box>
               <Table.ScrollArea w="full" maxW="full" overflowX="auto">
-                <Table.Root size="sm" minW="860px">
+                <Table.Root size="sm" minW="940px">
                   <Table.Header>
                     <Table.Row>
                       <Table.ColumnHeader>User</Table.ColumnHeader>
                       <Table.ColumnHeader>Title</Table.ColumnHeader>
+                      <Table.ColumnHeader>Duration</Table.ColumnHeader>
                       <Table.ColumnHeader>Format</Table.ColumnHeader>
                       <Table.ColumnHeader>Thumbnail</Table.ColumnHeader>
                       <Table.ColumnHeader>Raffle tickets</Table.ColumnHeader>
@@ -155,6 +157,7 @@ export function ActiveEventManagementCards({
                       <Table.Row key={submission.id}>
                         <Table.Cell fontWeight={600} maxW="220px" overflowWrap="anywhere">{userLabel(usersById.get(submission.userId))}</Table.Cell>
                         <Table.Cell maxW="240px" overflowWrap="anywhere">{submission.title}</Table.Cell>
+                        <Table.Cell>{formatDurationMinutes(submission.durationMinutes)}</Table.Cell>
                         <Table.Cell maxW="160px" overflowWrap="anywhere">{submission.format || "—"}</Table.Cell>
                         <Table.Cell maxW="160px" overflowWrap="anywhere">{thumbnailLabel(submission)}</Table.Cell>
                         <Table.Cell>{usersById.get(submission.userId)?.raffleTickets ?? 0}</Table.Cell>

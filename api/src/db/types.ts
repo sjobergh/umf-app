@@ -101,6 +101,7 @@ export interface MovieSubmissionTable {
   [movieSubmissionColumns.title]: string;
   [movieSubmissionColumns.imdbId]: string | null;
   [movieSubmissionColumns.format]: string | null;
+  [movieSubmissionColumns.durationMinutes]: ColumnType<number | null, number | null | undefined, number | null>;
   [movieSubmissionColumns.thumbnailPath]: ColumnType<string | null, string | null | undefined, string | null>;
   [movieSubmissionColumns.thumbnailMimeType]: ColumnType<string | null, string | null | undefined, string | null>;
   [movieSubmissionColumns.thumbnailSizeBytes]: ColumnType<number | null, number | null | undefined, number | null>;

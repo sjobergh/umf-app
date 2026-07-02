@@ -85,6 +85,7 @@ function toMovieSubmissionOutput(submission: {
   title: string;
   imdb_id: string | null;
   format: string | null;
+  duration_minutes: number | null;
   thumbnail_path?: string | null;
   thumbnail_mime_type?: string | null;
   thumbnail_size_bytes?: number | null;
@@ -98,6 +99,7 @@ function toMovieSubmissionOutput(submission: {
     title: submission.title,
     imdbId: submission.imdb_id,
     format: submission.format,
+    durationMinutes: submission.duration_minutes,
     thumbnailUrl: submission.thumbnail_path
       ? `/api/events/${submission.event_id}/movie-submissions/${submission.id}/thumbnail`
       : null,

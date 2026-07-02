@@ -202,6 +202,7 @@ export function RafflePage() {
               <Text fontSize="sm" color="ui.text" fontWeight={700}>Current movie · #{currentMovie.presentedOrder}</Text>
               <Heading size="md" mt={2} overflowWrap="anywhere">{currentMovie.movie.title}</Heading>
               <Text color="ui.text" mt={1} overflowWrap="anywhere">
+                {currentMovie.movie.durationMinutes ? `${currentMovie.movie.durationMinutes} min · ` : ""}
                 {currentMovie.movie.format ? `${currentMovie.movie.format} · ` : ""}Status: {currentMovie.status}
               </Text>
             </Box>
