@@ -435,6 +435,50 @@ describe("admin movie rating summaries", () => {
   });
 });
 
+describe("presented movie management", () => {
+  it("allows admins to delete active-event presented movies and related ratings", async () => {
+    const scenario = await seedActiveEventScenario();
+    await seedCompletedRaffle(scenario, PresentedMovieStatus.ENDED);
+
+    await db
+      .insertInto("movie_ratings")
+      .values({
+        event_attendant_id: scenario.participation.id,
+        presented_movie_id: 1,
+        best_movie_rating: 4.5,
+        best_atmosphere_rating: 4,
+        refrained: 0,
+      })
+      .execute();
+
+    await request(app)
+      .delete(`/api/events/${scenario.activeEvent.id}/presented-movies/1`)
+      .set("Authorization", authHeader(scenario.user))
+      .expect(403);
+
+    const response = await request(app)
+      .delete(`/api/events/${scenario.activeEvent.id}/presented-movies/1`)
+      .set("Authorization", authHeader(scenario.admin))
+      .expect(200);
+
+    expect(response.body.data).toMatchObject({
+      id: 1,
+      movie: { title: scenario.movieSubmission.title },
+    });
+
+    expect(await db.selectFrom("presented_movies").selectAll().execute()).toHaveLength(0);
+    expect(await db.selectFrom("movie_ratings").selectAll().execute()).toHaveLength(0);
+
+    const raffleSession = await db
+      .selectFrom("raffle_sessions")
+      .select("presented_movie_id")
+      .where("id", "=", "test-raffle-session")
+      .executeTakeFirstOrThrow();
+
+    expect(raffleSession.presented_movie_id).toBeNull();
+  });
+});
+
 describe("live raffle state movie visibility", () => {
   it("hides raffled movie names from regular users before acceptance", async () => {
     const scenario = await seedActiveEventScenario();

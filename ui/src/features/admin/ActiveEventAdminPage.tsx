@@ -1,5 +1,5 @@
 import { PresentedMovieStatus, type LiveRaffleSession } from "@umf/shared/events";
-import { Box, Button, Card, Flex, Heading, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Card, Dialog, Flex, Heading, Stack, Text } from "@chakra-ui/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   acceptPresentedMovie,
@@ -7,6 +7,7 @@ import {
   createMovieSubmission,
   deleteEventAttendee,
   deleteMovieSubmission,
+  deletePresentedMovie,
   endPresentedMovie,
   fetchActiveEvent,
   fetchEventAttendees,
@@ -58,6 +59,8 @@ export function ActiveEventAdminPage() {
   const [endingViewing, setEndingViewing] = useState(false);
   const [togglingOngoing, setTogglingOngoing] = useState(false);
   const [uploadingThumbnailId, setUploadingThumbnailId] = useState<number | null>(null);
+  const [deletingPresentedMovieId, setDeletingPresentedMovieId] = useState<number | null>(null);
+  const [presentedMoviePendingDelete, setPresentedMoviePendingDelete] = useState<ManagedPresentedMovie | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -348,6 +351,32 @@ export function ActiveEventAdminPage() {
     }
   };
 
+  const openDeletePresentedMovie = (movie: ManagedPresentedMovie) => {
+    setPresentedMoviePendingDelete(movie);
+  };
+
+  const removePresentedMovie = async () => {
+    if (!activeEvent || !presentedMoviePendingDelete) return;
+
+    const movie = presentedMoviePendingDelete;
+    setDeletingPresentedMovieId(movie.id);
+    setError(null);
+    setNotice(null);
+    try {
+      await deletePresentedMovie(activeEvent.id, movie.id);
+      setPresentedMovies((current) => current.filter((item) => item.id !== movie.id));
+      setRaffleSession((current) => (
+        current?.presentedMovieId === movie.id ? { ...current, presentedMovieId: null } : current
+      ));
+      setPresentedMoviePendingDelete(null);
+      setNotice(`Presented movie removed: ${movie.movie.title}`);
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to remove presented movie"));
+    } finally {
+      setDeletingPresentedMovieId(null);
+    }
+  };
+
   const currentMovie = presentedMovies.find((movie) => movie.status !== PresentedMovieStatus.ENDED) ?? null;
   const presentedSubmissionIds = useMemo(
     () => new Set(presentedMovies.map((movie) => movie.movieSubmissionId)),
@@ -432,9 +461,11 @@ export function ActiveEventAdminPage() {
             eligibleRaffleTicketCount={eligibleRaffleTicketCount}
             raffling={raffling}
             endingViewing={endingViewing}
+            deletingPresentedMovieId={deletingPresentedMovieId}
             onRaffleMovie={() => void raffleMovie()}
             onReRaffleMovie={() => void reRaffleMovie()}
             onUpdateCurrentMovieStatus={(action) => void updateCurrentMovieStatus(action)}
+            onDeletePresentedMovie={openDeletePresentedMovie}
           />
 
           <ActiveEventManagementCards
@@ -454,6 +485,16 @@ export function ActiveEventAdminPage() {
           />
         </Stack>
       )}
+
+      <PresentedMovieDeleteDialog
+        open={Boolean(presentedMoviePendingDelete)}
+        movie={presentedMoviePendingDelete}
+        submitting={deletingPresentedMovieId !== null}
+        onOpenChange={(open) => {
+          if (!open && deletingPresentedMovieId === null) setPresentedMoviePendingDelete(null);
+        }}
+        onDelete={() => void removePresentedMovie()}
+      />
 
       <AttendeeDialog
         open={attendeeOpen}
@@ -479,5 +520,45 @@ export function ActiveEventAdminPage() {
         onSubmit={saveSubmission}
       />
     </Stack>
+  );
+}
+
+function PresentedMovieDeleteDialog({
+  open,
+  movie,
+  submitting,
+  onOpenChange,
+  onDelete,
+}: {
+  open: boolean;
+  movie: ManagedPresentedMovie | null;
+  submitting: boolean;
+  onOpenChange: (open: boolean) => void;
+  onDelete: () => void;
+}) {
+  return (
+    <Dialog.Root open={open} onOpenChange={({ open: isOpen }) => onOpenChange(isOpen)}>
+      <Dialog.Backdrop />
+      <Dialog.Positioner>
+        <Dialog.Content w={{ base: "100vw", sm: "calc(100vw - 32px)" }} maxW="md" maxH={{ base: "100dvh", sm: "calc(100dvh - 32px)" }} display="flex" flexDirection="column" overflow="hidden" borderRadius={{ base: 0, sm: "xl" }} css={{ "& button, & input:not([type=hidden]), & textarea, & select": { minHeight: "44px", minWidth: "44px" } }}>
+          <Dialog.Header>
+            <Dialog.Title>Delete presented movie</Dialog.Title>
+          </Dialog.Header>
+          <Dialog.Body overflowY="auto" flex={1} minH={0}>
+            <Text overflowWrap="anywhere">
+              Delete <Text as="span" fontWeight={700}>{movie?.movie.title}</Text> from presented movies? Related ratings for this presented movie will also be removed. This action cannot be undone.
+            </Text>
+          </Dialog.Body>
+          <Dialog.Footer flexDirection={{ base: "column-reverse", sm: "row" }} alignItems="stretch" flexShrink={0}>
+            <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting} w={{ base: "full", sm: "auto" }}>
+              Cancel
+            </Button>
+            <Button colorPalette="red" onClick={onDelete} loading={submitting} w={{ base: "full", sm: "auto" }}>
+              Delete
+            </Button>
+          </Dialog.Footer>
+        </Dialog.Content>
+      </Dialog.Positioner>
+    </Dialog.Root>
   );
 }

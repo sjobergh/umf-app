@@ -5,6 +5,8 @@ import { db } from "../db/db.js";
 import {
   eventColumns,
   eventTable,
+  movieRatingColumns,
+  movieRatingTable,
   movieSubmissionColumns,
   movieSubmissionTable,
   presentedMovieColumns,
@@ -539,6 +541,74 @@ export async function acceptPresentedMovie(
   } catch (err) {
     logger.warn(`Failed to send movie acceptance push notifications for event=${eventId}: ${(err as Error).message}`);
   }
+
+  res.status(200).json({ success: true, data: result.data });
+}
+
+export async function deletePresentedMovie(
+  req: AuthRequest,
+  res: Response,
+): Promise<void> {
+  const eventId = parseId(req.params.eventId);
+  const id = parseId(req.params.id);
+
+  if (!eventId) {
+    res.status(400).json({ success: false, error: "Invalid event id" });
+    return;
+  }
+
+  if (!id) {
+    res.status(400).json({ success: false, error: "Invalid presented movie id" });
+    return;
+  }
+
+  if (await hasSpinningRaffle(eventId)) {
+    res.status(409).json({ success: false, error: "Cannot delete a presented movie while a raffle is spinning" });
+    return;
+  }
+
+  const result = await db.transaction().execute(async (trx) => {
+    const executor = trx as unknown as DbExecutor;
+    const activeEventId = await getActiveEventId(executor);
+
+    if (activeEventId !== eventId) {
+      return { status: 409 as const, error: "Presented movies can only be deleted from the active event" };
+    }
+
+    const existing = await loadPresentedMovieOutput(executor, eventId, id);
+    if (!existing) return { status: 404 as const, error: "Presented movie not found" };
+
+    await executor
+      .deleteFrom(movieRatingTable)
+      .where(movieRatingColumns.presentedMovieId, "=", id)
+      .execute();
+
+    await executor
+      .updateTable(raffleSessionTable)
+      .set({
+        [raffleSessionColumns.presentedMovieId]: null,
+        [raffleSessionColumns.updatedAt]: new Date().toISOString(),
+      })
+      .where(raffleSessionColumns.presentedMovieId, "=", id)
+      .execute();
+
+    await executor
+      .deleteFrom(presentedMovieTable)
+      .where(presentedMovieColumns.id, "=", id)
+      .where(presentedMovieColumns.eventId, "=", eventId)
+      .execute();
+
+    logger.info(`Deleted presented movie id=${id} for active event=${eventId}`);
+
+    return { status: 200 as const, data: existing };
+  });
+
+  if ("error" in result) {
+    res.status(result.status).json({ success: false, error: result.error });
+    return;
+  }
+
+  await broadcastRaffleEvent(eventId, LiveRaffleStreamEvent.PRESENTED_MOVIE_UPDATED, await getLiveRaffleState(eventId));
 
   res.status(200).json({ success: true, data: result.data });
 }

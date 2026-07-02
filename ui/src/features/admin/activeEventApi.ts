@@ -165,3 +165,12 @@ export async function endPresentedMovie(
     .post(`events/${eventId}/presented-movies/${presentedMovieId}/end`)
     .json<PresentedMovieResponse>();
 }
+
+export async function deletePresentedMovie(
+  eventId: number,
+  presentedMovieId: number,
+): Promise<PresentedMovieResponse> {
+  return apiClient
+    .delete(`events/${eventId}/presented-movies/${presentedMovieId}`)
+    .json<PresentedMovieResponse>();
+}

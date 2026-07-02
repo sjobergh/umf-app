@@ -13,9 +13,11 @@ export function CurrentMovieRaffleCard({
   eligibleRaffleTicketCount,
   raffling,
   endingViewing,
+  deletingPresentedMovieId,
   onRaffleMovie,
   onReRaffleMovie,
   onUpdateCurrentMovieStatus,
+  onDeletePresentedMovie,
 }: {
   currentMovie: ManagedPresentedMovie | null;
   presentedMovies: ManagedPresentedMovie[];
@@ -25,12 +27,15 @@ export function CurrentMovieRaffleCard({
   eligibleRaffleTicketCount: number;
   raffling: boolean;
   endingViewing: boolean;
+  deletingPresentedMovieId: number | null;
   onRaffleMovie: () => void;
   onReRaffleMovie: () => void;
   onUpdateCurrentMovieStatus: (action: "accept" | "start" | "end") => void;
+  onDeletePresentedMovie: (movie: ManagedPresentedMovie) => void;
 }) {
   const showTable = useBreakpointValue({ base: false, md: true }) ?? false;
   const raffleSpinning = raffleSession?.status === LiveRaffleStatus.SPINNING;
+  const deleteDisabled = raffling || endingViewing || raffleSpinning || deletingPresentedMovieId !== null;
 
   return (
     <Card.Root overflow="hidden" borderColor="ui.border" boxShadow="soft" minW={0} maxW="full">
@@ -141,6 +146,17 @@ export function CurrentMovieRaffleCard({
                     <InfoRow label="Status" value={presentedMovie.endedAt ? "Ended" : "Current"} />
                     <InfoRow label="Presented at" value={formatDate(presentedMovie.presentedAt)} />
                     <InfoRow label="Ended at" value={presentedMovie.endedAt ? formatDate(presentedMovie.endedAt) : "—"} />
+                    <Button
+                      size="sm"
+                      variant="subtle"
+                      colorPalette="red"
+                      onClick={() => onDeletePresentedMovie(presentedMovie)}
+                      loading={deletingPresentedMovieId === presentedMovie.id}
+                      disabled={deleteDisabled}
+                      w="full"
+                    >
+                      Delete
+                    </Button>
                   </Stack>
                 </Card.Root>
               ))}
@@ -148,7 +164,7 @@ export function CurrentMovieRaffleCard({
 
             {showTable && <Box>
               <Table.ScrollArea w="full" maxW="full" overflowX="auto">
-                <Table.Root size="sm" minW="760px">
+                <Table.Root size="sm" minW="840px">
                   <Table.Header>
                     <Table.Row>
                       <Table.ColumnHeader>#</Table.ColumnHeader>
@@ -157,6 +173,7 @@ export function CurrentMovieRaffleCard({
                       <Table.ColumnHeader>Status</Table.ColumnHeader>
                       <Table.ColumnHeader>Presented at</Table.ColumnHeader>
                       <Table.ColumnHeader>Ended at</Table.ColumnHeader>
+                      <Table.ColumnHeader>Actions</Table.ColumnHeader>
                     </Table.Row>
                   </Table.Header>
                   <Table.Body>
@@ -168,6 +185,18 @@ export function CurrentMovieRaffleCard({
                         <Table.Cell>{presentedMovie.endedAt ? "Ended" : "Current"}</Table.Cell>
                         <Table.Cell>{formatDate(presentedMovie.presentedAt)}</Table.Cell>
                         <Table.Cell>{presentedMovie.endedAt ? formatDate(presentedMovie.endedAt) : "—"}</Table.Cell>
+                        <Table.Cell>
+                          <Button
+                            size="xs"
+                            variant="subtle"
+                            colorPalette="red"
+                            onClick={() => onDeletePresentedMovie(presentedMovie)}
+                            loading={deletingPresentedMovieId === presentedMovie.id}
+                            disabled={deleteDisabled}
+                          >
+                            Delete
+                          </Button>
+                        </Table.Cell>
                       </Table.Row>
                     ))}
                   </Table.Body>
