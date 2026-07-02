@@ -39,6 +39,12 @@ export async function reRaffleLive(eventId: number): Promise<LiveRaffleSessionRe
     .json<LiveRaffleSessionResponse>();
 }
 
+export async function fetchMovieThumbnail(eventId: number, submissionId: number): Promise<Blob> {
+  return apiClient
+    .get(`events/${eventId}/movie-submissions/${submissionId}/thumbnail`)
+    .blob();
+}
+
 export async function connectRaffleStream({
   eventId,
   signal,

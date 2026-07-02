@@ -1,7 +1,7 @@
 import { PresentedMovieStatus, type EventOutput, type LiveRaffleState } from "@umf/shared/events";
-import { Badge, Box, Button, Card, Flex, Heading, Stack, Table, Text } from "@chakra-ui/react";
+import { Badge, Box, Button, Card, Flex, Heading, Image, Stack, Table, Text } from "@chakra-ui/react";
 import { useCallback, useEffect, useState } from "react";
-import { connectRaffleStream, fetchActiveEvent, fetchRaffleState } from "./api";
+import { connectRaffleStream, fetchActiveEvent, fetchMovieThumbnail, fetchRaffleState } from "./api";
 import { RaffleWheel } from "./RaffleWheel";
 
 function getErrorMessage(error: unknown, fallback: string): string {
@@ -20,6 +20,76 @@ function statusColor(status: string): "purple" | "green" | "blue" | "gray" {
   if (status === PresentedMovieStatus.ACCEPTED) return "green";
   if (status === PresentedMovieStatus.VIEWING) return "blue";
   return "gray";
+}
+
+type CurrentMovie = NonNullable<LiveRaffleState["currentMovie"]>;
+
+function shouldShowCurrentMovieThumbnail(movie: CurrentMovie): boolean {
+  return movie.status !== PresentedMovieStatus.RAFFLED && Boolean(movie.movie.thumbnailUrl);
+}
+
+function CurrentMovieThumbnail({ movie }: { movie: CurrentMovie }) {
+  const [thumbnailSrc, setThumbnailSrc] = useState<string | null>(null);
+  const [thumbnailFailed, setThumbnailFailed] = useState(false);
+
+  useEffect(() => {
+    let isActive = true;
+    let objectUrl: string | null = null;
+
+    setThumbnailSrc(null);
+    setThumbnailFailed(false);
+
+    if (!shouldShowCurrentMovieThumbnail(movie)) {
+      return () => {
+        isActive = false;
+      };
+    }
+
+    void fetchMovieThumbnail(movie.movie.eventId, movie.movie.id)
+      .then((blob) => {
+        if (!isActive) return;
+        objectUrl = URL.createObjectURL(blob);
+        setThumbnailSrc(objectUrl);
+      })
+      .catch(() => {
+        if (isActive) setThumbnailFailed(true);
+      });
+
+    return () => {
+      isActive = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [movie.movie.eventId, movie.movie.id, movie.movie.thumbnailUrl, movie.status]);
+
+  return (
+    <Box
+      w={{ base: "112px", sm: "128px" }}
+      h={{ base: "168px", sm: "192px" }}
+      flexShrink={0}
+      borderRadius="xl"
+      overflow="hidden"
+      bg="ui.bg"
+      borderWidth="1px"
+      borderColor="ui.border"
+      boxShadow="soft"
+    >
+      {thumbnailSrc ? (
+        <Image
+          src={thumbnailSrc}
+          alt={`${movie.movie.title} thumbnail`}
+          w="full"
+          h="full"
+          objectFit="cover"
+        />
+      ) : (
+        <Box display="grid" placeItems="center" w="full" h="full" px={3}>
+          <Text color="ui.text.muted" fontSize="xs" textAlign="center" overflowWrap="anywhere">
+            {thumbnailFailed ? "Thumbnail unavailable" : "Loading thumbnail…"}
+          </Text>
+        </Box>
+      )}
+    </Box>
+  );
 }
 
 export function RafflePage() {
@@ -126,11 +196,16 @@ export function RafflePage() {
 
       {currentMovie && (
         <Card.Root p={{ base: 4, md: 5 }} bg="ui.accent.bg" borderColor="ui.border" minW={0}>
-          <Text fontSize="sm" color="ui.text" fontWeight={700}>Current movie · #{currentMovie.presentedOrder}</Text>
-          <Heading size="md" mt={2} overflowWrap="anywhere">{currentMovie.movie.title}</Heading>
-          <Text color="ui.text" mt={1} overflowWrap="anywhere">
-            {currentMovie.movie.format ? `${currentMovie.movie.format} · ` : ""}Status: {currentMovie.status}
-          </Text>
+          <Flex gap={4} align="flex-start" direction={{ base: "column", sm: "row" }} minW={0}>
+            {shouldShowCurrentMovieThumbnail(currentMovie) && <CurrentMovieThumbnail movie={currentMovie} />}
+            <Box minW={0} flex="1">
+              <Text fontSize="sm" color="ui.text" fontWeight={700}>Current movie · #{currentMovie.presentedOrder}</Text>
+              <Heading size="md" mt={2} overflowWrap="anywhere">{currentMovie.movie.title}</Heading>
+              <Text color="ui.text" mt={1} overflowWrap="anywhere">
+                {currentMovie.movie.format ? `${currentMovie.movie.format} · ` : ""}Status: {currentMovie.status}
+              </Text>
+            </Box>
+          </Flex>
         </Card.Root>
       )}
 

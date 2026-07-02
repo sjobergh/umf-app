@@ -66,6 +66,20 @@ async function seedCompletedRaffle(scenario: Awaited<ReturnType<typeof seedActiv
     .execute();
 }
 
+async function attachTestThumbnail(eventId: number, submissionId: number): Promise<void> {
+  await db
+    .updateTable("movie_submissions")
+    .set({
+      thumbnail_path: `events/${eventId}/movie-submissions/${submissionId}/thumbnail.png`,
+      thumbnail_mime_type: "image/png",
+      thumbnail_size_bytes: 8,
+      thumbnail_source: "upload",
+      thumbnail_updated_at: new Date("2026-08-07T18:05:00.000Z").toISOString(),
+    })
+    .where("id", "=", submissionId)
+    .execute();
+}
+
 describe("auth routes with seeded users", () => {
   it("logs in a mock user and returns tokens", async () => {
     const scenario = await seedActiveEventScenario();
@@ -424,6 +438,8 @@ describe("admin movie rating summaries", () => {
 describe("live raffle state movie visibility", () => {
   it("hides raffled movie names from regular users before acceptance", async () => {
     const scenario = await seedActiveEventScenario();
+    await attachTestThumbnail(scenario.activeEvent.id, scenario.movieSubmission.id);
+    await attachTestThumbnail(scenario.activeEvent.id, scenario.otherMovieSubmission.id);
     await seedCompletedRaffle(scenario);
 
     const response = await request(app)
@@ -436,12 +452,16 @@ describe("live raffle state movie visibility", () => {
       "Movie #2",
     ]);
     expect(response.body.data.currentMovie.movie.title).toBe("Movie pending acceptance");
+    expect(response.body.data.currentMovie.movie.thumbnailUrl).toBeNull();
     expect(JSON.stringify(response.body.data)).not.toContain(scenario.movieSubmission.title);
     expect(JSON.stringify(response.body.data)).not.toContain(scenario.otherMovieSubmission.title);
+    expect(JSON.stringify(response.body.data)).not.toContain(`/movie-submissions/${scenario.movieSubmission.id}/thumbnail`);
+    expect(JSON.stringify(response.body.data)).not.toContain(`/movie-submissions/${scenario.otherMovieSubmission.id}/thumbnail`);
   });
 
-  it("reveals movie names to admins and after the movie is accepted", async () => {
+  it("reveals movie names and thumbnail to admins and after the movie is accepted", async () => {
     const scenario = await seedActiveEventScenario();
+    await attachTestThumbnail(scenario.activeEvent.id, scenario.movieSubmission.id);
     await seedCompletedRaffle(scenario, PresentedMovieStatus.ACCEPTED);
 
     const userResponse = await request(app)
@@ -450,6 +470,9 @@ describe("live raffle state movie visibility", () => {
       .expect(200);
 
     expect(userResponse.body.data.currentMovie.movie.title).toBe(scenario.movieSubmission.title);
+    expect(userResponse.body.data.currentMovie.movie.thumbnailUrl).toBe(
+      `/api/events/${scenario.activeEvent.id}/movie-submissions/${scenario.movieSubmission.id}/thumbnail`,
+    );
     expect(userResponse.body.data.session.candidates[0].title).toBe(scenario.movieSubmission.title);
     expect(userResponse.body.data.session.candidates[1].title).toBe("Movie #2");
 

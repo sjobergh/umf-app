@@ -48,6 +48,11 @@ type PresentedMovieRow = {
   movie_title: string;
   movie_imdb_id: string | null;
   movie_format: string | null;
+  movie_thumbnail_path: string | null;
+  movie_thumbnail_mime_type: string | null;
+  movie_thumbnail_size_bytes: number | null;
+  movie_thumbnail_source: string | null;
+  movie_thumbnail_updated_at: Date | string | null;
 };
 
 type RaffleCandidate = {
@@ -59,6 +64,12 @@ function normalizeStatus(value: string): Status {
   return Object.values(PresentedMovieStatus).includes(value as Status)
     ? (value as Status)
     : PresentedMovieStatus.RAFFLED;
+}
+
+function movieThumbnailUrl(row: PresentedMovieRow): string | null {
+  return row.movie_thumbnail_path
+    ? `/api/events/${row.movie_event_id}/movie-submissions/${row.movie_id}/thumbnail`
+    : null;
 }
 
 function toPresentedMovieOutput(row: PresentedMovieRow): PresentedMovieOutput {
@@ -77,6 +88,11 @@ function toPresentedMovieOutput(row: PresentedMovieRow): PresentedMovieOutput {
       title: row.movie_title,
       imdbId: row.movie_imdb_id,
       format: row.movie_format,
+      thumbnailUrl: movieThumbnailUrl(row),
+      thumbnailMimeType: row.movie_thumbnail_mime_type,
+      thumbnailSizeBytes: row.movie_thumbnail_size_bytes,
+      thumbnailSource: row.movie_thumbnail_source,
+      thumbnailUpdatedAt: serializeNullableDate(row.movie_thumbnail_updated_at),
     },
   };
 }
@@ -123,6 +139,11 @@ function presentedMovieSelectQuery(executor: DbExecutor, eventId: number) {
       `${movieSubmissionTable}.${movieSubmissionColumns.title} as movie_title`,
       `${movieSubmissionTable}.${movieSubmissionColumns.imdbId} as movie_imdb_id`,
       `${movieSubmissionTable}.${movieSubmissionColumns.format} as movie_format`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailPath} as movie_thumbnail_path`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailMimeType} as movie_thumbnail_mime_type`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailSizeBytes} as movie_thumbnail_size_bytes`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailSource} as movie_thumbnail_source`,
+      `${movieSubmissionTable}.${movieSubmissionColumns.thumbnailUpdatedAt} as movie_thumbnail_updated_at`,
     ])
     .where(`${presentedMovieTable}.${presentedMovieColumns.eventId}`, "=", eventId);
 }
