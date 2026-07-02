@@ -127,6 +127,48 @@ describe("auth routes with seeded users", () => {
       raffleTickets: scenario.admin.raffleTickets,
     });
   });
+
+  it("returns the current user's profile including read-only real name", async () => {
+    const scenario = await seedActiveEventScenario();
+
+    const response = await request(app)
+      .get("/api/users/me")
+      .set("Authorization", authHeader(scenario.user))
+      .expect(200);
+
+    expect(response.body.data).toMatchObject({
+      id: scenario.user.id,
+      realname: scenario.user.realname,
+      username: scenario.user.username,
+      role: Role.USER,
+      raffleTickets: scenario.user.raffleTickets,
+    });
+  });
+
+  it("lets the current user update username and password without changing real name", async () => {
+    const scenario = await seedActiveEventScenario();
+    const newUsername = "updated-profile-user";
+    const newPassword = "new-profile-password";
+
+    const response = await request(app)
+      .patch("/api/users/me")
+      .set("Authorization", authHeader(scenario.user))
+      .send({ username: newUsername, password: newPassword, realname: "Ignored Name" })
+      .expect(200);
+
+    expect(response.body.data).toMatchObject({
+      id: scenario.user.id,
+      realname: scenario.user.realname,
+      username: newUsername,
+      role: Role.USER,
+      raffleTickets: scenario.user.raffleTickets,
+    });
+
+    await request(app)
+      .post("/api/auth/login")
+      .send({ username: newUsername, password: newPassword })
+      .expect(200);
+  });
 });
 
 describe("event routes with mock data", () => {

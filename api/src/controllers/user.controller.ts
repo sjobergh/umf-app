@@ -5,12 +5,16 @@ import { logger } from "../utils/logger.js";
 import { db } from "../db/db.js";
 import { hashPassword, makeSalt, magicToken } from "../utils/password.js";
 import { generateAccessToken, generateRefreshToken } from "../utils/jwt.js";
+import { AuthRequest } from "../middleware/authenticate.js";
 import {
   Role,
   userCreateSchema,
   userUpdateSchema,
+  userProfileUpdateSchema,
   raffleTicketOperationSchema,
   UserUpdateInput,
+  UserProfileUpdateInput,
+  UserProfileOutput,
   UserGetOutput,
   UserGetListOutput,
   UserCreateFullOutput,
@@ -41,6 +45,145 @@ export async function getAllUsers(_req: Request, res: Response): Promise<void> {
 }
 
 // --- Active controller functions ---
+
+export async function getProfile(req: AuthRequest, res: Response): Promise<void> {
+  if (!req.auth) {
+    res.status(401).json({
+      errors: [{ path: [], message: "Authentication required" }],
+    });
+    return;
+  }
+
+  const user = await db
+    .selectFrom("users")
+    .select(["id", "realname", "username", "role", "raffle_tickets"])
+    .where("id", "=", req.auth.userId)
+    .executeTakeFirst();
+
+  if (!user) {
+    res.status(404).json({
+      success: false,
+      error: "User not found",
+    });
+    return;
+  }
+
+  const userOutput: UserProfileOutput = {
+    id: user.id,
+    realname: user.realname,
+    username: user.username,
+    role: user.role as Role,
+    raffleTickets: user.raffle_tickets,
+  };
+
+  res.json({
+    success: true,
+    data: userOutput,
+  });
+}
+
+export async function updateProfile(req: AuthRequest, res: Response): Promise<void> {
+  if (!req.auth) {
+    res.status(401).json({
+      errors: [{ path: [], message: "Authentication required" }],
+    });
+    return;
+  }
+
+  const validationResult = userProfileUpdateSchema.safeParse(req.body);
+
+  if (!validationResult.success) {
+    res.status(400).json({
+      success: false,
+      error: "Validation failed",
+      details: validationResult.error.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      })),
+    });
+    return;
+  }
+
+  const updateData: UserProfileUpdateInput = validationResult.data;
+  const id = req.auth.userId;
+
+  const existing = await db
+    .selectFrom("users")
+    .select("id")
+    .where("id", "=", id)
+    .executeTakeFirst();
+
+  if (!existing) {
+    res.status(404).json({
+      success: false,
+      error: "User not found",
+    });
+    return;
+  }
+
+  if (updateData.username) {
+    const duplicate = await db
+      .selectFrom("users")
+      .select("username")
+      .where("username", "=", updateData.username)
+      .where("id", "!=", id)
+      .executeTakeFirst();
+
+    if (duplicate) {
+      res.status(409).json({
+        success: false,
+        error: "Username already exists",
+      });
+      return;
+    }
+  }
+
+  const updateValues: {
+    username?: string;
+    password_hash?: string;
+    password_salt?: string;
+  } = {};
+
+  if (updateData.username) {
+    updateValues.username = updateData.username;
+  }
+
+  if (updateData.password) {
+    const salt = makeSalt();
+    updateValues.password_salt = salt;
+    updateValues.password_hash = hashPassword(updateData.password, salt);
+  }
+
+  const updatedUser = await db
+    .updateTable("users")
+    .set(updateValues)
+    .where("id", "=", id)
+    .returning(["id", "realname", "username", "role", "raffle_tickets"])
+    .executeTakeFirst();
+
+  if (!updatedUser) {
+    res.status(500).json({
+      success: false,
+      error: "Failed to update profile",
+    });
+    return;
+  }
+
+  logger.info(`Updated profile for user "${updatedUser.username}" (id=${id})`);
+
+  const userOutput: UserProfileOutput = {
+    id: updatedUser.id,
+    realname: updatedUser.realname,
+    username: updatedUser.username,
+    role: updatedUser.role as Role,
+    raffleTickets: updatedUser.raffle_tickets,
+  };
+
+  res.json({
+    success: true,
+    data: userOutput,
+  });
+}
 
 // Create a new user (admin only).
 // Generates a random password and a sign_in_token for first login.

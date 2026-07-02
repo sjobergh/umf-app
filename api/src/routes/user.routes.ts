@@ -1,6 +1,8 @@
 import express, { Router } from "express";
 import {
   getAllUsers,
+  getProfile,
+  updateProfile,
   createUser,
   updateUser,
   deleteUser,
@@ -18,6 +20,12 @@ router.get("/", autheticate, requireRole(Role.ADMIN), getAllUsers);
 
 // POST /api/users - Create new user (admin only)
 router.post("/", autheticate, requireRole(Role.ADMIN), createUser);
+
+// GET /api/users/me - Get current user's profile
+router.get("/me", autheticate, getProfile);
+
+// PATCH /api/users/me - Update current user's username or password
+router.patch("/me", autheticate, updateProfile);
 
 // PATCH /api/users/:id - Update user (admin only)
 router.patch("/:id", autheticate, requireRole(Role.ADMIN), updateUser);

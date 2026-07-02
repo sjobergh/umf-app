@@ -24,6 +24,7 @@ export type AuthContextValue = {
   login: (data: LoginRequest) => Promise<void>;
   firstLogin: (signInToken: string) => Promise<void>;
   logout: () => void;
+  updateCurrentUser: (user: UserAuth) => void;
 
   hasRole: (role: Role) => boolean;
 };
@@ -82,6 +83,10 @@ export function AuthPovider({ children }: { children: ReactNode }) {
     setUser(null);
   }
 
+  function updateCurrentUser(updatedUser: UserAuth) {
+    setUser(updatedUser);
+  }
+
   function hasRole(role: Role): boolean {
     return user?.role === role;
   }
@@ -95,6 +100,7 @@ export function AuthPovider({ children }: { children: ReactNode }) {
         login,
         firstLogin,
         logout,
+        updateCurrentUser,
         hasRole,
       }}
     >

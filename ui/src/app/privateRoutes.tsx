@@ -11,6 +11,7 @@ import { AdminMovieRatingsPage } from "../features/ratings/AdminMovieRatingsPage
 import { RafflePage } from "../features/raffle/RafflePage";
 import { FoodMenuPage } from "../features/food-menu/FoodMenuPage";
 import { AdminFoodMenuPage } from "../features/food-menu/AdminFoodMenuPage";
+import { ProfilePage } from "../features/profile/ProfilePage";
 
 export const privateRoutes = [
   buildPrivateRoute("/", <Navigate to="/dashboard" replace />),
@@ -18,6 +19,7 @@ export const privateRoutes = [
   buildPrivateRoute("/ratings", <RatingsPage />),
   buildPrivateRoute("/raffle", <RafflePage />),
   buildPrivateRoute("/food-menu", <FoodMenuPage />),
+  buildPrivateRoute("/profile", <ProfilePage />),
   buildPrivateRoute("/admin/events", <EventManagementPage />),
   buildPrivateRoute("/admin/food-menu", <AdminFoodMenuPage />),
   buildPrivateRoute("/admin/active-event", <ActiveEventAdminPage />),

@@ -16,6 +16,12 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
+    label: "Account",
+    items: [
+      { id: "profile", label: "Profile", icon: "profile", path: "/profile", comingSoon: false },
+    ],
+  },
+  {
     label: "Admin",
     items: [
       { id: "events", label: "Events", icon: "events", path: "/admin/events", comingSoon: false },

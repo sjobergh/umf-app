@@ -1,10 +1,12 @@
 import { Avatar, Box, Button, Flex, Image, Menu, Text } from "@chakra-ui/react";
+import { useNavigate } from "react-router";
 import { useAuth } from "../features/auth/useAuth";
 import { NotificationMenuToggle } from "../features/notifications/NotificationMenuToggle";
 import { useColorMode } from "../features/theme/ColorModeProvider";
 import flagIcon from "../assets/flag_26.png";
 
 export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
+  const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { isDark, toggleColorMode } = useColorMode();
   const initial = user?.username?.charAt(0).toUpperCase() || "?";
@@ -147,6 +149,9 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
                 </Box>
               )}
               <NotificationMenuToggle />
+              <Menu.Item value="profile" onClick={() => navigate("/profile")} color="ui.text" minH="44px">
+                Profile
+              </Menu.Item>
               <Menu.Item value="logout" onClick={logout} color="ui.text" minH="44px">
                 Sign out
               </Menu.Item>
