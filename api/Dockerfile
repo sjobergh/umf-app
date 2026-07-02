@@ -39,7 +39,8 @@ COPY --from=build /app ./
 
 WORKDIR /app/api
 
-RUN pnpm db:migrate \
+RUN pnpm --silent push:generate-vapid >> .env \
+  && pnpm db:migrate \
   && pnpm db:bootstrap
 
 EXPOSE 3000
