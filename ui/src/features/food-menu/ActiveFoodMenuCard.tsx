@@ -14,8 +14,8 @@ export function ActiveFoodMenuCard({
 }) {
   return (
     <Card.Root
-      bg={menu ? "orange.50" : "whiteAlpha.800"}
-      borderColor={menu ? "orange.200" : "blackAlpha.100"}
+      bg={menu ? "ui.warning.bg" : "ui.surface"}
+      borderColor={menu ? "ui.warning.border" : "ui.border"}
       overflow="hidden"
       minW={0}
     >

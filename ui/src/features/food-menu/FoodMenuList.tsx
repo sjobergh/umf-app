@@ -35,7 +35,12 @@ export function FoodMenuList({
           <Heading size="md" overflowWrap="anywhere">{formatMenuDate(group.date)}</Heading>
           <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} gap={4} alignItems="stretch">
             {group.menus.map((menu) => (
-              <Card.Root key={menu.id} borderColor={menu.active ? "orange.300" : undefined} bg={menu.active ? "orange.50" : undefined} minW={0}>
+              <Card.Root
+                key={menu.id}
+                borderColor={menu.active ? "ui.warning.border" : undefined}
+                bg={menu.active ? "ui.warning.bg" : undefined}
+                minW={0}
+              >
                 <Card.Body p={4}>
                   <Stack gap={3} h="full" minW={0}>
                     <Flex justify="space-between" align="flex-start" gap={3} minW={0}>
