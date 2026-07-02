@@ -1,10 +1,12 @@
 import { Avatar, Box, Button, Flex, Image, Menu, Text } from "@chakra-ui/react";
 import { useAuth } from "../features/auth/useAuth";
 import { NotificationMenuToggle } from "../features/notifications/NotificationMenuToggle";
+import { useColorMode } from "../features/theme/ColorModeProvider";
 import flagIcon from "../assets/flag_26.png";
 
 export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
   const { user, logout } = useAuth();
+  const { isDark, toggleColorMode } = useColorMode();
   const initial = user?.username?.charAt(0).toUpperCase() || "?";
 
   return (
@@ -72,48 +74,86 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
         </Flex>
       </Flex>
 
-      <Menu.Root>
-        <Menu.Trigger asChild>
-          <Button variant="ghost" size="sm" minW="44px" minH="44px" flexShrink={0} aria-label="Open user menu" _hover={{ bg: "ui.accent.bg" }}>
-            <Avatar.Root size="sm" color="ui.accent.text" bg="ui.accent">
-              <Avatar.Fallback>{initial}</Avatar.Fallback>
-            </Avatar.Root>
-            <Text
-              display={{ base: "none", md: "block" }}
-              color="ui.text"
-              fontSize="sm"
-              ml={2}
-              maxW="140px"
-              overflow="hidden"
-              textOverflow="ellipsis"
-              whiteSpace="nowrap"
-              fontWeight={600}
-              title={user?.username}
-            >
-              {user?.username}
-            </Text>
-          </Button>
-        </Menu.Trigger>
+      <Flex align="center" gap={1} flexShrink={0}>
+        <Button
+          variant="ghost"
+          size="sm"
+          minW="44px"
+          minH="44px"
+          flexShrink={0}
+          color="ui.text"
+          aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+          aria-pressed={isDark}
+          title={isDark ? "Switch to light theme" : "Switch to dark theme"}
+          onClick={toggleColorMode}
+          _hover={{ bg: "ui.accent.bg" }}
+        >
+          <Box aria-hidden="true" fontSize="lg" lineHeight="1">
+            {isDark ? "☀" : "☾"}
+          </Box>
+          <Text display={{ base: "none", lg: "block" }} fontSize="sm" fontWeight={600} ml={2}>
+            {isDark ? "Light" : "Dark"}
+          </Text>
+        </Button>
 
-        <Menu.Positioner>
-          <Menu.Content p={2} borderRadius="xl" bg="ui.surface" borderColor="ui.border" boxShadow="soft" maxW="calc(100vw - 24px)">
-            {user && (
-              <Box px={3} py={2} borderBottom="1px solid" borderColor="ui.border" minW={0}>
-                <Text fontWeight={700} fontSize="sm" color="ui.text.heading" overflowWrap="anywhere">
-                  {user.username}
-                </Text>
-                <Text fontSize="xs" color="ui.text.muted" overflowWrap="anywhere">
-                  {user.role}
-                </Text>
-              </Box>
-            )}
-            <NotificationMenuToggle />
-            <Menu.Item value="logout" onClick={logout} color="ui.text" minH="44px">
-              Sign out
-            </Menu.Item>
-          </Menu.Content>
-        </Menu.Positioner>
-      </Menu.Root>
+        <Menu.Root>
+          <Menu.Trigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              minW="44px"
+              minH="44px"
+              flexShrink={0}
+              aria-label="Open user menu"
+              _hover={{ bg: "ui.accent.bg" }}
+            >
+              <Avatar.Root size="sm" color="ui.accent.text" bg="ui.accent">
+                <Avatar.Fallback>{initial}</Avatar.Fallback>
+              </Avatar.Root>
+              <Text
+                display={{ base: "none", md: "block" }}
+                color="ui.text"
+                fontSize="sm"
+                ml={2}
+                maxW="140px"
+                overflow="hidden"
+                textOverflow="ellipsis"
+                whiteSpace="nowrap"
+                fontWeight={600}
+                title={user?.username}
+              >
+                {user?.username}
+              </Text>
+            </Button>
+          </Menu.Trigger>
+
+          <Menu.Positioner>
+            <Menu.Content
+              p={2}
+              borderRadius="xl"
+              bg="ui.surface"
+              borderColor="ui.border"
+              boxShadow="soft"
+              maxW="calc(100vw - 24px)"
+            >
+              {user && (
+                <Box px={3} py={2} borderBottom="1px solid" borderColor="ui.border" minW={0}>
+                  <Text fontWeight={700} fontSize="sm" color="ui.text.heading" overflowWrap="anywhere">
+                    {user.username}
+                  </Text>
+                  <Text fontSize="xs" color="ui.text.muted" overflowWrap="anywhere">
+                    {user.role}
+                  </Text>
+                </Box>
+              )}
+              <NotificationMenuToggle />
+              <Menu.Item value="logout" onClick={logout} color="ui.text" minH="44px">
+                Sign out
+              </Menu.Item>
+            </Menu.Content>
+          </Menu.Positioner>
+        </Menu.Root>
+      </Flex>
     </Flex>
   );
 }

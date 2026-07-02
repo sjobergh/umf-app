@@ -176,15 +176,15 @@ export function AdminFoodMenuPage() {
       </Flex>
 
       {notice && (
-        <Card.Root bg="green.50" borderColor="green.200" p={4}>
-          <Text color="green.800" overflowWrap="anywhere">{notice}</Text>
+        <Card.Root bg="ui.success.bg" borderColor="ui.success.border" p={4}>
+          <Text color="ui.success.text" overflowWrap="anywhere">{notice}</Text>
         </Card.Root>
       )}
 
       {error && (
-        <Card.Root bg="red.50" borderColor="red.200" p={4}>
+        <Card.Root bg="ui.error.bg" borderColor="ui.error.border" p={4}>
           <Stack gap={3}>
-            <Text color="red.800" overflowWrap="anywhere">{error}</Text>
+            <Text color="ui.error.text" overflowWrap="anywhere">{error}</Text>
             <Button size="sm" variant="subtle" alignSelf={{ base: "stretch", sm: "flex-start" }} onClick={() => selectedEvent ? loadMenus(selectedEvent.id) : loadEvents()}>
               Retry
             </Button>

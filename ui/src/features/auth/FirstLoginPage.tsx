@@ -91,9 +91,9 @@ export function FirstLoginPage() {
         maxW="440px"
         borderRadius="2xl"
         boxShadow="glow"
-        bg="rgba(255, 255, 255, 0.96)"
+        bg="ui.surface"
         border="1px solid"
-        borderColor="rgba(255, 255, 255, 0.56)"
+        borderColor="ui.border"
         backdropFilter="blur(16px)"
         position="relative"
         minW={0}
@@ -127,8 +127,8 @@ export function FirstLoginPage() {
           <Stack gap={4} textAlign="center">
             {error ? (
               <>
-                <Card.Root bg="red.50" borderColor="red.200" p={4}>
-                  <Text color="red.800" overflowWrap="anywhere">{error}</Text>
+                <Card.Root bg="ui.error.bg" borderColor="ui.error.border" p={4}>
+                  <Text color="ui.error.text" overflowWrap="anywhere">{error}</Text>
                 </Card.Root>
                 <Button asChild colorPalette="umf" minH="44px" minW="44px">
                   <Link to="/login">Go to login</Link>

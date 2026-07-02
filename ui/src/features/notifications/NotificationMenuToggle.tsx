@@ -130,8 +130,8 @@ export function NotificationMenuToggle() {
           <Badge colorPalette={statusColor} flexShrink={0}>{statusLabel}</Badge>
         </Flex>
 
-        {message && <Text fontSize="xs" color="green.700">{message}</Text>}
-        {error && <Text fontSize="xs" color="red.700" overflowWrap="anywhere">{error}</Text>}
+        {message && <Text fontSize="xs" color="ui.success.text">{message}</Text>}
+        {error && <Text fontSize="xs" color="ui.error.text" overflowWrap="anywhere">{error}</Text>}
 
         {enabled ? (
           <Button size="sm" variant="subtle" onClick={handleDisable} loading={submitting}>

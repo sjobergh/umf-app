@@ -4,6 +4,7 @@ import { type ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { system } from "../app/theme";
 import { AuthContext, type AuthContextValue } from "../features/auth/AuthProvider";
+import { ColorModeProvider } from "../features/theme/ColorModeProvider";
 import { Role } from "@umf/shared/users";
 
 export const defaultAuthContext: AuthContextValue = {
@@ -33,9 +34,11 @@ export function renderWithProviders(
 
   return render(
     <ChakraProvider value={system}>
-      <AuthContext.Provider value={authValue}>
-        <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
-      </AuthContext.Provider>
+      <ColorModeProvider>
+        <AuthContext.Provider value={authValue}>
+          <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+        </AuthContext.Provider>
+      </ColorModeProvider>
     </ChakraProvider>,
     renderOptions,
   );

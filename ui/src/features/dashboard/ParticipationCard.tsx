@@ -37,8 +37,8 @@ export function ParticipationCard({
 
         {locked ? (
           <Stack gap={4}>
-            <Card.Root p={4} bg="orange.50" borderColor="orange.200">
-              <Text color="orange.900" overflowWrap="anywhere">Participation editing is closed while the event is ongoing.</Text>
+            <Card.Root p={4} bg="ui.warning.bg" borderColor="ui.warning.border">
+              <Text color="ui.warning.text" overflowWrap="anywhere">Participation editing is closed while the event is ongoing.</Text>
             </Card.Root>
             <Box>
               <Text fontWeight={700}>Participating days</Text>

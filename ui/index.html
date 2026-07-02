@@ -6,6 +6,22 @@
     <link rel="apple-touch-icon" href="/pwa-192x192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#863bff" />
+    <script>
+      (() => {
+        try {
+          const storedMode = localStorage.getItem("umf-color-mode");
+          const mode = storedMode === "light" || storedMode === "dark"
+            ? storedMode
+            : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          document.documentElement.classList.add(mode);
+          document.documentElement.dataset.theme = mode;
+          document.documentElement.style.colorScheme = mode;
+          document.querySelector('meta[name="theme-color"]')?.setAttribute("content", mode === "dark" ? "#08060d" : "#863bff");
+        } catch {
+          document.documentElement.classList.add("light");
+        }
+      })();
+    </script>
     <title>UMF | Ulvila Movie Festival</title>
   </head>
   <body>

@@ -47,20 +47,20 @@ export function MovieSubmissionCard({
         </Box>
 
         {locked && (
-          <Card.Root p={4} bg="orange.50" borderColor="orange.200">
-            <Text color="orange.900" overflowWrap="anywhere">Movie submission editing is closed while the event is ongoing.</Text>
+          <Card.Root p={4} bg="ui.warning.bg" borderColor="ui.warning.border">
+            <Text color="ui.warning.text" overflowWrap="anywhere">Movie submission editing is closed while the event is ongoing.</Text>
           </Card.Root>
         )}
 
         {!locked && canSubmitMovies && hasMovieSubmission && !movieForm.id && (
-          <Card.Root p={4} bg="blue.50" borderColor="blue.200">
-            <Text color="blue.900" overflowWrap="anywhere">You already submitted a movie for this event. Saving the form will update it.</Text>
+          <Card.Root p={4} bg="ui.info.bg" borderColor="ui.info.border">
+            <Text color="ui.info.text" overflowWrap="anywhere">You already submitted a movie for this event. Saving the form will update it.</Text>
           </Card.Root>
         )}
 
         {!locked && !canSubmitMovies && (
-          <Card.Root p={4} bg="orange.50" borderColor="orange.200">
-            <Text color="orange.900" overflowWrap="anywhere">Save participation details before submitting movies.</Text>
+          <Card.Root p={4} bg="ui.warning.bg" borderColor="ui.warning.border">
+            <Text color="ui.warning.text" overflowWrap="anywhere">Save participation details before submitting movies.</Text>
           </Card.Root>
         )}
 

@@ -5,6 +5,7 @@ import App from "./app/App.tsx";
 import { ChakraProvider } from "@chakra-ui/react";
 import { system } from "./app/theme";
 import { AuthPovider } from "./features/auth/AuthProvider";
+import { ColorModeProvider } from "./features/theme/ColorModeProvider";
 import { registerSW } from "virtual:pwa-register";
 
 registerSW({ immediate: true });
@@ -20,9 +21,11 @@ if ("serviceWorker" in navigator) {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ChakraProvider value={system}>
-      <AuthPovider>
-        <App />
-      </AuthPovider>
+      <ColorModeProvider>
+        <AuthPovider>
+          <App />
+        </AuthPovider>
+      </ColorModeProvider>
     </ChakraProvider>
   </StrictMode>,
 );

@@ -85,9 +85,9 @@ export function LoginPage() {
         maxW="440px"
         borderRadius="2xl"
         boxShadow="glow"
-        bg="rgba(255, 255, 255, 0.96)"
+        bg="ui.surface"
         border="1px solid"
-        borderColor="rgba(255, 255, 255, 0.56)"
+        borderColor="ui.border"
         backdropFilter="blur(16px)"
         position="relative"
         minW={0}
@@ -135,7 +135,7 @@ export function LoginPage() {
                   borderColor="ui.border"
                   color="ui.text.heading"
                   _placeholder={{ color: "ui.text.muted" }}
-                  _focus={{ borderColor: "ui.accent", boxShadow: "0 0 0 1px #8c52ff" }}
+                  _focus={{ borderColor: "ui.accent", boxShadow: "0 0 0 1px var(--chakra-colors-ui-accent)" }}
                 />
 
                 <Field.ErrorText>Username is required.</Field.ErrorText>
@@ -157,7 +157,7 @@ export function LoginPage() {
                   borderColor="ui.border"
                   color="ui.text.heading"
                   _placeholder={{ color: "ui.text.muted" }}
-                  _focus={{ borderColor: "ui.accent", boxShadow: "0 0 0 1px #8c52ff" }}
+                  _focus={{ borderColor: "ui.accent", boxShadow: "0 0 0 1px var(--chakra-colors-ui-accent)" }}
                 />
 
                 <Field.ErrorText>Password is required.</Field.ErrorText>

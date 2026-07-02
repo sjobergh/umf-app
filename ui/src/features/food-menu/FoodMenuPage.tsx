@@ -55,9 +55,9 @@ export function FoodMenuPage() {
       </Flex>
 
       {error && (
-        <Card.Root bg="red.50" borderColor="red.200" p={4}>
+        <Card.Root bg="ui.error.bg" borderColor="ui.error.border" p={4}>
           <Stack gap={3}>
-            <Text color="red.800" overflowWrap="anywhere">{error}</Text>
+            <Text color="ui.error.text" overflowWrap="anywhere">{error}</Text>
             <Button size="sm" variant="subtle" alignSelf={{ base: "stretch", sm: "flex-start" }} onClick={loadMenu}>
               Retry
             </Button>

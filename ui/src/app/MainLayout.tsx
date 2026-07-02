@@ -122,7 +122,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
           overscrollBehavior="contain"
           w="full"
           minW={0}
-          bg="linear-gradient(145deg, #fbfaf9 0%, #f4f1ee 52%, #efe6ff 100%)"
+          bg="ui.bg.gradient"
         >
           <Box maxW="1280px" mx="auto" minW={0} w="full">{children}</Box>
         </Box>
