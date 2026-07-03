@@ -127,8 +127,6 @@ export function MobileMenu({
                       onClose();
                     }}
                     _hover={{ bg: isActive ? "ui.accent.hover" : "ui.sidebar.hover", color: isActive ? "ui.accent.text" : "white" }}
-                    disabled={item.comingSoon}
-                    _disabled={{ opacity: 0.68, cursor: "not-allowed" }}
                   >
                     <Text
                       fontSize="sm"
@@ -141,11 +139,6 @@ export function MobileMenu({
                     >
                       {item.label}
                     </Text>
-                    {item.comingSoon && (
-                      <Box px={2} py={0.5} borderRadius="full" bg="whiteAlpha.200" color="white" fontSize="xs" fontWeight={700} flexShrink={0}>
-                        {item.badge || "Soon"}
-                      </Box>
-                    )}
                   </Button>
                 );
               })}

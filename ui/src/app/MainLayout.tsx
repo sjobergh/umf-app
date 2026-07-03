@@ -11,36 +11,27 @@ const navGroups: NavGroup[] = [
   {
     label: "Festival",
     items: [
-      { id: "dashboard", label: "Dashboard", icon: "dashboard", path: "/dashboard", comingSoon: false },
-      { id: "ratings", label: "Ratings", icon: "ratings", path: "/ratings", comingSoon: false },
-      { id: "raffle", label: "Live Raffle", icon: "activeEvent", path: "/raffle", comingSoon: false },
-      { id: "food-menu", label: "Food Menu", icon: "food", path: "/food-menu", comingSoon: false },
+      { id: "dashboard", label: "Dashboard", icon: "dashboard", path: "/dashboard" },
+      { id: "ratings", label: "Ratings", icon: "ratings", path: "/ratings" },
+      { id: "raffle", label: "Live Raffle", icon: "activeEvent", path: "/raffle" },
+      { id: "food-menu", label: "Food Menu", icon: "food", path: "/food-menu" },
     ],
   },
   {
     label: "Account",
     items: [
-      { id: "profile", label: "Profile", icon: "profile", path: "/profile", comingSoon: false },
+      { id: "profile", label: "Profile", icon: "profile", path: "/profile" },
     ],
   },
   {
     label: "Admin",
     requiredRole: Role.ADMIN,
     items: [
-      { id: "events", label: "Events", icon: "events", path: "/admin/events", comingSoon: false },
-      { id: "admin-food-menu", label: "Food Menu", icon: "food", path: "/admin/food-menu", comingSoon: false },
-      { id: "active-event", label: "Active Event", icon: "activeEvent", path: "/admin/active-event", comingSoon: false },
-      { id: "admin-ratings", label: "Movie Ratings", icon: "ratings", path: "/admin/movie-ratings", comingSoon: false },
-      { id: "users", label: "User Management", icon: "users", path: "/admin/users", comingSoon: false },
-    ],
-  },
-  {
-    label: "Coming soon",
-    items: [
-      { id: "analytics", label: "Analytics", icon: "analytics", path: "/analytics", comingSoon: true, badge: "Soon" },
-      { id: "settings", label: "Settings", icon: "settings", path: "/settings", comingSoon: true },
-      { id: "reports", label: "Reports", icon: "reports", path: "/reports", comingSoon: true, badge: "Soon" },
-      { id: "integrations", label: "Integrations", icon: "integrations", path: "/integrations", comingSoon: true, badge: "Soon" },
+      { id: "events", label: "Events", icon: "events", path: "/admin/events" },
+      { id: "admin-food-menu", label: "Food Menu", icon: "food", path: "/admin/food-menu" },
+      { id: "active-event", label: "Active Event", icon: "activeEvent", path: "/admin/active-event" },
+      { id: "admin-ratings", label: "Movie Ratings", icon: "ratings", path: "/admin/movie-ratings" },
+      { id: "users", label: "User Management", icon: "users", path: "/admin/users" },
     ],
   },
 ];
@@ -59,7 +50,6 @@ function getActiveItem(pathname: string, groups: NavGroup[]): string {
   const normalizedPath = pathname === "/" ? "/dashboard" : pathname;
   const activeItem = groups
     .flatMap((group) => group.items)
-    .filter((item) => !item.comingSoon)
     .find((item) => normalizedPath === item.path || normalizedPath.startsWith(`${item.path}/`));
 
   return activeItem?.id ?? "dashboard";
@@ -81,7 +71,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
 
   const handleItemSelect = (id: string) => {
     const item: NavItem | undefined = visibleNavItems.find((navItem) => navItem.id === id);
-    if (!item || item.comingSoon) return;
+    if (!item) return;
     navigate(item.path);
   };
 
