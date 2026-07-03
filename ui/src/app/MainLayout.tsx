@@ -1,9 +1,11 @@
 import { Box, Flex } from "@chakra-ui/react";
+import { Role } from "@umf/shared/users";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate, useLocation } from "react-router";
 import { Navbar } from "../components/Navbar";
 import { SideNav, type NavGroup, type NavItem } from "../components/SideNav";
 import { MobileMenu } from "../components/MobileMenu";
+import { useAuth } from "../features/auth/useAuth";
 
 const navGroups: NavGroup[] = [
   {
@@ -23,6 +25,7 @@ const navGroups: NavGroup[] = [
   },
   {
     label: "Admin",
+    requiredRole: Role.ADMIN,
     items: [
       { id: "events", label: "Events", icon: "events", path: "/admin/events", comingSoon: false },
       { id: "admin-food-menu", label: "Food Menu", icon: "food", path: "/admin/food-menu", comingSoon: false },
@@ -42,11 +45,20 @@ const navGroups: NavGroup[] = [
   },
 ];
 
-const navItems = navGroups.flatMap((group) => group.items);
+function getVisibleNavGroups(role?: Role): NavGroup[] {
+  return navGroups
+    .filter((group) => !group.requiredRole || group.requiredRole === role)
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !item.requiredRole || item.requiredRole === role),
+    }))
+    .filter((group) => group.items.length > 0);
+}
 
-function getActiveItem(pathname: string): string {
+function getActiveItem(pathname: string, groups: NavGroup[]): string {
   const normalizedPath = pathname === "/" ? "/dashboard" : pathname;
-  const activeItem = navItems
+  const activeItem = groups
+    .flatMap((group) => group.items)
     .filter((item) => !item.comingSoon)
     .find((item) => normalizedPath === item.path || normalizedPath.startsWith(`${item.path}/`));
 
@@ -58,14 +70,17 @@ export function MainLayout({ children }: { children: ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const activeItem = useMemo(() => getActiveItem(location.pathname), [location.pathname]);
+  const { user } = useAuth();
+  const visibleNavGroups = useMemo(() => getVisibleNavGroups(user?.role), [user?.role]);
+  const visibleNavItems = useMemo(() => visibleNavGroups.flatMap((group) => group.items), [visibleNavGroups]);
+  const activeItem = useMemo(() => getActiveItem(location.pathname, visibleNavGroups), [location.pathname, visibleNavGroups]);
 
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
   const handleItemSelect = (id: string) => {
-    const item: NavItem | undefined = navItems.find((navItem) => navItem.id === id);
+    const item: NavItem | undefined = visibleNavItems.find((navItem) => navItem.id === id);
     if (!item || item.comingSoon) return;
     navigate(item.path);
   };
@@ -104,7 +119,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
             onToggle={() => setSidebarCollapsed((c) => !c)}
             activeItem={activeItem}
             onItemSelect={handleItemSelect}
-            navGroups={navGroups}
+            navGroups={visibleNavGroups}
           />
         </Box>
 
@@ -112,7 +127,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
         <MobileMenu
           isOpen={mobileMenuOpen}
           onClose={() => setMobileMenuOpen(false)}
-          groups={navGroups}
+          groups={visibleNavGroups}
           activeItem={activeItem}
           onItemSelect={handleItemSelect}
         />

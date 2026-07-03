@@ -8,6 +8,7 @@ import {
   Tooltip,
   useBreakpointValue,
 } from "@chakra-ui/react";
+import type { Role } from "@umf/shared/users";
 import { useAuth } from "../features/auth/useAuth";
 import filmIcon from "../assets/film_26.png";
 
@@ -18,11 +19,13 @@ export interface NavItem {
   path: string;
   comingSoon?: boolean;
   badge?: string;
+  requiredRole?: Role;
 }
 
 export interface NavGroup {
   label: string;
   items: NavItem[];
+  requiredRole?: Role;
 }
 
 // Icon component using inline SVG paths
