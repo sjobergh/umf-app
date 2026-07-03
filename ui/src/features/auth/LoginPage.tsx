@@ -15,10 +15,12 @@ import { useNavigate } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import filmIcon from "../../assets/film_26.png";
 import roundIcon from "../../assets/round_26.png";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 export function LoginPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const { t } = useLocalization();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -108,10 +110,10 @@ export function LoginPage() {
             </Flex>
             <Box minW={0}>
               <Heading size="xl" color="ui.text.heading" letterSpacing="-0.03em">
-                Welcome back
+                {t("Welcome back")}
               </Heading>
               <Text color="ui.text.muted" mt={2}>
-                Sign in to Ulvila Movie Festival
+                {t("Sign in to Ulvila Movie Festival")}
               </Text>
             </Box>
           </Stack>
@@ -122,14 +124,14 @@ export function LoginPage() {
             <Stack gap={4}>
               <Field.Root required invalid={usernameInvalid}>
                 <Field.Label color="ui.text.heading" fontWeight={700}>
-                  Username
+                  {t("Username")}
                   <Field.RequiredIndicator />
                 </Field.Label>
 
                 <Input
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
-                  placeholder="Enter your username"
+                  placeholder={t("Enter your username")}
                   autoComplete="username"
                   bg="ui.surface"
                   borderColor="ui.border"
@@ -138,19 +140,19 @@ export function LoginPage() {
                   _focus={{ borderColor: "ui.accent", boxShadow: "0 0 0 1px var(--chakra-colors-ui-accent)" }}
                 />
 
-                <Field.ErrorText>Username is required.</Field.ErrorText>
+                <Field.ErrorText>{t("Username is required.")}</Field.ErrorText>
               </Field.Root>
 
               <Field.Root required invalid={passwordInvalid}>
                 <Field.Label color="ui.text.heading" fontWeight={700}>
-                  Password
+                  {t("Password")}
                   <Field.RequiredIndicator />
                 </Field.Label>
 
                 <Input
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  placeholder="Enter your password"
+                  placeholder={t("Enter your password")}
                   type="password"
                   autoComplete="current-password"
                   bg="ui.surface"
@@ -160,7 +162,7 @@ export function LoginPage() {
                   _focus={{ borderColor: "ui.accent", boxShadow: "0 0 0 1px var(--chakra-colors-ui-accent)" }}
                 />
 
-                <Field.ErrorText>Password is required.</Field.ErrorText>
+                <Field.ErrorText>{t("Password is required.")}</Field.ErrorText>
               </Field.Root>
 
               <Button
@@ -172,7 +174,7 @@ export function LoginPage() {
                 mt={2}
                 _hover={{ bg: "ui.accent.hover" }}
               >
-                Sign in
+                {t("Sign in")}
               </Button>
             </Stack>
           </Box>

@@ -1,6 +1,7 @@
 import { Badge, Button, Card, Flex, Heading, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import type { FoodMenuOutput } from "@umf/shared/events";
 import { formatMenuDate, groupFoodMenusByDate, mealTypeLabel } from "./helpers";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 export function FoodMenuList({
   menus,
@@ -17,13 +18,14 @@ export function FoodMenuList({
   onActivate?: (menu: FoodMenuOutput) => void;
   onDelete?: (menu: FoodMenuOutput) => void;
 }) {
+  const { t } = useLocalization();
   const groups = groupFoodMenusByDate(menus);
 
   if (groups.length === 0) {
     return (
       <Card.Root p={8} textAlign="center">
-        <Heading size="md" mb={2}>No menu items yet</Heading>
-        <Text color="ui.text.muted" overflowWrap="anywhere">Food menus will appear here once they are added.</Text>
+        <Heading size="md" mb={2}>{t("No menu items yet")}</Heading>
+        <Text color="ui.text.muted" overflowWrap="anywhere">{t("Food menus will appear here once they are added.")}</Text>
       </Card.Root>
     );
   }
@@ -45,10 +47,10 @@ export function FoodMenuList({
                   <Stack gap={3} h="full" minW={0}>
                     <Flex justify="space-between" align="flex-start" gap={3} minW={0}>
                       <Stack gap={1} minW={0}>
-                        <Text fontWeight={800} overflowWrap="anywhere">{mealTypeLabel(menu.mealType)}</Text>
+                        <Text fontWeight={800} overflowWrap="anywhere">{t(mealTypeLabel(menu.mealType))}</Text>
                         <Text color="ui.text.muted" fontSize="sm" overflowWrap="anywhere">{menu.title}</Text>
                       </Stack>
-                      {menu.active && <Badge colorPalette="orange" flexShrink={0}>Active</Badge>}
+                      {menu.active && <Badge colorPalette="orange" flexShrink={0}>{t("Active")}</Badge>}
                     </Flex>
 
                     {menu.description ? (
@@ -56,13 +58,13 @@ export function FoodMenuList({
                         {menu.description}
                       </Text>
                     ) : (
-                      <Text color="ui.text.muted" flex={1}>No details added.</Text>
+                      <Text color="ui.text.muted" flex={1}>{t("No details added.")}</Text>
                     )}
 
                     {admin && (
                       <Stack direction={{ base: "column", sm: "row" }} gap={2} pt={1}>
                         <Button size="sm" variant="subtle" onClick={() => onEdit?.(menu)} flex={1} w="full">
-                          Edit
+                          {t("Edit")}
                         </Button>
                         <Button
                           size="sm"
@@ -74,10 +76,10 @@ export function FoodMenuList({
                           flex={1}
                           w="full"
                         >
-                          Set active
+                          {t("Set active")}
                         </Button>
                         <Button size="sm" variant="subtle" colorPalette="red" onClick={() => onDelete?.(menu)} disabled={submittingId !== null} flex={1} w="full">
-                          Delete
+                          {t("Delete")}
                         </Button>
                       </Stack>
                     )}

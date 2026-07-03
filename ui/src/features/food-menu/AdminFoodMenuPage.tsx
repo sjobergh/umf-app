@@ -19,8 +19,10 @@ import {
   normalizeFoodMenuForm,
   type FoodMenuFormState,
 } from "./helpers";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 export function AdminFoodMenuPage() {
+  const { t } = useLocalization();
   const [events, setEvents] = useState<FoodMenuEvent[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string>("");
   const [menus, setMenus] = useState<FoodMenuOutput[]>([]);
@@ -50,11 +52,11 @@ export function AdminFoodMenuPage() {
         return String(fetchedEvents.find((event) => event.active)?.id ?? fetchedEvents[0]?.id ?? "");
       });
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to load events"));
+      setError(getErrorMessage(err, t("Failed to load events")));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   const loadMenus = useCallback(async (eventId: number) => {
     setMenuLoading(true);
@@ -62,11 +64,11 @@ export function AdminFoodMenuPage() {
     try {
       setMenus(await fetchFoodMenus(eventId));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to load food menu"));
+      setError(getErrorMessage(err, t("Failed to load food menu")));
     } finally {
       setMenuLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadEvents();
@@ -112,9 +114,9 @@ export function AdminFoodMenuPage() {
           : [...current, result.data],
       );
       setDialogOpen(false);
-      setNotice(editingMenu ? "Food menu updated." : "Food menu added.");
+      setNotice(editingMenu ? t("Food menu updated.") : t("Food menu added."));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to save food menu"));
+      setError(getErrorMessage(err, t("Failed to save food menu")));
     } finally {
       setSubmitting(false);
     }
@@ -132,9 +134,9 @@ export function AdminFoodMenuPage() {
       setMenus((current) =>
         current.map((item) => ({ ...item, active: item.id === result.data.id, updatedAt: item.id === result.data.id ? result.data.updatedAt : item.updatedAt })),
       );
-      setNotice(`${result.data.title} is now the active meal.`);
+      setNotice(t("{{title}} is now the active meal.", { title: result.data.title }));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to activate food menu"));
+      setError(getErrorMessage(err, t("Failed to activate food menu")));
     } finally {
       setSubmittingId(null);
     }
@@ -143,7 +145,7 @@ export function AdminFoodMenuPage() {
   const removeMenu = async (menu: FoodMenuOutput) => {
     const eventId = Number(selectedEventId);
     if (!Number.isInteger(eventId) || eventId <= 0) return;
-    if (!window.confirm(`Delete ${menu.title}?`)) return;
+    if (!window.confirm(t("Delete {{title}}?", { title: menu.title }))) return;
 
     setSubmittingId(menu.id);
     setError(null);
@@ -151,27 +153,27 @@ export function AdminFoodMenuPage() {
     try {
       await deleteFoodMenu(eventId, menu.id);
       setMenus((current) => current.filter((item) => item.id !== menu.id));
-      setNotice("Food menu deleted.");
+      setNotice(t("Food menu deleted."));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to delete food menu"));
+      setError(getErrorMessage(err, t("Failed to delete food menu")));
     } finally {
       setSubmittingId(null);
     }
   };
 
-  if (loading) return <Text>Loading food menu admin…</Text>;
+  if (loading) return <Text>{t("Loading food menu admin…")}</Text>;
 
   return (
     <Stack gap={6} minW={0}>
       <Flex justify="space-between" align="flex-start" flexWrap="wrap" gap={4} minW={0}>
         <Box minW={0}>
-          <Heading size="lg" overflowWrap="anywhere">Food Menu Admin</Heading>
+          <Heading size="lg" overflowWrap="anywhere">{t("Food Menu Admin")}</Heading>
           <Text color="ui.text.muted" mt={1} overflowWrap="anywhere">
-            Manage festival food menus by event, day, and meal. Mark the currently served meal as active.
+            {t("Manage festival food menus by event, day, and meal. Mark the currently served meal as active.")}
           </Text>
         </Box>
         <Button colorPalette="umf" onClick={openCreate} disabled={!selectedEvent} w={{ base: "full", sm: "auto" }}>
-          New menu item
+          {t("New menu item")}
         </Button>
       </Flex>
 
@@ -186,7 +188,7 @@ export function AdminFoodMenuPage() {
           <Stack gap={3}>
             <Text color="ui.error.text" overflowWrap="anywhere">{error}</Text>
             <Button size="sm" variant="subtle" alignSelf={{ base: "stretch", sm: "flex-start" }} onClick={() => selectedEvent ? loadMenus(selectedEvent.id) : loadEvents()}>
-              Retry
+              {t("Retry")}
             </Button>
           </Stack>
         </Card.Root>
@@ -194,19 +196,19 @@ export function AdminFoodMenuPage() {
 
       {events.length === 0 && !error && (
         <Card.Root p={8} textAlign="center">
-          <Heading size="md" mb={2}>No events yet</Heading>
-          <Text color="ui.text.muted">Create an event before adding food menus.</Text>
+          <Heading size="md" mb={2}>{t("No events yet")}</Heading>
+          <Text color="ui.text.muted">{t("Create an event before adding food menus.")}</Text>
         </Card.Root>
       )}
 
       {events.length > 0 && (
         <Card.Root p={4}>
           <Stack gap={2} maxW="lg">
-            <Text fontWeight={700}>Event</Text>
+            <Text fontWeight={700}>{t("Event")}</Text>
             <NativeSelect.Root>
               <NativeSelect.Field value={selectedEventId} onChange={(event) => setSelectedEventId(event.target.value)} minH="44px">
                 {events.map((event) => (
-                  <option key={event.id} value={event.id}>{event.name}{event.active ? " · active" : ""}</option>
+                  <option key={event.id} value={event.id}>{event.name}{event.active ? ` · ${t("active")}` : ""}</option>
                 ))}
               </NativeSelect.Field>
               <NativeSelect.Indicator />
@@ -216,7 +218,7 @@ export function AdminFoodMenuPage() {
       )}
 
       {menuLoading ? (
-        <Text>Loading menus…</Text>
+        <Text>{t("Loading menus…")}</Text>
       ) : selectedEvent ? (
         <FoodMenuList
           menus={menus}
@@ -230,7 +232,7 @@ export function AdminFoodMenuPage() {
 
       <FoodMenuDialog
         open={dialogOpen}
-        title={editingMenu ? "Edit food menu" : "Add food menu"}
+        title={editingMenu ? t("Edit food menu") : t("Add food menu")}
         form={form}
         submitting={submitting}
         onOpenChange={setDialogOpen}

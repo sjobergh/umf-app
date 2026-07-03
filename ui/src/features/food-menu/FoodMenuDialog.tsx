@@ -1,6 +1,7 @@
 import { Button, Dialog, Field, Input, NativeSelect, Stack, Textarea } from "@chakra-ui/react";
 import type { FoodMenuFormState } from "./helpers";
 import { mealTypeOptions, normalizeFoodMenuForm } from "./helpers";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 export function FoodMenuDialog({
   open,
@@ -19,6 +20,7 @@ export function FoodMenuDialog({
   onFormChange: (form: FoodMenuFormState) => void;
   onSubmit: () => void;
 }) {
+  const { t } = useLocalization();
   const isValid = Boolean(normalizeFoodMenuForm(form));
 
   return (
@@ -32,7 +34,7 @@ export function FoodMenuDialog({
           <Dialog.Body overflowY="auto" flex={1} minH={0}>
             <Stack gap={4}>
               <Field.Root required>
-                <Field.Label>Date</Field.Label>
+                <Field.Label>{t("Date")}</Field.Label>
                 <Input
                   type="date"
                   value={form.date}
@@ -41,7 +43,7 @@ export function FoodMenuDialog({
               </Field.Root>
 
               <Field.Root required>
-                <Field.Label>Meal</Field.Label>
+                <Field.Label>{t("Meal")}</Field.Label>
                 <NativeSelect.Root>
                   <NativeSelect.Field
                     value={form.mealType}
@@ -49,7 +51,7 @@ export function FoodMenuDialog({
                     minH="44px"
                   >
                     {mealTypeOptions.map((option) => (
-                      <option key={option.value} value={option.value}>{option.label}</option>
+                      <option key={option.value} value={option.value}>{t(option.label)}</option>
                     ))}
                   </NativeSelect.Field>
                   <NativeSelect.Indicator />
@@ -57,20 +59,20 @@ export function FoodMenuDialog({
               </Field.Root>
 
               <Field.Root required>
-                <Field.Label>Title</Field.Label>
+                <Field.Label>{t("Title")}</Field.Label>
                 <Input
                   value={form.title}
-                  placeholder="Soup buffet"
+                  placeholder={t("Soup buffet")}
                   onChange={(event) => onFormChange({ ...form, title: event.target.value })}
                 />
               </Field.Root>
 
               <Field.Root>
-                <Field.Label>Description</Field.Label>
+                <Field.Label>{t("Description")}</Field.Label>
                 <Textarea
                   value={form.description}
                   rows={5}
-                  placeholder="Full menu, dietary notes, drinks…"
+                  placeholder={t("Full menu, dietary notes, drinks…")}
                   onChange={(event) => onFormChange({ ...form, description: event.target.value })}
                 />
               </Field.Root>
@@ -78,10 +80,10 @@ export function FoodMenuDialog({
           </Dialog.Body>
           <Dialog.Footer flexDirection={{ base: "column-reverse", sm: "row" }} alignItems="stretch" flexShrink={0}>
             <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting} w={{ base: "full", sm: "auto" }}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button colorPalette="umf" onClick={onSubmit} loading={submitting} disabled={!isValid} w={{ base: "full", sm: "auto" }}>
-              Save
+              {t("Save")}
             </Button>
           </Dialog.Footer>
         </Dialog.Content>

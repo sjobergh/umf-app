@@ -10,6 +10,7 @@ import {
 } from "@chakra-ui/react";
 import type { ManagedUser } from "./api";
 import { createFirstLoginLink, roleColor } from "./userManagementUtils";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 type TicketOperation = "set";
 
@@ -34,6 +35,7 @@ export function UserTable({
   onEdit: (user: ManagedUser) => void;
   onDelete: (user: ManagedUser) => void;
 }) {
+  const { t } = useLocalization();
   const showTable = useBreakpointValue({ base: false, md: true }) ?? false;
 
   if (!showTable) {
@@ -43,14 +45,14 @@ export function UserTable({
           <Card.Root key={user.id} p={4} minW={0}>
             <Stack gap={4} minW={0}>
               <Stack gap={2} fontSize="sm">
-                <InfoRow label="Username" value={user.username} />
-                <InfoRow label="Real name" value={user.realname} />
+                <InfoRow label={t("Username")} value={user.username} />
+                <InfoRow label={t("Real name")} value={user.realname} />
                 <RoleRow role={user.role} />
               </Stack>
 
               <Stack gap={2}>
                 <Text fontSize="sm" color="ui.text.muted" fontWeight={700}>
-                  Raffle tickets:{" "}
+                  {t("Raffle tickets")}: 
                   <Text as="span" color="ui.text.heading">
                     {user.raffleTickets}
                   </Text>
@@ -62,7 +64,7 @@ export function UserTable({
                     min={0}
                     step={1}
                     value={ticketAmounts[user.id] ?? ""}
-                    placeholder="Amount"
+                    placeholder={t("Amount")}
                     onChange={(event) =>
                       onTicketAmountChange(user.id, event.target.value)
                     }
@@ -74,14 +76,14 @@ export function UserTable({
                     onClick={() => onTicketOperation(user, "set")}
                     loading={submitting}
                   >
-                    Set
+                    {t("Set")}
                   </Button>
                 </Stack>
               </Stack>
 
               <Stack gap={2} minW={0}>
                 <Text fontSize="sm" color="ui.text.muted" fontWeight={700}>
-                  First-login link
+                  {t("First-login link")}
                 </Text>
                 {user.signInToken ? (
                   <>
@@ -96,7 +98,7 @@ export function UserTable({
                         flex={1}
                         w="full"
                       >
-                        Copy
+                        {t("Copy")}
                       </Button>
                       <Button
                         size="sm"
@@ -106,7 +108,7 @@ export function UserTable({
                         flex={1}
                         w="full"
                       >
-                        Regenerate
+                        {t("Regenerate")}
                       </Button>
                     </Stack>
                   </>
@@ -118,7 +120,7 @@ export function UserTable({
                     loading={submitting}
                     w="full"
                   >
-                    Generate
+                    {t("Generate")}
                   </Button>
                 )}
               </Stack>
@@ -135,7 +137,7 @@ export function UserTable({
                   flex={1}
                   w="full"
                 >
-                  Edit
+                  {t("Edit")}
                 </Button>
                 <Button
                   size="sm"
@@ -145,7 +147,7 @@ export function UserTable({
                   flex={1}
                   w="full"
                 >
-                  Delete
+                  {t("Delete")}
                 </Button>
               </Stack>
             </Stack>
@@ -161,12 +163,12 @@ export function UserTable({
         <Table.Root size="md" minW="860px">
           <Table.Header>
             <Table.Row>
-              <Table.ColumnHeader>Username</Table.ColumnHeader>
-              <Table.ColumnHeader>Real name</Table.ColumnHeader>
-              <Table.ColumnHeader>Role</Table.ColumnHeader>
-              <Table.ColumnHeader>Raffle tickets</Table.ColumnHeader>
-              <Table.ColumnHeader>First-login link</Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="end">Actions</Table.ColumnHeader>
+              <Table.ColumnHeader>{t("Username")}</Table.ColumnHeader>
+              <Table.ColumnHeader>{t("Real name")}</Table.ColumnHeader>
+              <Table.ColumnHeader>{t("Role")}</Table.ColumnHeader>
+              <Table.ColumnHeader>{t("Raffle tickets")}</Table.ColumnHeader>
+              <Table.ColumnHeader>{t("First-login link")}</Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="end">{t("Actions")}</Table.ColumnHeader>
             </Table.Row>
           </Table.Header>
           <Table.Body>
@@ -204,7 +206,7 @@ export function UserTable({
                         step={1}
                         size="xs"
                         value={ticketAmounts[user.id] ?? ""}
-                        placeholder="Amount"
+                        placeholder={t("Amount")}
                         onChange={(event) =>
                           onTicketAmountChange(user.id, event.target.value)
                         }
@@ -216,7 +218,7 @@ export function UserTable({
                         onClick={() => onTicketOperation(user, "set")}
                         loading={submitting}
                       >
-                        Set
+                        {t("Set")}
                       </Button>
                     </Stack>
                   </Stack>
@@ -236,7 +238,7 @@ export function UserTable({
                         variant="subtle"
                         onClick={() => onCopyFirstLoginLink(user)}
                       >
-                        Copy
+                        {t("Copy")}
                       </Button>
                       <Button
                         size="xs"
@@ -244,7 +246,7 @@ export function UserTable({
                         onClick={() => onRegenerateSignInToken(user)}
                         loading={submitting}
                       >
-                        Regenerate
+                        {t("Regenerate")}
                       </Button>
                     </Stack>
                   ) : (
@@ -254,7 +256,7 @@ export function UserTable({
                       onClick={() => onRegenerateSignInToken(user)}
                       loading={submitting}
                     >
-                      Generate
+                      {t("Generate")}
                     </Button>
                   )}
                 </Table.Cell>
@@ -265,7 +267,7 @@ export function UserTable({
                       variant="subtle"
                       onClick={() => onEdit(user)}
                     >
-                      Edit
+                      {t("Edit")}
                     </Button>
                     <Button
                       size="xs"
@@ -273,7 +275,7 @@ export function UserTable({
                       colorPalette="red"
                       onClick={() => onDelete(user)}
                     >
-                      Delete
+                      {t("Delete")}
                     </Button>
                   </Stack>
                 </Table.Cell>
@@ -311,6 +313,8 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 }
 
 function RoleRow({ role }: { role: ManagedUser["role"] }) {
+  const { t } = useLocalization();
+
   return (
     <Flex
       direction={{ base: "column", sm: "row" }}
@@ -320,7 +324,7 @@ function RoleRow({ role }: { role: ManagedUser["role"] }) {
       minW={0}
     >
       <Text color="ui.text.muted" fontWeight={700} flexShrink={0}>
-        Role
+        {t("Role")}
       </Text>
       <Button
         as="span"

@@ -13,8 +13,10 @@ import { CreateUserDialog, DeleteUserDialog, EditUserDialog } from "./UserDialog
 import { UserTable } from "./UserTable";
 import { emptyCreateForm, type CreateFormData, type EditFormData } from "./userManagementTypes";
 import { createFirstLoginLink, getErrorMessage } from "./userManagementUtils";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 export function UserManagementPage() {
+  const { t } = useLocalization();
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -37,11 +39,11 @@ export function UserManagementPage() {
     try {
       setUsers(await fetchUsers());
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to load users"));
+      setError(getErrorMessage(err, t("Failed to load users")));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadUsers();
@@ -65,9 +67,9 @@ export function UserManagementPage() {
       setUsers((current) => [...current, { ...createdUser, signInToken: result.data.signInToken }]);
       setCreateForm(emptyCreateForm);
       setCreateOpen(false);
-      setNotice(`Created ${createdUser.username}. First-login link: ${createFirstLoginLink(result.data.signInToken)}`);
+      setNotice(t("Created {{username}}. First-login link: {{link}}", { username: createdUser.username, link: createFirstLoginLink(result.data.signInToken) }));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to create user"));
+      setError(getErrorMessage(err, t("Failed to create user")));
     } finally {
       setSubmitting(false);
     }
@@ -87,9 +89,9 @@ export function UserManagementPage() {
       );
       setEditingUser(null);
       setEditOpen(false);
-      setNotice(`Updated ${result.data.username}.`);
+      setNotice(t("Updated {{username}}.", { username: result.data.username }));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to update user"));
+      setError(getErrorMessage(err, t("Failed to update user")));
     } finally {
       setSubmitting(false);
     }
@@ -106,10 +108,10 @@ export function UserManagementPage() {
       await deleteUser(deletingUser.id);
       setUsers((current) => current.filter((user) => user.id !== deletingUser.id));
       setDeleteOpen(false);
-      setNotice(`Deleted ${deletingUser.username}.`);
+      setNotice(t("Deleted {{username}}.", { username: deletingUser.username }));
       setDeletingUser(null);
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to delete user"));
+      setError(getErrorMessage(err, t("Failed to delete user")));
     } finally {
       setSubmitting(false);
     }
@@ -128,10 +130,10 @@ export function UserManagementPage() {
         )
       );
       setNotice(
-        `Generated new first-login link for ${result.data.username}: ${createFirstLoginLink(result.data.signInToken)}`
+        t("Generated new first-login link for {{username}}: {{link}}", { username: result.data.username, link: createFirstLoginLink(result.data.signInToken) })
       );
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to generate new sign-in token"));
+      setError(getErrorMessage(err, t("Failed to generate new sign-in token")));
     } finally {
       setSubmitting(false);
     }
@@ -141,7 +143,7 @@ export function UserManagementPage() {
     const amount = Number(ticketAmounts[user.id]);
 
     if (!Number.isInteger(amount) || amount < 0) {
-      setError("Set amount must be zero or greater.");
+      setError(t("Set amount must be zero or greater."));
       return;
     }
 
@@ -156,9 +158,9 @@ export function UserManagementPage() {
           currentUser.id === user.id ? { ...currentUser, ...result.data } : currentUser
         )
       );
-      setNotice(`Updated ${result.data.username}'s raffle ticket count to ${result.data.raffleTickets}.`);
+      setNotice(t("Updated {{username}}'s raffle ticket count to {{count}}.", { username: result.data.username, count: result.data.raffleTickets }));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to update raffle tickets"));
+      setError(getErrorMessage(err, t("Failed to update raffle tickets")));
     } finally {
       setSubmitting(false);
     }
@@ -179,7 +181,7 @@ export function UserManagementPage() {
     if (!user.signInToken) return;
     const link = createFirstLoginLink(user.signInToken);
     await navigator.clipboard.writeText(link);
-    setNotice(`Copied first-login link for ${user.username}.`);
+    setNotice(t("Copied first-login link for {{username}}.", { username: user.username }));
   };
 
   const setTicketAmount = (userId: number, value: string) => {
@@ -193,13 +195,13 @@ export function UserManagementPage() {
     <Stack gap={6} minW={0}>
       <Flex justify="space-between" align="flex-start" flexWrap="wrap" gap={4} minW={0}>
         <Box minW={0}>
-          <Heading size="lg" overflowWrap="anywhere">User Management</Heading>
+          <Heading size="lg" overflowWrap="anywhere">{t("User Management")}</Heading>
           <Text color="ui.text.muted" mt={1} overflowWrap="anywhere">
-            {users.length} user{users.length === 1 ? "" : "s"} registered
+            {t("{{count}} user{{plural}} registered", { count: users.length, plural: users.length === 1 ? "" : "s" })}
           </Text>
         </Box>
         <Button colorPalette="umf" onClick={() => setCreateOpen(true)} w={{ base: "full", sm: "auto" }}>
-          New User
+          {t("New User")}
         </Button>
       </Flex>
 
@@ -214,20 +216,20 @@ export function UserManagementPage() {
           <Stack gap={3}>
             <Text color="ui.error.text" overflowWrap="anywhere">{error}</Text>
             <Button size="sm" variant="subtle" alignSelf={{ base: "stretch", sm: "flex-start" }} onClick={loadUsers}>
-              Retry
+              {t("Retry")}
             </Button>
           </Stack>
         </Card.Root>
       )}
 
-      {loading && <Text>Loading users…</Text>}
+      {loading && <Text>{t("Loading users…")}</Text>}
 
       {!loading && users.length === 0 && !error && (
         <Card.Root p={8} textAlign="center">
           <Heading size="md" mb={2}>
-            No users yet
+            {t("No users yet")}
           </Heading>
-          <Text color="ui.text.muted" overflowWrap="anywhere">Create your first user to get started.</Text>
+          <Text color="ui.text.muted" overflowWrap="anywhere">{t("Create your first user to get started.")}</Text>
         </Card.Root>
       )}
 

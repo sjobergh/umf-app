@@ -12,6 +12,7 @@ import {
 import { useCallback, useEffect, useMemo, useState, type SubmitEvent } from "react";
 import { useAuth } from "../auth/useAuth";
 import { fetchProfile, updateProfile, type UserProfileOutput } from "./api";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 function getErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
@@ -19,6 +20,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 
 export function ProfilePage() {
   const { updateCurrentUser } = useAuth();
+  const { t } = useLocalization();
   const [profile, setProfile] = useState<UserProfileOutput | null>(null);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -37,11 +39,11 @@ export function ProfilePage() {
       setProfile(data);
       setUsername(data.username);
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to load profile"));
+      setError(getErrorMessage(err, t("Failed to load profile")));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadProfile();
@@ -88,9 +90,9 @@ export function ProfilePage() {
         role: updatedProfile.role,
         raffleTickets: updatedProfile.raffleTickets,
       });
-      setNotice("Profile updated.");
+      setNotice(t("Profile updated."));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to update profile"));
+      setError(getErrorMessage(err, t("Failed to update profile")));
     } finally {
       setSubmitting(false);
     }
@@ -99,9 +101,9 @@ export function ProfilePage() {
   return (
     <Stack gap={6} maxW="720px" minW={0}>
       <Box minW={0}>
-        <Heading size="lg" overflowWrap="anywhere">Profile</Heading>
+        <Heading size="lg" overflowWrap="anywhere">{t("Profile")}</Heading>
         <Text color="ui.text.muted" mt={1} overflowWrap="anywhere">
-          Manage your username and password.
+          {t("Manage your username and password.")}
         </Text>
       </Box>
 
@@ -116,7 +118,7 @@ export function ProfilePage() {
           <Stack gap={3}>
             <Text color="ui.error.text" overflowWrap="anywhere">{error}</Text>
             <Button size="sm" variant="subtle" alignSelf={{ base: "stretch", sm: "flex-start" }} onClick={() => void loadProfile()}>
-              Retry
+              {t("Retry")}
             </Button>
           </Stack>
         </Card.Root>
@@ -124,26 +126,26 @@ export function ProfilePage() {
 
       <Card.Root bg="ui.surface" borderColor="ui.border">
         <Card.Header>
-          <Heading size="md">Account details</Heading>
+          <Heading size="md">{t("Account details")}</Heading>
           <Text color="ui.text.muted" fontSize="sm">
-            Real name is read-only here and can only be changed by an admin.
+            {t("Real name is read-only here and can only be changed by an admin.")}
           </Text>
         </Card.Header>
         <Card.Body>
-          {loading && <Text>Loading profile…</Text>}
+          {loading && <Text>{t("Loading profile…")}</Text>}
 
           {!loading && profile && (
             <Box as="form" onSubmit={handleSubmit}>
               <Stack gap={5}>
                 <Field.Root>
-                  <Field.Label>Real name</Field.Label>
+                  <Field.Label>{t("Real name")}</Field.Label>
                   <Input value={profile.realname} disabled readOnly />
-                  <Field.HelperText>Ask an admin if this needs to be changed.</Field.HelperText>
+                  <Field.HelperText>{t("Ask an admin if this needs to be changed.")}</Field.HelperText>
                 </Field.Root>
 
                 <Field.Root required invalid={usernameInvalid}>
                   <Field.Label>
-                    Username
+                    {t("Username")}
                     <Field.RequiredIndicator />
                   </Field.Label>
                   <Input
@@ -151,32 +153,32 @@ export function ProfilePage() {
                     onChange={(event) => setUsername(event.target.value)}
                     autoComplete="username"
                   />
-                  <Field.ErrorText>Username is required.</Field.ErrorText>
+                  <Field.ErrorText>{t("Username is required.")}</Field.ErrorText>
                 </Field.Root>
 
                 <Field.Root invalid={submitted && passwordTooShort}>
-                  <Field.Label>New password</Field.Label>
+                  <Field.Label>{t("New password")}</Field.Label>
                   <Input
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     type="password"
                     autoComplete="new-password"
-                    placeholder="Leave blank to keep current password"
+                    placeholder={t("Leave blank to keep current password")}
                   />
-                  <Field.HelperText>Use at least 8 characters.</Field.HelperText>
-                  <Field.ErrorText>Password must be at least 8 characters.</Field.ErrorText>
+                  <Field.HelperText>{t("Use at least 8 characters.")}</Field.HelperText>
+                  <Field.ErrorText>{t("Password must be at least 8 characters.")}</Field.ErrorText>
                 </Field.Root>
 
                 <Field.Root invalid={submitted && passwordsMismatch}>
-                  <Field.Label>Confirm new password</Field.Label>
+                  <Field.Label>{t("Confirm new password")}</Field.Label>
                   <Input
                     value={confirmPassword}
                     onChange={(event) => setConfirmPassword(event.target.value)}
                     type="password"
                     autoComplete="new-password"
-                    placeholder="Repeat new password"
+                    placeholder={t("Repeat new password")}
                   />
-                  <Field.ErrorText>Passwords do not match.</Field.ErrorText>
+                  <Field.ErrorText>{t("Passwords do not match.")}</Field.ErrorText>
                 </Field.Root>
 
                 <Flex justify="flex-end" flexDirection={{ base: "column", sm: "row" }} gap={3}>
@@ -195,7 +197,7 @@ export function ProfilePage() {
                     }}
                     w={{ base: "full", sm: "auto" }}
                   >
-                    Reset
+                    {t("Reset")}
                   </Button>
                   <Button
                     type="submit"
@@ -204,7 +206,7 @@ export function ProfilePage() {
                     disabled={!canSubmit}
                     w={{ base: "full", sm: "auto" }}
                   >
-                    Save changes
+                    {t("Save changes")}
                   </Button>
                 </Flex>
               </Stack>

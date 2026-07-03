@@ -5,8 +5,10 @@ import { ActiveFoodMenuCard } from "./ActiveFoodMenuCard";
 import { fetchActiveEvent, fetchFoodMenus, type FoodMenuEvent } from "./api";
 import { FoodMenuList } from "./FoodMenuList";
 import { getErrorMessage } from "./helpers";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 export function FoodMenuPage() {
+  const { t } = useLocalization();
   const [event, setEvent] = useState<FoodMenuEvent | null>(null);
   const [menus, setMenus] = useState<FoodMenuOutput[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,11 +28,11 @@ export function FoodMenuPage() {
 
       setMenus(await fetchFoodMenus(activeEvent.id));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to load food menu"));
+      setError(getErrorMessage(err, t("Failed to load food menu")));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadMenu();
@@ -38,19 +40,19 @@ export function FoodMenuPage() {
 
   const activeMenu = menus.find((menu) => menu.active) ?? null;
 
-  if (loading) return <Text>Loading food menu…</Text>;
+  if (loading) return <Text>{t("Loading food menu…")}</Text>;
 
   return (
     <Stack gap={6} minW={0}>
       <Flex justify="space-between" align="flex-start" flexWrap="wrap" gap={4} minW={0}>
         <Box minW={0}>
-          <Heading size="lg" overflowWrap="anywhere">Food Menu</Heading>
+          <Heading size="lg" overflowWrap="anywhere">{t("Food Menu")}</Heading>
           <Text color="ui.text.muted" mt={1} overflowWrap="anywhere">
-            {event ? `${event.name} festival meals` : "No active event is configured."}
+            {event ? `${event.name} ${t("festival meals")}` : t("No active event is configured.")}
           </Text>
         </Box>
         <Button variant="subtle" onClick={loadMenu} w={{ base: "full", sm: "auto" }}>
-          Refresh
+          {t("Refresh")}
         </Button>
       </Flex>
 
@@ -59,7 +61,7 @@ export function FoodMenuPage() {
           <Stack gap={3}>
             <Text color="ui.error.text" overflowWrap="anywhere">{error}</Text>
             <Button size="sm" variant="subtle" alignSelf={{ base: "stretch", sm: "flex-start" }} onClick={loadMenu}>
-              Retry
+              {t("Retry")}
             </Button>
           </Stack>
         </Card.Root>
@@ -67,8 +69,8 @@ export function FoodMenuPage() {
 
       {!event && !error && (
         <Card.Root p={8} textAlign="center">
-          <Heading size="md" mb={2}>No active event</Heading>
-          <Text color="ui.text.muted" overflowWrap="anywhere">Food menu is available once an event is active.</Text>
+          <Heading size="md" mb={2}>{t("No active event")}</Heading>
+          <Text color="ui.text.muted" overflowWrap="anywhere">{t("Food menu is available once an event is active.")}</Text>
         </Card.Root>
       )}
 
@@ -77,7 +79,7 @@ export function FoodMenuPage() {
           <ActiveFoodMenuCard menu={activeMenu} />
 
           <Stack gap={3} minW={0}>
-            <Heading size="md">Full menu</Heading>
+            <Heading size="md">{t("Full menu")}</Heading>
             <FoodMenuList menus={menus} />
           </Stack>
         </Stack>

@@ -3,6 +3,7 @@ import { Box, Button, Card, Field, Flex, Heading, Input, Stack, Text } from "@ch
 import filmIcon from "../../assets/film_26.png";
 import { formatDurationMinutes, movieToForm } from "./dashboardHelpers";
 import { emptyMovieForm, type MovieForm } from "./types";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 export function MovieSubmissionCard({
   submissions,
@@ -27,6 +28,8 @@ export function MovieSubmissionCard({
   onDeleteMovie: (submissionId: number) => void;
   locked: boolean;
 }) {
+  const { t } = useLocalization();
+
   return (
     <Card.Root p={{ base: 4, md: 6 }} borderRadius="2xl" bg="ui.surface" borderColor="ui.border" boxShadow="soft" opacity={canSubmitMovies ? 1 : 0.62} minW={0}>
       <Stack gap={5} minW={0}>
@@ -36,11 +39,11 @@ export function MovieSubmissionCard({
               <img src={filmIcon} alt="" width="34" height="34" aria-hidden="true" />
             </Flex>
             <Box minW={0}>
-              <Heading size="lg" overflowWrap="anywhere">Movie submission</Heading>
+              <Heading size="lg" overflowWrap="anywhere">{t("Movie submission")}</Heading>
               <Text color="ui.text.muted" mt={1} overflowWrap="anywhere">
                 {locked
-                  ? "The event is ongoing, so movie submissions are locked."
-                  : "Submit one movie per event after saving participation. You can update your submission any time."}
+                  ? t("The event is ongoing, so movie submissions are locked.")
+                  : t("Submit one movie per event after saving participation. You can update your submission any time.")}
               </Text>
             </Box>
           </Flex>
@@ -48,36 +51,36 @@ export function MovieSubmissionCard({
 
         {locked && (
           <Card.Root p={4} bg="ui.warning.bg" borderColor="ui.warning.border">
-            <Text color="ui.warning.text" overflowWrap="anywhere">Movie submission editing is closed while the event is ongoing.</Text>
+            <Text color="ui.warning.text" overflowWrap="anywhere">{t("Movie submission editing is closed while the event is ongoing.")}</Text>
           </Card.Root>
         )}
 
         {!locked && canSubmitMovies && hasMovieSubmission && !movieForm.id && (
           <Card.Root p={4} bg="ui.info.bg" borderColor="ui.info.border">
-            <Text color="ui.info.text" overflowWrap="anywhere">You already submitted a movie for this event. Saving the form will update it.</Text>
+            <Text color="ui.info.text" overflowWrap="anywhere">{t("You already submitted a movie for this event. Saving the form will update it.")}</Text>
           </Card.Root>
         )}
 
         {!locked && !canSubmitMovies && (
           <Card.Root p={4} bg="ui.warning.bg" borderColor="ui.warning.border">
-            <Text color="ui.warning.text" overflowWrap="anywhere">Save participation details before submitting movies.</Text>
+            <Text color="ui.warning.text" overflowWrap="anywhere">{t("Save participation details before submitting movies.")}</Text>
           </Card.Root>
         )}
 
         {!locked && (
         <Stack gap={4} pointerEvents={canSubmitMovies ? "auto" : "none"}>
           <Field.Root required invalid={canSubmitMovies && !isMovieFormValid}>
-            <Field.Label>Movie title</Field.Label>
+            <Field.Label>{t("Movie title")}</Field.Label>
             <Input
               value={movieForm.title}
               onChange={(event) => onMovieFormChange({ ...movieForm, title: event.target.value })}
-              placeholder="Movie title"
+              placeholder={t("Movie title")}
             />
-            <Field.ErrorText>Movie title is required.</Field.ErrorText>
+            <Field.ErrorText>{t("Movie title is required.")}</Field.ErrorText>
           </Field.Root>
 
           <Field.Root>
-            <Field.Label>IMDb ID</Field.Label>
+            <Field.Label>{t("IMDb ID")}</Field.Label>
             <Input
               value={movieForm.imdbId}
               onChange={(event) => onMovieFormChange({ ...movieForm, imdbId: event.target.value })}
@@ -86,7 +89,7 @@ export function MovieSubmissionCard({
           </Field.Root>
 
           <Field.Root invalid={movieForm.durationMinutes.trim().length > 0 && (!Number.isInteger(Number(movieForm.durationMinutes)) || Number(movieForm.durationMinutes) <= 0)}>
-            <Field.Label>Duration (minutes)</Field.Label>
+            <Field.Label>{t("Duration (minutes)")}</Field.Label>
             <Input
               type="number"
               min={1}
@@ -95,25 +98,25 @@ export function MovieSubmissionCard({
               onChange={(event) => onMovieFormChange({ ...movieForm, durationMinutes: event.target.value })}
               placeholder="136"
             />
-            <Field.ErrorText>Duration must be a positive whole number.</Field.ErrorText>
+            <Field.ErrorText>{t("Duration must be a positive whole number.")}</Field.ErrorText>
           </Field.Root>
 
           <Field.Root>
-            <Field.Label>Format</Field.Label>
+            <Field.Label>{t("Format")}</Field.Label>
             <Input
               value={movieForm.format}
               onChange={(event) => onMovieFormChange({ ...movieForm, format: event.target.value })}
-              placeholder="Blu-ray, file, streaming, etc."
+              placeholder={t("Blu-ray, file, streaming, etc.")}
             />
           </Field.Root>
 
           <Flex gap={3} flexWrap="wrap" direction={{ base: "column", sm: "row" }}>
             <Button colorPalette="umf" onClick={onSaveMovie} loading={savingMovie} disabled={!canSubmitMovies || !isMovieFormValid} w={{ base: "full", sm: "auto" }}>
-              {movieForm.id || hasMovieSubmission ? "Update movie" : "Submit movie"}
+              {movieForm.id || hasMovieSubmission ? t("Update movie") : t("Submit movie")}
             </Button>
             {movieForm.id && (
               <Button variant="subtle" onClick={() => onMovieFormChange(emptyMovieForm)} w={{ base: "full", sm: "auto" }}>
-                Cancel edit
+                {t("Cancel edit")}
               </Button>
             )}
           </Flex>
@@ -121,9 +124,9 @@ export function MovieSubmissionCard({
         )}
 
         <Stack gap={3}>
-          <Heading size="md">Your submitted movies</Heading>
+          <Heading size="md">{t("Your submitted movies")}</Heading>
           {submissions.length === 0 ? (
-            <Text color="ui.text.muted">No movie submissions yet.</Text>
+            <Text color="ui.text.muted">{t("No movie submissions yet.")}</Text>
           ) : (
             submissions.map((movie) => (
               <Card.Root key={movie.id} p={4} bg="ui.bg" borderColor="ui.border">
@@ -131,7 +134,7 @@ export function MovieSubmissionCard({
                   <Box minW={0}>
                     <Heading size="sm" overflowWrap="anywhere">{movie.title}</Heading>
                     <Text color="ui.text.muted" fontSize="sm" mt={1} overflowWrap="anywhere">
-                      {movie.imdbId ? `IMDb: ${movie.imdbId}` : "No IMDb ID"}
+                      {movie.imdbId ? `IMDb: ${movie.imdbId}` : t("No IMDb ID")}
                       {` · ${formatDurationMinutes(movie.durationMinutes)}`}
                       {movie.format ? ` · ${movie.format}` : ""}
                     </Text>
@@ -139,10 +142,10 @@ export function MovieSubmissionCard({
                   {!locked && (
                     <Flex gap={2} flexWrap="wrap" w={{ base: "full", sm: "auto" }}>
                       <Button size="xs" variant="subtle" onClick={() => onMovieFormChange(movieToForm(movie))} flex={{ base: 1, sm: "initial" }}>
-                        Edit
+                        {t("Edit")}
                       </Button>
                       <Button size="xs" colorPalette="red" variant="subtle" onClick={() => onDeleteMovie(movie.id)} flex={{ base: 1, sm: "initial" }}>
-                        Delete
+                        {t("Delete")}
                       </Button>
                     </Flex>
                   )}

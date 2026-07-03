@@ -1,4 +1,5 @@
 import { Badge, Box, Flex, Heading, Text } from "@chakra-ui/react";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 export function RatingsHeader({
   hasStatus,
@@ -7,6 +8,8 @@ export function RatingsHeader({
   hasStatus: boolean;
   badgeLabel: string;
 }) {
+  const { t } = useLocalization();
+
   return (
     <Flex
       align={{ base: "flex-start", md: "center" }}
@@ -16,9 +19,9 @@ export function RatingsHeader({
       minW={0}
     >
       <Box minW={0}>
-        <Heading size="2xl" overflowWrap="anywhere">Ratings</Heading>
+        <Heading size="2xl" overflowWrap="anywhere">{t("Ratings")}</Heading>
         <Text color="ui.text.muted" mt={2} overflowWrap="anywhere">
-          Rate watched movies for the active festival event, or mark movies you did not see.
+          {t("Rate watched movies for the active festival event, or mark movies you did not see.")}
         </Text>
       </Box>
 

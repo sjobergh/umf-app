@@ -2,6 +2,7 @@ import type { LiveRaffleCandidate, LiveRaffleSession } from "@umf/shared/events"
 import { Box, Card, Flex, Heading, Stack, Text } from "@chakra-ui/react";
 import { useEffect, useMemo, useState } from "react";
 import "./RaffleWheel.css";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 const segmentColors = [
   "#7c3aed",
@@ -51,6 +52,7 @@ function buildGradient(candidates: LiveRaffleCandidate[]): string {
 }
 
 export function RaffleWheel({ session }: { session: LiveRaffleSession }) {
+  const { t } = useLocalization();
   const [remainingMs, setRemainingMs] = useState(() => getRemainingMs(session));
   const [rotationDeg, setRotationDeg] = useState(() => session.status === "SPINNING" ? getProgressRotation(session) : session.finalRotationDeg);
   const isSpinning = session.status === "SPINNING" && remainingMs > 0;
@@ -84,13 +86,18 @@ export function RaffleWheel({ session }: { session: LiveRaffleSession }) {
       <Stack gap={5} align="center" minW={0}>
         <Box textAlign="center" minW={0}>
           <Text color="ui.accent" fontWeight={800} textTransform="uppercase" letterSpacing="0.12em" fontSize="xs">
-            Live raffle
+            {t("Live raffle")}
           </Text>
           <Heading size="lg" mt={2} overflowWrap="anywhere">
-            {isSpinning ? "Spinning for the next movie…" : winner ? "Raffle winner" : "Raffle wheel"}
+            {isSpinning ? t("Spinning for the next movie…") : winner ? t("Raffle winner") : t("Raffle wheel")}
           </Heading>
           <Text color="ui.text" mt={2} overflowWrap="anywhere">
-            {session.candidates.length} movie{session.candidates.length === 1 ? "" : "s"} · {totalTickets} ticket{totalTickets === 1 ? "" : "s"}
+            {t("{{movies}} movie{{moviePlural}} · {{tickets}} ticket{{ticketPlural}}", {
+              movies: session.candidates.length,
+              moviePlural: session.candidates.length === 1 ? "" : "s",
+              tickets: totalTickets,
+              ticketPlural: totalTickets === 1 ? "" : "s",
+            })}
           </Text>
         </Box>
 
@@ -103,10 +110,10 @@ export function RaffleWheel({ session }: { session: LiveRaffleSession }) {
               transform: `rotate(${rotationDeg}deg)`,
               transitionDuration: isSpinning ? `${remainingMs}ms` : "0ms",
             }}
-            aria-label={isSpinning ? "Raffle wheel spinning" : winner ? `Raffle winner is ${formatCandidate(winner)}` : "Raffle wheel"}
+            aria-label={isSpinning ? t("Raffle wheel spinning") : winner ? t("Raffle winner is {{winner}}", { winner: formatCandidate(winner) }) : t("Raffle wheel")}
           >
             <Box className="raffle-wheel-center">
-              <Text fontWeight={800}>{isSpinning ? "UMF" : "Winner"}</Text>
+              <Text fontWeight={800}>{isSpinning ? "UMF" : t("Winner")}</Text>
             </Box>
           </Box>
         </Box>
@@ -114,11 +121,11 @@ export function RaffleWheel({ session }: { session: LiveRaffleSession }) {
         {winner && !isSpinning && (
           <Card.Root bg="ui.accent.bg" borderColor="ui.border" p={4} w="full" maxW="680px" minW={0}>
             <Text fontSize="sm" color="ui.text" fontWeight={700}>
-              Selected movie
+              {t("Selected movie")}
             </Text>
             <Heading size="md" mt={1} overflowWrap="anywhere">{winner.title}</Heading>
             <Text color="ui.text" mt={1} overflowWrap="anywhere">
-              Submitted by {winner.submitterName}
+              {t("Submitted by {{name}}", { name: winner.submitterName })}
               {formatDurationMinutes(winner.durationMinutes) ? ` · ${formatDurationMinutes(winner.durationMinutes)}` : ""}
               {winner.format ? ` · ${winner.format}` : ""}
             </Text>
@@ -139,7 +146,7 @@ export function RaffleWheel({ session }: { session: LiveRaffleSession }) {
                 {candidate.title}
               </Text>
               <Text color="ui.text.muted" flexShrink={0}>
-                {candidate.raffleTickets} ticket{candidate.raffleTickets === 1 ? "" : "s"}
+                {t("{{count}} ticket{{plural}}", { count: candidate.raffleTickets, plural: candidate.raffleTickets === 1 ? "" : "s" })}
               </Text>
             </Flex>
           ))}

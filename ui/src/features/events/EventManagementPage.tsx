@@ -18,8 +18,10 @@ import {
   normalizeForm,
   toDateTimeInputValue,
 } from "./eventManagementUtils";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 export function EventManagementPage() {
+  const { t } = useLocalization();
   const [events, setEvents] = useState<ManagedEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -41,11 +43,11 @@ export function EventManagementPage() {
     try {
       setEvents(await fetchEvents());
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to load events"));
+      setError(getErrorMessage(err, t("Failed to load events")));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadEvents();
@@ -63,9 +65,9 @@ export function EventManagementPage() {
       setEvents((current) => [result.data, ...current]);
       setCreateForm(emptyForm);
       setCreateOpen(false);
-      setNotice(`Created event "${result.data.name}".`);
+      setNotice(t("Created event \"{{name}}\".", { name: result.data.name }));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to create event"));
+      setError(getErrorMessage(err, t("Failed to create event")));
     } finally {
       setSubmitting(false);
     }
@@ -85,9 +87,9 @@ export function EventManagementPage() {
       );
       setEditingEvent(null);
       setEditOpen(false);
-      setNotice(`Updated event "${result.data.name}".`);
+      setNotice(t("Updated event \"{{name}}\".", { name: result.data.name }));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to update event"));
+      setError(getErrorMessage(err, t("Failed to update event")));
     } finally {
       setSubmitting(false);
     }
@@ -104,10 +106,10 @@ export function EventManagementPage() {
       await deleteEvent(deletingEvent.id);
       setEvents((current) => current.filter((event) => event.id !== deletingEvent.id));
       setDeleteOpen(false);
-      setNotice(`Deleted event "${deletingEvent.name}".`);
+      setNotice(t("Deleted event \"{{name}}\".", { name: deletingEvent.name }));
       setDeletingEvent(null);
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to delete event"));
+      setError(getErrorMessage(err, t("Failed to delete event")));
     } finally {
       setSubmitting(false);
     }
@@ -135,13 +137,13 @@ export function EventManagementPage() {
     <Stack gap={6} minW={0}>
       <Flex justify="space-between" align="flex-start" flexWrap="wrap" gap={4} minW={0}>
         <Box minW={0}>
-          <Heading size="lg" overflowWrap="anywhere">Events</Heading>
+          <Heading size="lg" overflowWrap="anywhere">{t("Events")}</Heading>
           <Text color="ui.text.muted" mt={1} overflowWrap="anywhere">
-            Manage festival event records. Attendees and movie submissions are handled separately.
+            {t("Manage festival event records. Attendees and movie submissions are handled separately.")}
           </Text>
         </Box>
         <Button colorPalette="umf" onClick={() => setCreateOpen(true)} w={{ base: "full", sm: "auto" }}>
-          New Event
+          {t("New Event")}
         </Button>
       </Flex>
 
@@ -156,20 +158,20 @@ export function EventManagementPage() {
           <Stack gap={3}>
             <Text color="ui.error.text" overflowWrap="anywhere">{error}</Text>
             <Button size="sm" variant="subtle" alignSelf={{ base: "stretch", sm: "flex-start" }} onClick={loadEvents}>
-              Retry
+              {t("Retry")}
             </Button>
           </Stack>
         </Card.Root>
       )}
 
-      {loading && <Text>Loading events…</Text>}
+      {loading && <Text>{t("Loading events…")}</Text>}
 
       {!loading && events.length === 0 && !error && (
         <Card.Root p={8} textAlign="center">
           <Heading size="md" mb={2}>
-            No events yet
+            {t("No events yet")}
           </Heading>
-          <Text color="ui.text.muted" overflowWrap="anywhere">Create your first festival event to get started.</Text>
+          <Text color="ui.text.muted" overflowWrap="anywhere">{t("Create your first festival event to get started.")}</Text>
         </Card.Root>
       )}
 
@@ -178,22 +180,22 @@ export function EventManagementPage() {
       )}
 
       <EventDialog
-        title="Create event"
+        title={t("Create event")}
         open={createOpen}
         form={createForm}
         submitting={submitting}
-        submitLabel="Create"
+        submitLabel={t("Create")}
         onOpenChange={setCreateOpen}
         onFormChange={setCreateForm}
         onSubmit={handleCreate}
       />
 
       <EventDialog
-        title="Edit event"
+        title={t("Edit event")}
         open={editOpen}
         form={editForm}
         submitting={submitting}
-        submitLabel="Save"
+        submitLabel={t("Save")}
         onOpenChange={setEditOpen}
         onFormChange={setEditForm}
         onSubmit={handleEdit}

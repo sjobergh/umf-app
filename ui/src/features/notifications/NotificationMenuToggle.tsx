@@ -12,6 +12,7 @@ import {
   subscribeBrowserToPush,
   unsubscribeBrowserFromPush,
 } from "./pushSubscription";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 function getErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof Error) return error.message;
@@ -19,6 +20,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 }
 
 export function NotificationMenuToggle() {
+  const { t } = useLocalization();
   const supported = pushNotificationsSupported();
   const [permission, setPermission] = useState<NotificationPermission>(
     supported ? Notification.permission : "denied",
@@ -38,11 +40,11 @@ export function NotificationMenuToggle() {
       setStatus(await fetchPushSubscriptionStatus());
       setPermission(Notification.permission);
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to load notification settings"));
+      setError(getErrorMessage(err, t("Failed to load notification settings")));
     } finally {
       setLoading(false);
     }
-  }, [supported]);
+  }, [supported, t]);
 
   useEffect(() => {
     void loadStatus();
@@ -52,25 +54,25 @@ export function NotificationMenuToggle() {
   const canToggle = supported && Boolean(status?.vapidPublicKey) && permission !== "denied";
 
   const statusLabel = useMemo(() => {
-    if (!supported) return "Unsupported";
-    if (!status?.vapidPublicKey) return "Not configured";
-    if (enabled) return "Enabled";
-    if (permission === "denied") return "Blocked";
-    return "Disabled";
-  }, [enabled, permission, status?.vapidPublicKey, supported]);
+    if (!supported) return t("Unsupported");
+    if (!status?.vapidPublicKey) return t("Not configured");
+    if (enabled) return t("Enabled");
+    if (permission === "denied") return t("Blocked");
+    return t("Disabled");
+  }, [enabled, permission, status?.vapidPublicKey, supported, t]);
 
-  const statusColor = statusLabel === "Enabled"
+  const statusColor = enabled
     ? "green"
-    : statusLabel === "Blocked" || statusLabel === "Not configured"
+    : permission === "denied" || !status?.vapidPublicKey
       ? "red"
       : "gray";
 
   const helperText = useMemo(() => {
-    if (!supported) return "This browser does not support web push.";
-    if (!status?.vapidPublicKey) return "API push keys are missing.";
-    if (permission === "denied") return "Enable notifications in browser site settings.";
-    return "Festival reminders and raffle updates.";
-  }, [permission, status?.vapidPublicKey, supported]);
+    if (!supported) return t("This browser does not support web push.");
+    if (!status?.vapidPublicKey) return t("API push keys are missing.");
+    if (permission === "denied") return t("Enable notifications in browser site settings.");
+    return t("Festival reminders and raffle updates.");
+  }, [permission, status?.vapidPublicKey, supported, t]);
 
   const handleEnable = async () => {
     if (!canToggle || !status?.vapidPublicKey) return;
@@ -82,15 +84,15 @@ export function NotificationMenuToggle() {
       const result = await requestNotificationPermission();
       setPermission(result);
       if (result !== "granted") {
-        setError("Notification permission was not granted.");
+        setError(t("Notification permission was not granted."));
         return;
       }
 
       const subscription = await subscribeBrowserToPush(status.vapidPublicKey);
       setStatus(await savePushSubscription(subscription));
-      setMessage("Notifications enabled.");
+      setMessage(t("Notifications enabled."));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to enable notifications"));
+      setError(getErrorMessage(err, t("Failed to enable notifications")));
     } finally {
       setSubmitting(false);
     }
@@ -107,9 +109,9 @@ export function NotificationMenuToggle() {
       } else {
         await loadStatus();
       }
-      setMessage("Notifications disabled.");
+      setMessage(t("Notifications disabled."));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to disable notifications"));
+      setError(getErrorMessage(err, t("Failed to disable notifications")));
     } finally {
       setSubmitting(false);
     }
@@ -121,7 +123,7 @@ export function NotificationMenuToggle() {
         <Flex align="center" justify="space-between" gap={3}>
           <Box minW={0}>
             <Text fontWeight={700} fontSize="sm" color="ui.text.heading">
-              Notifications
+              {t("Notifications")}
             </Text>
             <Text fontSize="xs" color="ui.text.muted">
               {helperText}
@@ -135,11 +137,11 @@ export function NotificationMenuToggle() {
 
         {enabled ? (
           <Button size="sm" variant="subtle" onClick={handleDisable} loading={submitting}>
-            Disable notifications
+            {t("Disable notifications")}
           </Button>
         ) : (
           <Button size="sm" colorPalette="umf" onClick={handleEnable} loading={submitting || loading} disabled={!canToggle}>
-            Enable notifications
+            {t("Enable notifications")}
           </Button>
         )}
       </Stack>

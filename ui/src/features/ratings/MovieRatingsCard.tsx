@@ -6,15 +6,17 @@ import { MovieRatingTrack } from "../../components/MovieRatingTrack";
 import { fetchMovieThumbnail } from "./api";
 import { formatDateTime } from "./ratingsHelpers";
 import type { RatingCategory, RatingFormValue } from "./types";
+import { useLocalization } from "../localization/LocalizationProvider";
 
-const ratingCategoryOptions: { key: RatingCategory; label: string; ariaLabelPrefix: string }[] = [
-  { key: "bestMovieRating", label: "Best movie", ariaLabelPrefix: "Best movie rating for" },
-  { key: "bestAtmosphereRating", label: "Best atmosphere", ariaLabelPrefix: "Best atmosphere rating for" },
+const ratingCategoryOptions: { key: RatingCategory; labelKey: string; ariaLabelPrefixKey: string }[] = [
+  { key: "bestMovieRating", labelKey: "Best movie", ariaLabelPrefixKey: "Best movie rating for" },
+  { key: "bestAtmosphereRating", labelKey: "Best atmosphere", ariaLabelPrefixKey: "Best atmosphere rating for" },
 ];
 
 type RateableMovie = RateableMovieRatingOutput["presentedMovie"]["movie"];
 
 function MovieThumbnail({ movie }: { movie: RateableMovie }) {
+  const { t } = useLocalization();
   const [thumbnailSrc, setThumbnailSrc] = useState<string | null>(null);
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
 
@@ -47,7 +49,7 @@ function MovieThumbnail({ movie }: { movie: RateableMovie }) {
     };
   }, [movie.eventId, movie.id, movie.thumbnailUrl]);
 
-  const placeholder = movie.thumbnailUrl && !thumbnailFailed ? "Loading thumbnail…" : "No thumbnail";
+  const placeholder = movie.thumbnailUrl && !thumbnailFailed ? t("Loading thumbnail…") : t("No thumbnail");
 
   return (
     <Box
@@ -118,24 +120,26 @@ export function MovieRatingsCard({
   onSaveRating: (presentedMovieId: number, category: RatingCategory) => void;
   onDiscardRating: (presentedMovieId: number, category: RatingCategory) => void;
 }) {
+  const { t } = useLocalization();
+
   return (
     <Card.Root minW={0}>
       <Card.Header px={{ base: 4, md: 5 }} py={{ base: 3, md: 4 }}>
-        <Heading size="md" overflowWrap="anywhere">Movie ratings</Heading>
+        <Heading size="md" overflowWrap="anywhere">{t("Movie ratings")}</Heading>
         <Text color="ui.text.muted" fontSize="sm" overflowWrap="anywhere">
-          Ratings use 0.25 increments from 0 to 5. Movies become available after they have been presented.
+          {t("Ratings use 0.25 increments from 0 to 5. Movies become available after they have been presented.")}
         </Text>
       </Card.Header>
 
       <Card.Body px={{ base: 4, md: 5 }} pt={0} pb={{ base: 4, md: 5 }}>
         {loading ? (
-          <Text color="ui.text.muted" overflowWrap="anywhere">Loading ratings…</Text>
+          <Text color="ui.text.muted" overflowWrap="anywhere">{t("Loading ratings…")}</Text>
         ) : !hasStatus ? (
-          <Text color="ui.text.muted" overflowWrap="anywhere">There is no active festival event right now.</Text>
+          <Text color="ui.text.muted" overflowWrap="anywhere">{t("There is no active festival event right now.")}</Text>
         ) : !canRate ? (
-          <Text color="ui.text.muted" overflowWrap="anywhere">Add your active event participation before rating movies.</Text>
+          <Text color="ui.text.muted" overflowWrap="anywhere">{t("Add your active event participation before rating movies.")}</Text>
         ) : !hasMovies ? (
-          <Text color="ui.text.muted" overflowWrap="anywhere">No presented movies are ready for ratings yet.</Text>
+          <Text color="ui.text.muted" overflowWrap="anywhere">{t("No presented movies are ready for ratings yet.")}</Text>
         ) : (
           <Stack gap={3}>
             {movies.map((item) => {
@@ -160,9 +164,9 @@ export function MovieRatingsCard({
                         <Box minW={0} flex="1">
                           <Heading size="sm" overflowWrap="anywhere">{movie.title}</Heading>
                           <Text color="ui.text.muted" fontSize="xs" overflowWrap="anywhere">
-                            Presented #{item.presentedMovie.presentedOrder}
-                            {item.presentedMovie.endedAt ? ` · Ended ${formatDateTime(item.presentedMovie.endedAt)}` : null}
-                            {item.submitterName ? ` · Submitted by ${item.submitterName}` : null}
+                            {t("Presented #{{order}}", { order: item.presentedMovie.presentedOrder })}
+                            {item.presentedMovie.endedAt ? ` · ${t("Ended {{date}}", { date: formatDateTime(item.presentedMovie.endedAt) })}` : null}
+                            {item.submitterName ? ` · ${t("Submitted by {{name}}", { name: item.submitterName })}` : null}
                           </Text>
                         </Box>
                       </Flex>
@@ -192,7 +196,7 @@ export function MovieRatingsCard({
                                 pt={{ md: "42px" }}
                                 overflowWrap="anywhere"
                               >
-                                {category.label}
+                                {t(category.labelKey)}
                               </Text>
                               <Flex
                                 maxW="full"
@@ -207,7 +211,7 @@ export function MovieRatingsCard({
                                     value={value[category.key]}
                                     onChange={(nextValue) => onSetMovieRating(presentedMovieId, category.key, nextValue)}
                                     name={`movie-${presentedMovieId}-${category.key}`}
-                                    ariaLabel={`${category.ariaLabelPrefix} ${movie.title}`}
+                                    ariaLabel={`${t(category.ariaLabelPrefixKey)} ${movie.title}`}
                                     disabled={trackDisabled}
                                     className="movie-rating-track--compact"
                                   />
@@ -216,8 +220,8 @@ export function MovieRatingsCard({
                                   <Flex gap={1} align="center" pt="42px" flexShrink={0}>
                                     {showSaveButton && (
                                       <Button
-                                        aria-label={`Save ${category.label.toLowerCase()} rating for ${movie.title}`}
-                                        title="Save rating"
+                                        aria-label={`${t("Save rating")}: ${t(category.labelKey).toLowerCase()} ${movie.title}`}
+                                        title={t("Save rating")}
                                         size="xs"
                                         colorPalette="green"
                                         loading={isSaving}
@@ -229,8 +233,8 @@ export function MovieRatingsCard({
                                     )}
                                     {canEditSavedRating && isEditing && (
                                       <Button
-                                        aria-label={`Discard ${category.label.toLowerCase()} rating changes for ${movie.title}`}
-                                        title="Discard changes"
+                                        aria-label={`${t("Discard changes")}: ${t(category.labelKey).toLowerCase()} ${movie.title}`}
+                                        title={t("Discard changes")}
                                         size="xs"
                                         colorPalette="red"
                                         variant="outline"
@@ -244,8 +248,8 @@ export function MovieRatingsCard({
                                 ) : canEditSavedRating ? (
                                   <Box pt="42px" flexShrink={0}>
                                     <Button
-                                      aria-label={`Edit ${category.label.toLowerCase()} rating for ${movie.title}`}
-                                      title="Edit rating"
+                                      aria-label={`${t("Edit rating")}: ${t(category.labelKey).toLowerCase()} ${movie.title}`}
+                                      title={t("Edit rating")}
                                       size="xs"
                                       variant="ghost"
                                       disabled={ratingActionInProgress || hasRatingEditInProgress}
@@ -272,7 +276,7 @@ export function MovieRatingsCard({
                               onSetMovieRefrained(presentedMovieId, false);
                             }
                           }}
-                          label={isRefrainedSaving ? "Saving…" : "I did not see this movie"}
+                          label={isRefrainedSaving ? t("Saving…") : t("I did not see this movie")}
                         />
                       </Box>
                     </Stack>

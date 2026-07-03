@@ -3,16 +3,17 @@ import { Badge, Box, Button, Card, Flex, Heading, Image, Stack, Table, Text } fr
 import { useCallback, useEffect, useState } from "react";
 import { connectRaffleStream, fetchActiveEvent, fetchMovieThumbnail, fetchRaffleState } from "./api";
 import { RaffleWheel } from "./RaffleWheel";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 function getErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }
 
-function formatDate(value: string | null): string {
+function formatDate(value: string | null, locale: string): string {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
 function statusColor(status: string): "purple" | "green" | "blue" | "gray" {
@@ -29,6 +30,7 @@ function shouldShowCurrentMovieThumbnail(movie: CurrentMovie): boolean {
 }
 
 function CurrentMovieThumbnail({ movie }: { movie: CurrentMovie }) {
+  const { t } = useLocalization();
   const [thumbnailSrc, setThumbnailSrc] = useState<string | null>(null);
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
 
@@ -84,7 +86,7 @@ function CurrentMovieThumbnail({ movie }: { movie: CurrentMovie }) {
       ) : (
         <Box display="grid" placeItems="center" w="full" h="full" px={3}>
           <Text color="ui.text.muted" fontSize="xs" textAlign="center" overflowWrap="anywhere">
-            {thumbnailFailed ? "Thumbnail unavailable" : "Loading thumbnail…"}
+            {thumbnailFailed ? t("Thumbnail unavailable") : t("Loading thumbnail…")}
           </Text>
         </Box>
       )}
@@ -93,6 +95,7 @@ function CurrentMovieThumbnail({ movie }: { movie: CurrentMovie }) {
 }
 
 export function RafflePage() {
+  const { t, locale } = useLocalization();
   const [activeEvent, setActiveEvent] = useState<EventOutput | null>(null);
   const [raffleState, setRaffleState] = useState<LiveRaffleState | null>(null);
   const [loading, setLoading] = useState(true);
@@ -107,11 +110,11 @@ export function RafflePage() {
       setActiveEvent(event);
       setRaffleState(event ? await fetchRaffleState(event.id) : null);
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to load raffle"));
+      setError(getErrorMessage(err, t("Failed to load raffle")));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadState();
@@ -132,14 +135,14 @@ export function RafflePage() {
     }).catch((err) => {
       if (!controller.signal.aborted) {
         setStreamConnected(false);
-        setError(getErrorMessage(err, "Live raffle stream disconnected"));
+        setError(getErrorMessage(err, t("Live raffle stream disconnected")));
       }
     });
 
     return () => controller.abort();
-  }, [activeEvent]);
+  }, [activeEvent, t]);
 
-  if (loading) return <Text>Loading raffle…</Text>;
+  if (loading) return <Text>{t("Loading raffle…")}</Text>;
 
   const session = raffleState?.session ?? null;
   const currentMovie = raffleState?.currentMovie ?? null;
@@ -150,20 +153,20 @@ export function RafflePage() {
       <Flex justify="space-between" align="flex-start" flexWrap="wrap" gap={4} minW={0}>
         <Box minW={0}>
           <Text color="ui.accent" fontWeight={800} textTransform="uppercase" letterSpacing="0.12em" fontSize="xs">
-            Live movie raffle
+            {t("Live movie raffle")}
           </Text>
           <Heading size="lg" mt={2} overflowWrap="anywhere">
-            {activeEvent ? activeEvent.name : "No active event"}
+            {activeEvent ? activeEvent.name : t("No active event")}
           </Heading>
           <Text color="ui.text" mt={1} overflowWrap="anywhere">
-            Watch the next movie raffle live as it happens.
+            {t("Watch the next movie raffle live as it happens.")}
           </Text>
         </Box>
         <Stack direction={{ base: "column", sm: "row" }} gap={3} align="stretch">
           <Badge colorPalette={streamConnected ? "green" : "gray"} alignSelf={{ base: "stretch", sm: "center" }} px={3} py={2} textAlign="center">
-            {streamConnected ? "Live connected" : "Connecting"}
+            {streamConnected ? t("Live connected") : t("Connecting")}
           </Badge>
-          <Button variant="subtle" onClick={loadState}>Refresh</Button>
+          <Button variant="subtle" onClick={loadState}>{t("Refresh")}</Button>
         </Stack>
       </Flex>
 
@@ -172,7 +175,7 @@ export function RafflePage() {
           <Stack gap={3}>
             <Text color="ui.error.text" overflowWrap="anywhere">{error}</Text>
             <Button size="sm" variant="subtle" alignSelf={{ base: "stretch", sm: "flex-start" }} onClick={loadState}>
-              Retry
+              {t("Retry")}
             </Button>
           </Stack>
         </Card.Root>
@@ -180,8 +183,8 @@ export function RafflePage() {
 
       {!activeEvent && !error && (
         <Card.Root p={8} textAlign="center">
-          <Heading size="md" mb={2}>No active event</Heading>
-          <Text color="ui.text" overflowWrap="anywhere">An admin needs to activate an event before raffles can be shown.</Text>
+          <Heading size="md" mb={2}>{t("No active event")}</Heading>
+          <Text color="ui.text" overflowWrap="anywhere">{t("An admin needs to activate an event before raffles can be shown.")}</Text>
         </Card.Root>
       )}
 
@@ -189,8 +192,8 @@ export function RafflePage() {
 
       {activeEvent && !session && (
         <Card.Root p={8} textAlign="center" borderColor="ui.border" boxShadow="soft">
-          <Heading size="md" mb={2}>Waiting for the next raffle</Heading>
-          <Text color="ui.text" overflowWrap="anywhere">The wheel will appear here when an admin starts the live raffle.</Text>
+          <Heading size="md" mb={2}>{t("Waiting for the next raffle")}</Heading>
+          <Text color="ui.text" overflowWrap="anywhere">{t("The wheel will appear here when an admin starts the live raffle.")}</Text>
         </Card.Root>
       )}
 
@@ -199,11 +202,11 @@ export function RafflePage() {
           <Flex gap={4} align="flex-start" direction={{ base: "column", sm: "row" }} minW={0}>
             {shouldShowCurrentMovieThumbnail(currentMovie) && <CurrentMovieThumbnail movie={currentMovie} />}
             <Box minW={0} flex="1">
-              <Text fontSize="sm" color="ui.text" fontWeight={700}>Current movie · #{currentMovie.presentedOrder}</Text>
+              <Text fontSize="sm" color="ui.text" fontWeight={700}>{t("Current movie · #{{order}}", { order: currentMovie.presentedOrder })}</Text>
               <Heading size="md" mt={2} overflowWrap="anywhere">{currentMovie.movie.title}</Heading>
               <Text color="ui.text" mt={1} overflowWrap="anywhere">
                 {currentMovie.movie.durationMinutes ? `${currentMovie.movie.durationMinutes} min · ` : ""}
-                {currentMovie.movie.format ? `${currentMovie.movie.format} · ` : ""}Status: {currentMovie.status}
+                {currentMovie.movie.format ? `${currentMovie.movie.format} · ` : ""}{t("Status: {{status}}", { status: currentMovie.status })}
               </Text>
             </Box>
           </Flex>
@@ -212,16 +215,16 @@ export function RafflePage() {
 
       {presentedMovies.length > 0 && (
         <Card.Root p={{ base: 4, md: 5 }} borderColor="ui.border" boxShadow="soft" minW={0}>
-          <Heading size="md" mb={4} overflowWrap="anywhere">Presented movies</Heading>
+          <Heading size="md" mb={4} overflowWrap="anywhere">{t("Presented movies")}</Heading>
           <Table.ScrollArea w="full" maxW="full" overflowX="auto">
             <Table.Root size="sm" minW="720px">
               <Table.Header>
                 <Table.Row>
                   <Table.ColumnHeader>#</Table.ColumnHeader>
-                  <Table.ColumnHeader>Title</Table.ColumnHeader>
-                  <Table.ColumnHeader>Status</Table.ColumnHeader>
-                  <Table.ColumnHeader>Presented at</Table.ColumnHeader>
-                  <Table.ColumnHeader>Ended at</Table.ColumnHeader>
+                  <Table.ColumnHeader>{t("Title")}</Table.ColumnHeader>
+                  <Table.ColumnHeader>{t("Status")}</Table.ColumnHeader>
+                  <Table.ColumnHeader>{t("Presented at")}</Table.ColumnHeader>
+                  <Table.ColumnHeader>{t("Ended at")}</Table.ColumnHeader>
                 </Table.Row>
               </Table.Header>
               <Table.Body>
@@ -230,8 +233,8 @@ export function RafflePage() {
                     <Table.Cell>{movie.presentedOrder}</Table.Cell>
                     <Table.Cell fontWeight={700} maxW="280px" overflowWrap="anywhere">{movie.movie.title}</Table.Cell>
                     <Table.Cell><Badge colorPalette={statusColor(movie.status)}>{movie.status}</Badge></Table.Cell>
-                    <Table.Cell>{formatDate(movie.presentedAt)}</Table.Cell>
-                    <Table.Cell>{formatDate(movie.endedAt)}</Table.Cell>
+                    <Table.Cell>{formatDate(movie.presentedAt, locale)}</Table.Cell>
+                    <Table.Cell>{formatDate(movie.endedAt, locale)}</Table.Cell>
                   </Table.Row>
                 ))}
               </Table.Body>

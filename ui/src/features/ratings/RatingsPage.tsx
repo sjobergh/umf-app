@@ -7,8 +7,10 @@ import { MovieRatingsCard } from "./MovieRatingsCard";
 import { RatingsHeader } from "./RatingsHeader";
 import { buildRatingForm, getErrorMessage } from "./ratingsHelpers";
 import type { RatingCategory, RatingFormValue } from "./types";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 export function RatingsPage() {
+  const { t } = useLocalization();
   const [status, setStatus] = useState<ActiveEventParticipationStatus | null>(null);
   const [movies, setMovies] = useState<RateableMovieRatingOutput[]>([]);
   const [ratings, setRatings] = useState<Record<number, RatingFormValue>>({});
@@ -41,11 +43,11 @@ export function RatingsPage() {
       setMovies(ratingItems);
       setRatings(buildRatingForm(ratingItems));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to load movie ratings"));
+      setError(getErrorMessage(err, t("Failed to load movie ratings")));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadRatings();
@@ -53,7 +55,7 @@ export function RatingsPage() {
 
   const canRate = Boolean(status?.participation);
   const hasMovies = movies.length > 0;
-  const badgeLabel = status?.event.name ?? "No active event";
+  const badgeLabel = status?.event.name ?? t("No active event");
 
   const savedRatings = useMemo(() => buildRatingForm(movies), [movies]);
 
@@ -182,9 +184,9 @@ export function RatingsPage() {
         [presentedMovieId]: updatedRatings[presentedMovieId] ?? current[presentedMovieId],
       }));
       setEditingRatingKey(null);
-      setNotice("Movie rating saved.");
+      setNotice(t("Movie rating saved."));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to save movie rating"));
+      setError(getErrorMessage(err, t("Failed to save movie rating")));
     } finally {
       setSavingRatingKey(null);
     }
@@ -219,13 +221,13 @@ export function RatingsPage() {
         ...current,
         [presentedMovieId]: updatedRatings[presentedMovieId] ?? current[presentedMovieId],
       }));
-      setNotice("Movie marked as not seen.");
+      setNotice(t("Movie marked as not seen."));
     } catch (err) {
       setRatings((current) => ({
         ...current,
         [presentedMovieId]: previous,
       }));
-      setError(getErrorMessage(err, "Failed to save movie rating"));
+      setError(getErrorMessage(err, t("Failed to save movie rating")));
     } finally {
       setSavingRefrainedMovieId(null);
     }
@@ -240,7 +242,7 @@ export function RatingsPage() {
           <Stack gap={3}>
             <Text color="ui.error.text" overflowWrap="anywhere">{error}</Text>
             <Button size="sm" variant="subtle" alignSelf={{ base: "stretch", sm: "flex-start" }} onClick={loadRatings}> 
-              Retry
+              {t("Retry")}
             </Button>
           </Stack>
         </Card.Root>

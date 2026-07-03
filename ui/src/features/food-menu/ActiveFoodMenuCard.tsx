@@ -2,6 +2,7 @@ import { Badge, Button, Card, Flex, Heading, Stack, Text } from "@chakra-ui/reac
 import type { FoodMenuOutput } from "@umf/shared/events";
 import { Link as RouterLink } from "react-router";
 import { formatMenuDate, mealTypeLabel } from "./helpers";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 export function ActiveFoodMenuCard({
   menu,
@@ -12,6 +13,8 @@ export function ActiveFoodMenuCard({
   compact?: boolean;
   showLink?: boolean;
 }) {
+  const { t } = useLocalization();
+
   return (
     <Card.Root
       bg={menu ? "ui.warning.bg" : "ui.surface"}
@@ -23,14 +26,14 @@ export function ActiveFoodMenuCard({
         <Stack gap={compact ? 3 : 4} minW={0}>
           <Flex justify="space-between" align="flex-start" gap={3} flexWrap="wrap" minW={0}>
             <Stack gap={1} minW={0}>
-              <Badge colorPalette="orange" alignSelf="flex-start">Active meal</Badge>
+              <Badge colorPalette="orange" alignSelf="flex-start">{t("Active meal")}</Badge>
               <Heading size={compact ? "sm" : "md"} overflowWrap="anywhere">
-                {menu ? mealTypeLabel(menu.mealType) : "No active meal"}
+                {menu ? t(mealTypeLabel(menu.mealType)) : t("No active meal")}
               </Heading>
             </Stack>
             {showLink && (
               <Button asChild size="sm" variant="subtle" flexShrink={0}>
-                <RouterLink to="/food-menu">View full menu</RouterLink>
+                <RouterLink to="/food-menu">{t("View full menu")}</RouterLink>
               </Button>
             )}
           </Flex>
@@ -48,7 +51,7 @@ export function ActiveFoodMenuCard({
               )}
             </Stack>
           ) : (
-            <Text color="ui.text.muted">No meal has been marked active yet.</Text>
+            <Text color="ui.text.muted">{t("No meal has been marked active yet.")}</Text>
           )}
         </Stack>
       </Card.Body>

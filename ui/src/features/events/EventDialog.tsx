@@ -1,6 +1,7 @@
 import { Box, Button, Dialog, Field, Input, Stack, Text, Textarea } from "@chakra-ui/react";
 import type { EventFormInput } from "./api";
 import { isFormValid } from "./eventManagementUtils";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 export function EventDialog({
   title,
@@ -21,6 +22,8 @@ export function EventDialog({
   onFormChange: (form: EventFormInput) => void;
   onSubmit: () => void;
 }) {
+  const { t } = useLocalization();
+
   return (
     <Dialog.Root open={open} onOpenChange={({ open: isOpen }) => onOpenChange(isOpen)}>
       <Dialog.Backdrop />
@@ -33,7 +36,7 @@ export function EventDialog({
             <Dialog.Body overflowY="auto" flex={1} minH={0}>
               <Stack gap={4}>
                 <Field.Root required>
-                  <Field.Label>Name</Field.Label>
+                  <Field.Label>{t("Name")}</Field.Label>
                   <Input
                     value={form.name}
                     onChange={(event) => onFormChange({ ...form, name: event.target.value })}
@@ -41,7 +44,7 @@ export function EventDialog({
                 </Field.Root>
 
                 <Field.Root>
-                  <Field.Label>Description</Field.Label>
+                  <Field.Label>{t("Description")}</Field.Label>
                   <Textarea
                     value={form.description ?? ""}
                     onChange={(event) =>
@@ -52,7 +55,7 @@ export function EventDialog({
                 </Field.Root>
 
                 <Field.Root required>
-                  <Field.Label>Start date</Field.Label>
+                  <Field.Label>{t("Start date")}</Field.Label>
                   <Input
                     type="datetime-local"
                     value={form.startDate}
@@ -61,7 +64,7 @@ export function EventDialog({
                 </Field.Root>
 
                 <Field.Root required>
-                  <Field.Label>End date</Field.Label>
+                  <Field.Label>{t("End date")}</Field.Label>
                   <Input
                     type="datetime-local"
                     value={form.endDate}
@@ -83,9 +86,9 @@ export function EventDialog({
                       }
                       style={{ width: "44px", height: "44px", flexShrink: 0 }}
                     />
-                    <Text>Active event</Text>
+                    <Text>{t("Active event")}</Text>
                   </Box>
-                  <Field.HelperText>Only one event can be active at a time.</Field.HelperText>
+                  <Field.HelperText>{t("Only one event can be active at a time.")}</Field.HelperText>
                 </Field.Root>
 
                 <Field.Root>
@@ -97,15 +100,15 @@ export function EventDialog({
                       onChange={(event) => onFormChange({ ...form, ongoing: event.target.checked })}
                       style={{ width: "44px", height: "44px", flexShrink: 0 }}
                     />
-                    <Text>Ongoing</Text>
+                    <Text>{t("Ongoing")}</Text>
                   </Box>
-                  <Field.HelperText>When ongoing, regular users cannot edit participation or movie submissions.</Field.HelperText>
+                  <Field.HelperText>{t("When ongoing, regular users cannot edit participation or movie submissions.")}</Field.HelperText>
                 </Field.Root>
               </Stack>
             </Dialog.Body>
             <Dialog.Footer flexDirection={{ base: "column-reverse", sm: "row" }} alignItems="stretch" flexShrink={0}>
               <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting} w={{ base: "full", sm: "auto" }}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 colorPalette="umf"

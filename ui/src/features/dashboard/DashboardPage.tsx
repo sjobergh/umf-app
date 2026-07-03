@@ -16,9 +16,11 @@ import { buildEventDays, getErrorMessage } from "./dashboardHelpers";
 import { ActiveFoodMenuCard } from "../food-menu/ActiveFoodMenuCard";
 import { fetchActiveFoodMenu } from "../food-menu/api";
 import { emptyMovieForm, emptyParticipationForm, type MovieForm, type ParticipationForm } from "./types";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 export function DashboardPage() {
   const { user } = useAuth();
+  const { t } = useLocalization();
   const [status, setStatus] = useState<ActiveEventParticipationStatus | null>(null);
   const [activeFoodMenu, setActiveFoodMenu] = useState<FoodMenuOutput | null>(null);
   const [participationForm, setParticipationForm] = useState<ParticipationForm>(emptyParticipationForm);
@@ -46,11 +48,11 @@ export function DashboardPage() {
           : emptyParticipationForm,
       );
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to load active event"));
+      setError(getErrorMessage(err, t("Failed to load active event")));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadStatus();
@@ -96,9 +98,9 @@ export function DashboardPage() {
       setStatus((current) =>
         current ? { ...current, participation: result.data } : current,
       );
-      setNotice("Participation details saved.");
+      setNotice(t("Participation details saved."));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to save participation details"));
+      setError(getErrorMessage(err, t("Failed to save participation details")));
     } finally {
       setSavingParticipation(false);
     }
@@ -133,9 +135,9 @@ export function DashboardPage() {
         };
       });
       setMovieForm(emptyMovieForm);
-      setNotice(submissionId ? "Movie updated." : "Movie submitted.");
+      setNotice(submissionId ? t("Movie updated.") : t("Movie submitted."));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to save movie submission"));
+      setError(getErrorMessage(err, t("Failed to save movie submission")));
     } finally {
       setSavingMovie(false);
     }
@@ -157,13 +159,13 @@ export function DashboardPage() {
           : current,
       );
       if (movieForm.id === submissionId) setMovieForm(emptyMovieForm);
-      setNotice("Movie submission deleted.");
+      setNotice(t("Movie submission deleted."));
     } catch (err) {
-      setError(getErrorMessage(err, "Failed to delete movie submission"));
+      setError(getErrorMessage(err, t("Failed to delete movie submission")));
     }
   };
 
-  if (loading) return <Text>Loading dashboard…</Text>;
+  if (loading) return <Text>{t("Loading dashboard…")}</Text>;
 
   return (
     <Stack gap={6} minW={0}>
@@ -180,7 +182,7 @@ export function DashboardPage() {
           <Stack gap={3}>
             <Text color="ui.error.text" overflowWrap="anywhere">{error}</Text>
             <Button size="sm" variant="subtle" alignSelf={{ base: "stretch", sm: "flex-start" }} onClick={loadStatus}>
-              Retry
+              {t("Retry")}
             </Button>
           </Stack>
         </Card.Root>

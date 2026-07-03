@@ -7,6 +7,7 @@ import { system } from "./app/theme";
 import { AuthPovider } from "./features/auth/AuthProvider";
 import { ColorModeProvider } from "./features/theme/ColorModeProvider";
 import { registerSW } from "virtual:pwa-register";
+import { LocalizationProvider } from "./features/localization/LocalizationProvider";
 
 registerSW({ immediate: true });
 
@@ -22,9 +23,11 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ChakraProvider value={system}>
       <ColorModeProvider>
-        <AuthPovider>
-          <App />
-        </AuthPovider>
+        <LocalizationProvider>
+          <AuthPovider>
+            <App />
+          </AuthPovider>
+        </LocalizationProvider>
       </ColorModeProvider>
     </ChakraProvider>
   </StrictMode>,

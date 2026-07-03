@@ -2,6 +2,7 @@ import { Box, Button, Flex, Image, Text, VStack } from "@chakra-ui/react";
 import { useEffect, useRef } from "react";
 import filmIcon from "../assets/film_26.png";
 import type { NavGroup } from "./SideNav";
+import { useLocalization } from "../features/localization/LocalizationProvider";
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -19,6 +20,7 @@ export function MobileMenu({
   onItemSelect,
 }: MobileMenuProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const { t } = useLocalization();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -71,7 +73,7 @@ export function MobileMenu({
         overscrollBehavior="contain"
         role="dialog"
         aria-modal="true"
-        aria-label="Navigation"
+        aria-label={t("Navigation")}
       >
         <Flex justify="space-between" align="center" p={3} borderBottom="1px solid" borderColor="rgba(255, 255, 255, 0.12)" gap={2} minW={0}>
           <Flex align="center" gap={3} minW={0}>
@@ -81,11 +83,11 @@ export function MobileMenu({
                 UMF
               </Text>
               <Text fontSize="xs" color="ui.sidebar.muted">
-                Navigation
+                {t("Navigation")}
               </Text>
             </Box>
           </Flex>
-          <Button ref={closeButtonRef} size="sm" variant="ghost" onClick={onClose} color="ui.sidebar.muted" minW="44px" minH="44px" aria-label="Close navigation" _hover={{ bg: "ui.sidebar.hover", color: "white" }}>
+          <Button ref={closeButtonRef} size="sm" variant="ghost" onClick={onClose} color="ui.sidebar.muted" minW="44px" minH="44px" aria-label={t("Close navigation")} _hover={{ bg: "ui.sidebar.hover", color: "white" }}>
             ✕
           </Button>
         </Flex>

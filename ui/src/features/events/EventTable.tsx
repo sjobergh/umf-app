@@ -1,6 +1,7 @@
 import { Button, Card, Flex, Stack, Table, Text, useBreakpointValue } from "@chakra-ui/react";
 import type { ManagedEvent } from "./api";
 import { formatDateTime } from "./eventManagementUtils";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 export function EventTable({
   events,
@@ -11,6 +12,7 @@ export function EventTable({
   onEdit: (event: ManagedEvent) => void;
   onDelete: (event: ManagedEvent) => void;
 }) {
+  const { t } = useLocalization();
   const showTable = useBreakpointValue({ base: false, md: true }) ?? false;
 
   if (!showTable) {
@@ -20,19 +22,19 @@ export function EventTable({
           <Card.Root key={event.id} p={4} minW={0}>
             <Stack gap={3} minW={0}>
               <Stack gap={2} fontSize="sm">
-                <InfoRow label="Name" value={event.name} />
-                <InfoRow label="Description" value={event.description || "—"} />
-                <InfoRow label="Start" value={formatDateTime(event.startDate)} />
-                <InfoRow label="End" value={formatDateTime(event.endDate)} />
+                <InfoRow label={t("Name")} value={event.name} />
+                <InfoRow label={t("Description")} value={event.description || "—"} />
+                <InfoRow label={t("Start")} value={formatDateTime(event.startDate)} />
+                <InfoRow label={t("End")} value={formatDateTime(event.endDate)} />
                 <StatusRow active={event.active} ongoing={event.ongoing} />
               </Stack>
 
               <Stack direction={{ base: "column", sm: "row" }} gap={2} justify="stretch">
                 <Button size="sm" variant="subtle" onClick={() => onEdit(event)} flex={1} w="full">
-                  Edit
+                  {t("Edit")}
                 </Button>
                 <Button size="sm" variant="subtle" colorPalette="red" onClick={() => onDelete(event)} flex={1} w="full">
-                  Delete
+                  {t("Delete")}
                 </Button>
               </Stack>
             </Stack>
@@ -48,12 +50,12 @@ export function EventTable({
         <Table.Root size="md" minW="860px">
           <Table.Header>
             <Table.Row>
-              <Table.ColumnHeader>Name</Table.ColumnHeader>
-              <Table.ColumnHeader>Description</Table.ColumnHeader>
-              <Table.ColumnHeader>Start</Table.ColumnHeader>
-              <Table.ColumnHeader>End</Table.ColumnHeader>
-              <Table.ColumnHeader>Status</Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="end">Actions</Table.ColumnHeader>
+              <Table.ColumnHeader>{t("Name")}</Table.ColumnHeader>
+              <Table.ColumnHeader>{t("Description")}</Table.ColumnHeader>
+              <Table.ColumnHeader>{t("Start")}</Table.ColumnHeader>
+              <Table.ColumnHeader>{t("End")}</Table.ColumnHeader>
+              <Table.ColumnHeader>{t("Status")}</Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="end">{t("Actions")}</Table.ColumnHeader>
             </Table.Row>
           </Table.Header>
           <Table.Body>
@@ -75,13 +77,13 @@ export function EventTable({
                     colorPalette={event.ongoing ? "orange" : event.active ? "green" : "gray"}
                     borderRadius="full"
                   >
-                    {event.ongoing ? "Ongoing" : event.active ? "Active" : "Inactive"}
+                    {event.ongoing ? t("Ongoing") : event.active ? t("Active") : t("Inactive")}
                   </Button>
                 </Table.Cell>
                 <Table.Cell textAlign="end">
                   <Stack direction="row" justify="end" gap={2}>
                     <Button size="xs" variant="subtle" onClick={() => onEdit(event)}>
-                      Edit
+                      {t("Edit")}
                     </Button>
                     <Button
                       size="xs"
@@ -89,7 +91,7 @@ export function EventTable({
                       colorPalette="red"
                       onClick={() => onDelete(event)}
                     >
-                      Delete
+                      {t("Delete")}
                     </Button>
                   </Stack>
                 </Table.Cell>
@@ -116,10 +118,12 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 }
 
 function StatusRow({ active, ongoing }: { active: boolean; ongoing: boolean }) {
+  const { t } = useLocalization();
+
   return (
     <Flex direction={{ base: "column", sm: "row" }} justify="space-between" align={{ base: "flex-start", sm: "center" }} gap={{ base: 1, sm: 3 }} minW={0}>
       <Text color="ui.text.muted" fontWeight={700} flexShrink={0}>
-        Status
+        {t("Status")}
       </Text>
       <Button
         as="span"
@@ -129,7 +133,7 @@ function StatusRow({ active, ongoing }: { active: boolean; ongoing: boolean }) {
         borderRadius="full"
         flexShrink={0}
       >
-        {ongoing ? "Ongoing" : active ? "Active" : "Inactive"}
+        {ongoing ? t("Ongoing") : active ? t("Active") : t("Inactive")}
       </Button>
     </Flex>
   );

@@ -13,6 +13,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import filmIcon from "../../assets/film_26.png";
 import roundIcon from "../../assets/round_26.png";
 import { useAuth } from "./useAuth";
+import { useLocalization } from "../localization/LocalizationProvider";
 
 function getErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
@@ -23,6 +24,7 @@ export function FirstLoginPage() {
   const params = useParams<{ token: string }>();
   const [searchParams] = useSearchParams();
   const { firstLogin } = useAuth();
+  const { t } = useLocalization();
   const attemptedRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,7 +35,7 @@ export function FirstLoginPage() {
     attemptedRef.current = true;
 
     if (!token) {
-      setError("First-login link is missing a token.");
+      setError(t("First-login link is missing a token."));
       return;
     }
 
@@ -42,9 +44,9 @@ export function FirstLoginPage() {
         navigate("/dashboard", { replace: true });
       })
       .catch((err) => {
-        setError(getErrorMessage(err, "First-login link is invalid or has already been used."));
+        setError(getErrorMessage(err, t("First-login link is invalid or has already been used.")));
       });
-  }, [firstLogin, navigate, token]);
+  }, [firstLogin, navigate, t, token]);
 
   return (
     <Flex
@@ -114,10 +116,10 @@ export function FirstLoginPage() {
             </Flex>
             <Box minW={0}>
               <Heading size="xl" color="ui.text.heading" letterSpacing="-0.03em">
-                First login
+                {t("First login")}
               </Heading>
               <Text color="ui.text.muted" mt={2}>
-                Activating your Ulvila Movie Festival account
+                {t("Activating your Ulvila Movie Festival account")}
               </Text>
             </Box>
           </Stack>
@@ -131,11 +133,11 @@ export function FirstLoginPage() {
                   <Text color="ui.error.text" overflowWrap="anywhere">{error}</Text>
                 </Card.Root>
                 <Button asChild colorPalette="umf" minH="44px" minW="44px">
-                  <Link to="/login">Go to login</Link>
+                  <Link to="/login">{t("Go to login")}</Link>
                 </Button>
               </>
             ) : (
-              <Text color="ui.text">Signing you in…</Text>
+              <Text color="ui.text">{t("Signing you in…")}</Text>
             )}
           </Stack>
         </Card.Body>

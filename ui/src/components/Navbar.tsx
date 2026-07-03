@@ -3,13 +3,19 @@ import { useNavigate } from "react-router";
 import { useAuth } from "../features/auth/useAuth";
 import { NotificationMenuToggle } from "../features/notifications/NotificationMenuToggle";
 import { useColorMode } from "../features/theme/ColorModeProvider";
+import { useLocalization } from "../features/localization/LocalizationProvider";
+import { languageNames, type Language } from "../features/localization/translations";
 import flagIcon from "../assets/flag_26.png";
+
+const languages: Language[] = ["en", "fi"];
 
 export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { isDark, toggleColorMode } = useColorMode();
+  const { language, setLanguage, t } = useLocalization();
   const initial = user?.username?.charAt(0).toUpperCase() || "?";
+  const themeLabel = isDark ? t("Switch to light theme") : t("Switch to dark theme");
 
   return (
     <Flex
@@ -41,7 +47,7 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
           flexShrink={0}
           color="ui.accent"
           _hover={{ bg: "ui.accent.bg" }}
-          aria-label="Open navigation"
+          aria-label={t("Open navigation")}
         >
           <Box w={5} h={4} display="flex" flexDirection="column" justifyContent="space-between">
             <Box h={0.5} w="full" bg="currentColor" borderRadius="sm" />
@@ -70,7 +76,7 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
               UMF
             </Text>
             <Text fontSize="xs" color="ui.text.muted" mt={0.5}>
-              Ulvila Movie Festival
+              {t("Ulvila Movie Festival")}
             </Text>
           </Box>
         </Flex>
@@ -84,9 +90,9 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
           minH="44px"
           flexShrink={0}
           color="ui.text"
-          aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+          aria-label={themeLabel}
           aria-pressed={isDark}
-          title={isDark ? "Switch to light theme" : "Switch to dark theme"}
+          title={themeLabel}
           onClick={toggleColorMode}
           _hover={{ bg: "ui.accent.bg" }}
         >
@@ -94,7 +100,7 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
             {isDark ? "☀" : "☾"}
           </Box>
           <Text display={{ base: "none", lg: "block" }} fontSize="sm" fontWeight={600} ml={2}>
-            {isDark ? "Light" : "Dark"}
+            {isDark ? t("Light") : t("Dark")}
           </Text>
         </Button>
 
@@ -106,7 +112,56 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
               minW="44px"
               minH="44px"
               flexShrink={0}
-              aria-label="Open user menu"
+              aria-label={t("Open language menu")}
+              title={t("Current language: {{language}}", { language: languageNames[language] })}
+              _hover={{ bg: "ui.accent.bg" }}
+            >
+              <Box aria-hidden="true" fontSize="md" lineHeight="1">
+                🌐
+              </Box>
+              <Text display={{ base: "none", lg: "block" }} fontSize="sm" fontWeight={600} ml={2}>
+                {language.toUpperCase()}
+              </Text>
+            </Button>
+          </Menu.Trigger>
+          <Menu.Positioner>
+            <Menu.Content
+              p={2}
+              borderRadius="xl"
+              bg="ui.surface"
+              borderColor="ui.border"
+              boxShadow="soft"
+              maxW="calc(100vw - 24px)"
+            >
+              <Box px={3} py={2} borderBottom="1px solid" borderColor="ui.border">
+                <Text fontWeight={700} fontSize="sm" color="ui.text.heading">
+                  {t("Language")}
+                </Text>
+              </Box>
+              {languages.map((item) => (
+                <Menu.Item
+                  key={item}
+                  value={`language-${item}`}
+                  onClick={() => setLanguage(item)}
+                  color="ui.text"
+                  minH="44px"
+                >
+                  {languageNames[item]}{item === language ? " ✓" : ""}
+                </Menu.Item>
+              ))}
+            </Menu.Content>
+          </Menu.Positioner>
+        </Menu.Root>
+
+        <Menu.Root>
+          <Menu.Trigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              minW="44px"
+              minH="44px"
+              flexShrink={0}
+              aria-label={t("Open user menu")}
               _hover={{ bg: "ui.accent.bg" }}
             >
               <Avatar.Root size="sm" color="ui.accent.text" bg="ui.accent">
@@ -150,10 +205,10 @@ export function Navbar({ onMenuToggle }: { onMenuToggle: () => void }) {
               )}
               <NotificationMenuToggle />
               <Menu.Item value="profile" onClick={() => navigate("/profile")} color="ui.text" minH="44px">
-                Profile
+                {t("Profile")}
               </Menu.Item>
               <Menu.Item value="logout" onClick={logout} color="ui.text" minH="44px">
-                Sign out
+                {t("Sign out")}
               </Menu.Item>
             </Menu.Content>
           </Menu.Positioner>

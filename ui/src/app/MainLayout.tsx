@@ -6,6 +6,7 @@ import { Navbar } from "../components/Navbar";
 import { SideNav, type NavGroup, type NavItem } from "../components/SideNav";
 import { MobileMenu } from "../components/MobileMenu";
 import { useAuth } from "../features/auth/useAuth";
+import { useLocalization } from "../features/localization/LocalizationProvider";
 
 const navGroups: NavGroup[] = [
   {
@@ -24,7 +25,7 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: "Admin",
+    label: "Administration",
     requiredRole: Role.ADMIN,
     items: [
       { id: "events", label: "Events", icon: "events", path: "/admin/events" },
@@ -61,7 +62,15 @@ export function MainLayout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
-  const visibleNavGroups = useMemo(() => getVisibleNavGroups(user?.role), [user?.role]);
+  const { t } = useLocalization();
+  const visibleNavGroups = useMemo(
+    () => getVisibleNavGroups(user?.role).map((group) => ({
+      ...group,
+      label: t(group.label),
+      items: group.items.map((item) => ({ ...item, label: t(item.label) })),
+    })),
+    [t, user?.role],
+  );
   const visibleNavItems = useMemo(() => visibleNavGroups.flatMap((group) => group.items), [visibleNavGroups]);
   const activeItem = useMemo(() => getActiveItem(location.pathname, visibleNavGroups), [location.pathname, visibleNavGroups]);
 

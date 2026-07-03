@@ -11,6 +11,7 @@ import {
 import type { Role } from "@umf/shared/users";
 import { useAuth } from "../features/auth/useAuth";
 import filmIcon from "../assets/film_26.png";
+import { useLocalization } from "../features/localization/LocalizationProvider";
 
 export interface NavItem {
   id: string;
@@ -65,6 +66,7 @@ export function SideNav({
   navGroups: NavGroup[];
 }) {
   const { user } = useAuth();
+  const { t } = useLocalization();
   const isCollapsed = useBreakpointValue({ base: true, md: collapsed });
 
   return (
@@ -88,10 +90,10 @@ export function SideNav({
           <Image src={filmIcon} alt="UMF film mark" boxSize="42px" objectFit="contain" flexShrink={0} />
           <Box minW={0}>
             <Text color="white" fontWeight={800} lineHeight="1">
-              Festival
+              {t("Festival")}
             </Text>
             <Text color="ui.sidebar.muted" fontSize="xs">
-              Private screenings
+              {t("Private screenings")}
             </Text>
           </Box>
         </Flex>
@@ -111,7 +113,7 @@ export function SideNav({
           _hover={{ bg: "ui.sidebar.hover", color: "white" }}
         >
           <Text fontSize="xs" fontWeight={600}>
-            {isCollapsed ? "" : "Navigation"}
+            {isCollapsed ? "" : t("Navigation")}
           </Text>
           <Box
             transform={isCollapsed ? "rotate(180deg)" : "rotate(0deg)"}
