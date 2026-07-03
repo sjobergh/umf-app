@@ -376,6 +376,7 @@ async function loadRateableMovieRatings(
       `${movieRatingTable}.${movieRatingColumns.updatedAt} as rating_updated_at`,
     ])
     .where(`${presentedMovieTable}.${presentedMovieColumns.eventId}`, "=", eventId)
+    .where(`${presentedMovieTable}.${presentedMovieColumns.status}`, "=", PresentedMovieStatus.ENDED)
     .orderBy(`${presentedMovieTable}.${presentedMovieColumns.presentedOrder}`, "asc")
     .execute() as RateableMovieRow[];
 
@@ -429,6 +430,7 @@ async function loadCalculatedMovieRatings(eventId: number): Promise<CalculatedMo
       sql<number>`count(${sql.ref(`${movieRatingTable}.${movieRatingColumns.bestAtmosphereRating}`)})`.as("best_atmosphere_count"),
     ])
     .where(`${presentedMovieTable}.${presentedMovieColumns.eventId}`, "=", eventId)
+    .where(`${presentedMovieTable}.${presentedMovieColumns.status}`, "=", PresentedMovieStatus.ENDED)
     .groupBy([
       `${presentedMovieTable}.${presentedMovieColumns.id}`,
       `${presentedMovieTable}.${presentedMovieColumns.eventId}`,
@@ -474,6 +476,7 @@ async function loadPresentedMoviesForRating(
       `${presentedMovieTable}.${presentedMovieColumns.id} as id`,
     ])
     .where(`${presentedMovieTable}.${presentedMovieColumns.eventId}`, "=", eventId)
+    .where(`${presentedMovieTable}.${presentedMovieColumns.status}`, "=", PresentedMovieStatus.ENDED)
     .where(`${presentedMovieTable}.${presentedMovieColumns.id}`, "in", presentedMovieIds)
     .execute() as Promise<PresentedMovieForRating[]>;
 }
@@ -547,7 +550,7 @@ export async function saveMyMovieRatingsForEvent(
   if (validPresentedMovieIds.size !== uniquePresentedMovieIds.length) {
     res.status(400).json({
       success: false,
-      error: "Only movies that have been presented can be rated",
+      error: "Only ended movies can be rated",
     });
     return;
   }

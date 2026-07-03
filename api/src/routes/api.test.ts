@@ -417,6 +417,73 @@ describe("movie submissions with mock data", () => {
   });
 });
 
+describe("movie ratings", () => {
+  it("shows and accepts ratings only for ended movies", async () => {
+    const scenario = await seedActiveEventScenario();
+    await seedCompletedRaffle(scenario, PresentedMovieStatus.ENDED);
+
+    await db
+      .insertInto("presented_movies")
+      .values({
+        id: 2,
+        event_id: scenario.activeEvent.id,
+        movie_submission_id: scenario.otherMovieSubmission.id,
+        presented_order: 2,
+        presented_at: new Date("2026-08-07T20:00:00.000Z").toISOString(),
+        ended_at: null,
+        status: PresentedMovieStatus.ACCEPTED,
+      })
+      .execute();
+
+    const listResponse = await request(app)
+      .get(`/api/events/${scenario.activeEvent.id}/movie-ratings/me`)
+      .set("Authorization", authHeader(scenario.user))
+      .expect(200);
+
+    const listedPresentedMovies = listResponse.body.data.map(
+      (item: { presentedMovie: { id: number; status: string } }) => item.presentedMovie,
+    );
+    expect(listedPresentedMovies).toEqual([
+      expect.objectContaining({ id: 1, status: PresentedMovieStatus.ENDED }),
+    ]);
+
+    await request(app)
+      .put(`/api/events/${scenario.activeEvent.id}/movie-ratings/me`)
+      .set("Authorization", authHeader(scenario.user))
+      .send({
+        ratings: [{
+          presentedMovieId: 2,
+          bestMovieRating: 4,
+          bestAtmosphereRating: 4,
+          refrained: false,
+        }],
+      })
+      .expect(400)
+      .expect((response) => {
+        expect(response.body.error).toBe("Only ended movies can be rated");
+      });
+
+    const saveResponse = await request(app)
+      .put(`/api/events/${scenario.activeEvent.id}/movie-ratings/me`)
+      .set("Authorization", authHeader(scenario.user))
+      .send({
+        ratings: [{
+          presentedMovieId: 1,
+          bestMovieRating: 4.5,
+          bestAtmosphereRating: 4,
+          refrained: false,
+        }],
+      })
+      .expect(200);
+
+    expect(saveResponse.body.data).toHaveLength(1);
+    expect(saveResponse.body.data[0]).toMatchObject({
+      presentedMovie: { id: 1, status: PresentedMovieStatus.ENDED },
+      rating: { bestMovieRating: 4.5, bestAtmosphereRating: 4, refrained: false },
+    });
+  });
+});
+
 describe("admin movie rating summaries", () => {
   it("calculates category averages and restricts summaries to admins", async () => {
     const scenario = await seedActiveEventScenario();
